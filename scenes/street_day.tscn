@@ -1,0 +1,187 @@
+[gd_scene format=3 uid="uid://rs5p8biusp8k"]
+
+[ext_resource type="PackedScene" uid="uid://dwkq6n43iuyyc" path="res://src/player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://cu3pb4v5o8p57" path="res://src/enemies/GangEnemy.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" uid="uid://dccwhpqlbcfvf" path="res://src/level/Cover.tscn" id="3_cover"]
+[ext_resource type="PackedScene" path="res://src/ui/HUD.tscn" id="4_hud"]
+[ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="6_switch"]
+[ext_resource type="Script" uid="uid://crwbhm60bicvd" path="res://src/level/ShopTrigger.gd" id="7_shop"]
+[ext_resource type="Texture2D" uid="uid://coipcteovucmi" path="res://assets/sprites/wall_v.png" id="8_wallv"]
+[ext_resource type="Texture2D" uid="uid://i6m6we0xfucu" path="res://assets/sprites/wall_h.png" id="9_wallh"]
+[ext_resource type="Texture2D" uid="uid://dqg0u6dxmdr8i" path="res://assets/sprites/shop_marker.png" id="10_shop"]
+[ext_resource type="Texture2D" uid="uid://b6o086fkgid5g" path="res://assets/sprites/arrow_marker.png" id="11_arrow"]
+[ext_resource type="Script" uid="uid://bq2yl8jrl5co5" path="res://src/level/InteriorEntrance.gd" id="12_interior"]
+[ext_resource type="PackedScene" path="res://src/npc/CivilianNPC.tscn" id="13_npc"]
+[ext_resource type="Texture2D" uid="uid://c5xf0n3f7j7sc" path="res://assets/sprites/police_icon.png" id="14_police_icon"]
+[ext_resource type="PackedScene" path="res://src/ui/PauseMenu.tscn" id="15_menu"]
+[ext_resource type="PackedScene" uid="uid://dg61yhk6m6plb" path="res://src/ui/DeathScreen.tscn" id="16_death"]
+[ext_resource type="Texture2D" uid="uid://cb04u56df0s3e" path="res://pixel sprite/all map/street01.png" id="17_street"]
+
+[sub_resource type="RectangleShape2D" id="WallShapeV"]
+size = Vector2(20, 1200)
+
+[sub_resource type="RectangleShape2D" id="WallShapeH"]
+size = Vector2(2000, 20)
+
+[sub_resource type="RectangleShape2D" id="SwitchShape"]
+size = Vector2(100, 300)
+
+[sub_resource type="RectangleShape2D" id="ShopTrigShape"]
+size = Vector2(100, 100)
+
+[sub_resource type="RectangleShape2D" id="EntranceShape"]
+size = Vector2(80, 80)
+
+[node name="StreetDay" type="Node2D" unique_id=1954271140]
+y_sort_enabled = true
+
+[node name="Bg" type="Sprite2D" parent="." unique_id=201554815]
+z_index = -100
+position = Vector2(976, 272)
+texture = ExtResource("17_street")
+
+[node name="Player" parent="." unique_id=351636057 instance=ExtResource("1_player")]
+position = Vector2(356, 483)
+
+[node name="Enemy1" parent="." unique_id=1951491934 instance=ExtResource("2_enemy")]
+position = Vector2(1117, 333)
+
+[node name="Enemy2" parent="." unique_id=529546986 instance=ExtResource("2_enemy")]
+position = Vector2(755, 357)
+
+[node name="Cover1" parent="." unique_id=548000349 instance=ExtResource("3_cover")]
+position = Vector2(490, 380)
+
+[node name="Cover2" parent="." unique_id=602630530 instance=ExtResource("3_cover")]
+position = Vector2(1198.0001, 301)
+
+[node name="Cover3" parent="." unique_id=1424903482 instance=ExtResource("3_cover")]
+position = Vector2(770, 334)
+
+[node name="HUD" parent="." unique_id=721820031 instance=ExtResource("4_hud")]
+
+[node name="DeathScreen" parent="." unique_id=1460579244 instance=ExtResource("16_death")]
+
+[node name="PauseMenu" parent="." unique_id=531798871 instance=ExtResource("15_menu")]
+visible = false
+
+[node name="BoundaryLeft" type="StaticBody2D" parent="." unique_id=1297069975]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryLeft" unique_id=529764419]
+position = Vector2(-20, 270)
+shape = SubResource("WallShapeV")
+
+[node name="WallSprite" type="Sprite2D" parent="BoundaryLeft" unique_id=116971465]
+position = Vector2(-10, 270)
+scale = Vector2(1, 0.6)
+texture = ExtResource("8_wallv")
+
+[node name="BoundaryRight" type="StaticBody2D" parent="." unique_id=860638922]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryRight" unique_id=605081736]
+position = Vector2(2020, 270)
+shape = SubResource("WallShapeV")
+
+[node name="WallSprite" type="Sprite2D" parent="BoundaryRight" unique_id=861350679]
+position = Vector2(2010, 270)
+scale = Vector2(1, 0.6)
+texture = ExtResource("8_wallv")
+
+[node name="BoundaryTop" type="StaticBody2D" parent="." unique_id=1098372195]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryTop" unique_id=740190039]
+position = Vector2(1000, 0)
+shape = SubResource("WallShapeH")
+
+[node name="WallSprite" type="Sprite2D" parent="BoundaryTop" unique_id=1328690383]
+position = Vector2(1000, 2)
+texture = ExtResource("9_wallh")
+
+[node name="BoundaryBottom" type="StaticBody2D" parent="." unique_id=1073214448]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryBottom" unique_id=1591446860]
+position = Vector2(1000, 550)
+shape = SubResource("WallShapeH")
+
+[node name="WallSprite" type="Sprite2D" parent="BoundaryBottom" unique_id=2123379374]
+position = Vector2(1000, 548)
+texture = ExtResource("9_wallh")
+
+[node name="ToSlums" type="Area2D" parent="." unique_id=916463233]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("6_switch")
+target_scene = "res://scenes/slums.tscn"
+label_text = "→ 贫民窟 (按E)"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ToSlums" unique_id=967746187]
+position = Vector2(1900, 270)
+shape = SubResource("SwitchShape")
+
+[node name="ArrowSprite" type="Sprite2D" parent="ToSlums" unique_id=792696945]
+position = Vector2(1900, 240)
+texture = ExtResource("11_arrow")
+
+[node name="Label" type="Label" parent="ToSlums" unique_id=403894359]
+offset_left = 1900.0
+offset_top = 100.0
+offset_right = 1900.0
+offset_bottom = 100.0
+text = "→ 贫民窟 (按E)"
+
+[node name="ShopTrigger" type="Area2D" parent="." unique_id=1646740509]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("7_shop")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShopTrigger" unique_id=1825595038]
+position = Vector2(130, 432)
+shape = SubResource("ShopTrigShape")
+
+[node name="ShopSprite" type="Sprite2D" parent="ShopTrigger" unique_id=2095181931]
+position = Vector2(100, 240)
+texture = ExtResource("10_shop")
+
+[node name="Label" type="Label" parent="ShopTrigger" unique_id=342051664]
+offset_left = 100.0
+offset_top = 200.0
+offset_right = 100.0
+offset_bottom = 200.0
+text = "商店 (按E)"
+
+[node name="PoliceStationEntrance" type="Area2D" parent="." unique_id=1022744093]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("12_interior")
+interior_scene = "res://scenes/interiors/police_station.tscn"
+entrance_label = "警察局 (按E)"
+
+[node name="Sprite2D" type="Sprite2D" parent="PoliceStationEntrance" unique_id=348190829]
+position = Vector2(1700, 260)
+texture = ExtResource("14_police_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PoliceStationEntrance" unique_id=528858174]
+position = Vector2(1700, 300)
+shape = SubResource("EntranceShape")
+
+[node name="Label" type="Label" parent="PoliceStationEntrance" unique_id=1555492329]
+offset_left = 1700.0
+offset_top = 230.0
+offset_right = 1700.0
+offset_bottom = 230.0
+text = "警察局 (按E)"
+
+[node name="Civilian1" parent="." unique_id=948371840 instance=ExtResource("13_npc")]
+position = Vector2(873, 391)
+
+[node name="BuildingWallDemo" type="StaticBody2D" parent="." unique_id=1762975255]
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingWallDemo" unique_id=868026061]
+position = Vector2(737.0625, 14.656248)
+scale = Vector2(6.765625, 2.7734373)
+polygon = PackedVector2Array(-108.94226, -2.3999996, 178.68823, -0.59718275, 179.57507, 88.461975, 114.54042, 89.183105, 114.39261, 78.3662, 111.58429, 78.3662, 107.29793, 75.12113, 103.15935, 87.74085, 90.30023, 87.38029, 52.757507, 85.2169, 39.75058, 88.10141, 8.859123, 97.836624, -12.572746, 101.44226, -17.302536, 99.63944, -27.353348, 65.38592, -29.127022, 79.087326, -30.16166, 101.081696, -71.399536, 102.884514, -69.92148, 172.11269, -83.371826, 174.63664, -84.25866, 163.45917, -95.63972, 163.45917, -96.08314, 175.71832, -108.64665, 174.63664)

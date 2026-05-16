@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/player/Player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://src/level/InteriorEntrance.gd" id="2_exit"]
+
+[sub_resource type="RectangleShape2D" id="WallV"]
+size = Vector2(20, 400)
+
+[sub_resource type="RectangleShape2D" id="WallH"]
+size = Vector2(600, 20)
+
+[sub_resource type="RectangleShape2D" id="ExitShape"]
+size = Vector2(80, 80)
+
+[node name="GangDen" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Bg" type="ColorRect" parent="."]
+color = Color(0.15, 0.1, 0.08, 1.0)
+position = Vector2(0, 0)
+size = Vector2(600, 400)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(300, 320)
+
+[node name="ExitDoor" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("2_exit")
+interior_scene = "res://scenes/slums.tscn"
+entrance_label = "离开巢穴 (按E)"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor"]
+position = Vector2(300, 370)
+shape = SubResource("ExitShape")
+
+[node name="Label" type="Label" parent="ExitDoor"]
+position = Vector2(300, 340)
+text = "离开巢穴 (按E)"
+
+[node name="BoundaryLeft" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryLeft"]
+position = Vector2(-10, 200)
+shape = SubResource("WallV")
+
+[node name="BoundaryRight" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryRight"]
+position = Vector2(610, 200)
+shape = SubResource("WallV")
+
+[node name="BoundaryTop" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryTop"]
+position = Vector2(300, -10)
+shape = SubResource("WallH")
+
+[node name="BoundaryBottom" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryBottom"]
+position = Vector2(300, 410)
+shape = SubResource("WallH")

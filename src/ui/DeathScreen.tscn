@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://dg61yhk6m6plb"]
+
+[ext_resource type="Script" uid="uid://7wje2tv8pkbq" path="res://src/ui/DeathScreen.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6l7kv"]
+bg_color = Color(0.6117647, 0.16470589, 0.23921569, 0.39607844)
+
+[node name="DeathScreen" type="CanvasLayer" unique_id=1264369278]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="Panel" type="Panel" parent="." unique_id=1043343416]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -100.0
+offset_right = 150.0
+offset_bottom = 100.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_6l7kv")
+metadata/_edit_use_anchors_ = true
+
+[node name="TitleLabel" type="Label" parent="Panel" unique_id=238871457]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 15.0
+offset_right = 290.0
+offset_bottom = 45.0
+text = "你死了"
+horizontal_alignment = 1
+
+[node name="LoadBtn" type="Button" parent="Panel" unique_id=1516181723]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 60.0
+offset_right = 270.0
+offset_bottom = 90.0
+text = "存档"
+
+[node name="QuitBtn" type="Button" parent="Panel" unique_id=505438623]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 105.0
+offset_right = 270.0
+offset_bottom = 135.0
+text = "退出游戏"
+
+[connection signal="pressed" from="Panel/LoadBtn" to="." method="_on_load_pressed"]
+[connection signal="pressed" from="Panel/QuitBtn" to="." method="_on_quit_pressed"]

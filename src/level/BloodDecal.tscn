@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bbndgpldkjlbj"]
+
+[ext_resource type="Texture2D" uid="uid://bt70hvirjdm3p" path="res://assets/sprites/blood_pool.png" id="1_tex"]
+
+[node name="BloodDecal" type="Sprite2D" unique_id=475582925]
+modulate = Color(1, 1, 1, 0.8)
+z_index = -5
+scale = Vector2(3, 3)
+texture = ExtResource("1_tex")

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dccwhpqlbcfvf"]
+
+[ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/wupin/black_car.png" id="1_tex"]
+
+[node name="Cover" type="StaticBody2D" unique_id=1990912771 groups=["cover"]]
+scale = Vector2(1.25, 1.25)
+collision_layer = 17
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=136789311]
+position = Vector2(-80.799995, -33.6)
+polygon = PackedVector2Array(29.59999, 11.200001, 41.59999, 10.4, 63.19999, 0, 111.19998, 0, 138.4, 6.3999996, 154, 18, 154, 53, 136.79999, 60.799995, 127.19998, 68.799995, 117.59999, 69.59999, 109.59999, 63.999996, 48.799988, 63.999996, 35.999992, 69.59999, 27.19999, 68, 22.39999, 62.399998, 9.599991, 62.399998, 0, 53, 0.7999954, 26.399998)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=726755371]
+texture = ExtResource("1_tex")

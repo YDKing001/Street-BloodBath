@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bhjegudmajcjs"]
+
+[ext_resource type="Texture2D" uid="uid://dw6xjp7ufn2lg" path="res://bg.png" id="1_p561q"]
+
+[node name="occasion1" type="Node2D" unique_id=24111133]
+
+[node name="Bg" type="Sprite2D" parent="." unique_id=359428799]
+position = Vector2(680, 450)
+texture = ExtResource("1_p561q")

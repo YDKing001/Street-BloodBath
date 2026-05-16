@@ -1,0 +1,108 @@
+[gd_scene format=3 uid="uid://cmwtdmy1ehuat"]
+
+[ext_resource type="Script" uid="uid://ci8vxwomkjqwm" path="res://src/ui/MainMenu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://djxaytlvb33th" path="res://pixel sprite/actor/player1.png" id="2_2wh52"]
+[ext_resource type="Texture2D" uid="uid://fifw133wl4fx" path="res://bg.png" id="2_bg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lcyhc"]
+atlas = ExtResource("2_2wh52")
+region = Rect2(256, 260, 256, 260)
+
+[sub_resource type="StyleBoxFlat" id="BtnStyle"]
+bg_color = Color(0.12, 0.12, 0.14, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MainMenu" type="Node2D" unique_id=1912482828]
+
+[node name="Bg" type="Sprite2D" parent="." unique_id=1341694986]
+position = Vector2(480, 270)
+scale = Vector2(3, 2)
+texture = ExtResource("2_bg")
+
+[node name="PlayerIdle" type="Sprite2D" parent="." unique_id=1768495223]
+position = Vector2(350, 200)
+scale = Vector2(0.6, 0.6)
+texture = SubResource("AtlasTexture_lcyhc")
+
+[node name="UICanvas" type="CanvasLayer" parent="." unique_id=801747201]
+script = ExtResource("1_script")
+
+[node name="Overlay" type="ColorRect" parent="UICanvas" unique_id=310196863]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -126.0
+offset_top = -21.0
+offset_right = -126.0
+offset_bottom = -21.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3529412, 0.039215688, 0.13725491, 0.105882354)
+
+[node name="Panel" type="Control" parent="UICanvas" unique_id=1117988756]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -438.0
+offset_top = -176.0
+offset_right = -78.0
+offset_bottom = 234.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabel" type="Label" parent="UICanvas/Panel" unique_id=569537027]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 23.0
+offset_right = 268.0
+offset_bottom = 93.0
+theme_override_font_sizes/font_size = 36
+text = "喋血街头"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="UICanvas/Panel" unique_id=1262196986]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 76.0
+offset_right = 275.0
+offset_bottom = 101.0
+text = "STREET BLOODBATH"
+horizontal_alignment = 1
+
+[node name="NewGameBtn" type="Button" parent="UICanvas/Panel" unique_id=1738758425]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 115.0
+offset_right = 256.0
+offset_bottom = 145.0
+theme_override_styles/normal = SubResource("BtnStyle")
+text = "新 游 戏"
+
+[node name="ContinueBtn" type="Button" parent="UICanvas/Panel" unique_id=2068901062]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 152.0
+offset_right = 251.0
+offset_bottom = 183.0
+theme_override_styles/normal = SubResource("BtnStyle")
+disabled = true
+text = "继 续"
+
+[node name="QuitBtn" type="Button" parent="UICanvas/Panel" unique_id=470792087]
+layout_mode = 0
+offset_left = 13.0
+offset_top = 197.0
+offset_right = 253.0
+offset_bottom = 227.0
+theme_override_styles/normal = SubResource("BtnStyle")
+text = "退 出"
+
+[connection signal="pressed" from="UICanvas/Panel/NewGameBtn" to="UICanvas" method="_on_new_game_pressed"]
+[connection signal="pressed" from="UICanvas/Panel/ContinueBtn" to="UICanvas" method="_on_continue_pressed"]
+[connection signal="pressed" from="UICanvas/Panel/QuitBtn" to="UICanvas" method="_on_quit_pressed"]

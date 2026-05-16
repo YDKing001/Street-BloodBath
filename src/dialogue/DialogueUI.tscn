@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/dialogue/DialogueUI.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+bg_color = Color(0.05, 0.05, 0.1, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="DialogueUI" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="Panel" type="Panel" parent="."]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -180.0
+offset_right = 380.0
+offset_bottom = -20.0
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="SpeakerLabel" type="Label" parent="Panel"]
+offset_left = 15.0
+offset_top = 10.0
+offset_right = 745.0
+offset_bottom = 35.0
+text = "说话人"
+
+[node name="TextLabel" type="Label" parent="Panel"]
+offset_left = 15.0
+offset_top = 40.0
+offset_right = 745.0
+offset_bottom = 95.0
+text = "对话文本..."
+autowrap_mode = 2
+
+[node name="ChoicesContainer" type="VBoxContainer" parent="Panel"]
+offset_left = 15.0
+offset_top = 100.0
+offset_right = 745.0
+offset_bottom = 156.0

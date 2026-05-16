@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cqdyxhyktob4h"]
+
+[ext_resource type="Texture2D" uid="uid://bjjakg870gbam" path="res://assets/sprites/shell.png" id="1_tex"]
+
+[node name="Shell" type="Sprite2D" unique_id=523610730]
+scale = Vector2(0.045, 0.045)
+texture = ExtResource("1_tex")

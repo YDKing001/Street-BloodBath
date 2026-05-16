@@ -1,0 +1,24 @@
+# Godot
+.godot/
+*.import
+*.translation
+export_presets.cfg
+/android/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+*.dSYM
+
+# IDE
+.vscode/
+.idea/
+
+# Local config
+.claude/settings.local.json
+
+# Backups
+*.bak
