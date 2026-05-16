@@ -13,6 +13,10 @@ var health: int = max_health
 var is_invincible: bool = false
 var money: int = 0
 var is_dead: bool = false
+var _walking: bool = false
+var _foot_timer: float = 0
+var _aim_dir: Vector2 = Vector2(1, 0)
+const FOOTSTEP_INTERVAL: float = 0.35
 
 var weapon: Node2D
 
@@ -69,7 +73,21 @@ func _physics_process(_delta: float) -> void:
 	velocity = input_dir.normalized() * speed
 	move_and_slide()
 
-	var aim_dir: Vector2 = (get_global_mouse_position() - global_position).normalized()
+	if input_dir.length() > 0.1:
+		if not _walking:
+			_walking = true
+			_foot_timer = 0
+		_foot_timer -= _delta
+		if _foot_timer <= 0:
+			_foot_timer = FOOTSTEP_INTERVAL
+			AudioManager.play("footstep", global_position)
+	else:
+		if _walking:
+			_walking = false
+			AudioManager.stop("footstep")
+
+	_aim_dir = (get_global_mouse_position() - global_position).normalized()
+	var aim_dir = _aim_dir
 	muzzle_marker.position = aim_dir * muzzle_distance
 
 	anim.update_facing(input_dir, aim_dir)
@@ -104,12 +122,15 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	collision_layer = 0
+	collision_mask = 0
+	$HurtBox.set_deferred("monitoring", false)
+	$CollisionShape2D.set_deferred("disabled", true)
 	player_died.emit()
 	anim.play_dead()
 	call_deferred("_player_cleanup")
 
 func _player_cleanup() -> void:
-	$HurtBox.monitoring = false
 	set_physics_process(false)
 	await get_tree().create_timer(1.5).timeout
 	var death_screen: CanvasLayer = get_tree().get_first_node_in_group("death_screen")
@@ -144,7 +165,7 @@ func _on_ammo_changed(_current: int, _max_ammo: int) -> void:
 	pass
 
 func _on_reload_started(_reload_time: float) -> void:
-	pass
+	anim.play_reload(_aim_dir)
 
 func _on_reload_finished() -> void:
 	pass

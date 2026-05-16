@@ -67,7 +67,7 @@ position = Vector2(1395, 394)
 [node name="PauseMenu" parent="." unique_id=1997752349 instance=ExtResource("12_menu")]
 visible = false
 
-[node name="BoundaryLeft" type="StaticBody2D" parent="." unique_id=386357254]
+[node name="BoundaryLeft" type="StaticBody2D" parent="." groups=["boundary"] unique_id=386357254]
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryLeft" unique_id=1409939718]
@@ -79,7 +79,7 @@ position = Vector2(-10, 270)
 scale = Vector2(1, 0.6)
 texture = ExtResource("7_wallv")
 
-[node name="BoundaryRight" type="StaticBody2D" parent="." unique_id=1050447742]
+[node name="BoundaryRight" type="StaticBody2D" parent="." groups=["boundary"] unique_id=1050447742]
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryRight" unique_id=1748059639]
@@ -91,7 +91,7 @@ position = Vector2(2010, 270)
 scale = Vector2(1, 0.6)
 texture = ExtResource("7_wallv")
 
-[node name="BoundaryTop" type="StaticBody2D" parent="." unique_id=1049045882]
+[node name="BoundaryTop" type="StaticBody2D" parent="." groups=["boundary"] unique_id=1049045882]
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryTop" unique_id=341183790]
@@ -102,7 +102,7 @@ shape = SubResource("WallH")
 position = Vector2(1000, 2)
 texture = ExtResource("8_wallh")
 
-[node name="BoundaryBottom" type="StaticBody2D" parent="." unique_id=2141873962]
+[node name="BoundaryBottom" type="StaticBody2D" parent="." groups=["boundary"] unique_id=2141873962]
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryBottom" unique_id=2111430227]

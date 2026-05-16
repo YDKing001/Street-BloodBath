@@ -59,6 +59,38 @@
 - Cover 实例本地覆盖 `collision_layer=16`，盖掉模板的 17 → 车能被穿过
 - Bullet mask 没包含 HurtBox 层 → 受击不触发
 - body_entered 和 area_entered 双打 → 子弹命中扣两次血。修复：body_entered 跳过有 HurtBox 子节点的角色
+- 死亡后尸体吸子弹 → die() 里立即 `collision_layer=0` + `$HurtBox.monitoring=false`，同步生效不等 deferred
+- 物理回调里不能同步 `CollisionShape2D.disabled=true` 或 `HurtBox.monitoring=false` → 用 `set_deferred("disabled", true)` / `set_deferred("monitoring", false)`
+- **不要 queue_free HurtBox** — 尸体删了 HurtBox 后，body_entered 跳过检查失效，子弹掉到 take_damage 分支被吃掉
+- 死亡清理四件套：`collision_layer=0` + `collision_mask=0` + `HurtBox.monitoring=false` + `CollisionShape2D.disabled=true`（后两个 set_deferred）
+
+### HurtBox vs Collider 定位
+
+| 组件 | 用途 | 大小 | 死亡处理 |
+|------|------|------|----------|
+| CharacterBody2D + CollisionShape2D | 移动碰撞（脚下一小块） | 小，只防穿墙 | layer=0, mask=0, shape.disabled=true |
+| HurtBox (Area2D) | 伤害检测（大块区域） | 大，便于命中判定 | monitoring=false（不删节点） |
+
+### 子弹命中流程
+
+```
+body_entered → boundary组? → 销毁
+            → cover组? → 反弹
+            → 有HurtBox? → 跳过（area_entered处理）
+            → 有take_damage? → _hit_character → 命中销毁
+            → 其余世界 → 反弹
+
+area_entered → cover_hitbox? → 反弹
+            → 父节点有take_damage? → _hit_character → 命中销毁
+
+_hit_character: collision_layer==0 → 穿透（已死）；同阵营 → 穿透
+```
+
+### 子弹反弹规则
+
+- 掩体车、建筑墙面 → 反弹一次，带火花
+- 地图边界（boundary 组）→ 直接销毁，不反弹
+- 反弹方向 = 反向 + 随机偏转 ±23°
 
 ---
 
@@ -137,6 +169,9 @@ sed -i 's/old_var/new_var/' file.gd
 | 自动加 uid/unique_id | 场景文件被改 | 改完必须重开编辑器验证 |
 | 节点被拖到别的父节点下 | HurtTimer 跑去 MuzzleMarker 底下 | 脚本 `$HurtTimer` 找不到 → 空指针 |
 | 实例本地属性覆盖模板 | Cover 的 layer 被改 | Revert to Base 拉回模板值 |
+| MP3/WAV "no resource loaders" | 新加的音效/贴图不认 | 关 Godot → 删 .godot → 重开 |
+| 贴图移到新文件夹 | .tres/.tscn 里旧路径断裂，项目打不开 | `grep` 全局搜旧路径，sed 批量替换所有 `.tscn` 和 `.tres` |
+| CollisionPolygon2D 难编辑 | 2D 视口选不中、无"编辑多边形"按钮 | 场景树面板里点节点 → 视口顶点直接拖；矩形用 CollisionShape2D 更方便 |
 
 ---
 

@@ -34,6 +34,7 @@ func shoot(faction: String, muzzle_pos: Vector2, dir: Vector2) -> void:
 
 	get_tree().current_scene.add_child(bullet)
 	_eject_shell(muzzle_pos, dir)
+	AudioManager.play("pistol", muzzle_pos, 0.0, false)
 
 	current_ammo -= 1
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size)

@@ -62,6 +62,14 @@ region = Rect2(768, 520, 256, 260)
 atlas = ExtResource("3_gmc5x")
 region = Rect2(768, 780, 256, 260)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_7f663"]
+atlas = ExtResource("3_gmc5x")
+region = Rect2(256, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yp1ce"]
+atlas = ExtResource("3_gmc5x")
+region = Rect2(0, 260, 256, 260)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_uf8th"]
 atlas = ExtResource("3_gmc5x")
 region = Rect2(0, 0, 256, 260)
@@ -243,6 +251,22 @@ animations = [{
 "speed": 5.0
 }, {
 "frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7f663")
+}],
+"loop": false,
+"name": &"huandan_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yp1ce")
+}],
+"loop": false,
+"name": &"huandan_right",
+"speed": 5.0
+}, {
+"frames": [{
 "duration": 2.0,
 "texture": SubResource("AtlasTexture_uf8th")
 }, {
@@ -399,7 +423,7 @@ one_shot = true
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=899469536]
 scale = Vector2(0.35, 0.35)
 sprite_frames = SubResource("SpriteFrames_aygdg")
-animation = &"shoot_left"
+animation = &"huandan_right"
 
 [node name="HurtBox" type="Area2D" parent="." unique_id=1303303473]
 collision_layer = 32

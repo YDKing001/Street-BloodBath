@@ -13,6 +13,7 @@ var _locked: bool = false
 var _last_shot_time: float = -999.0
 var _facing: String = "right"
 var _facing_4dir: String = "right"
+var _facing_8dir: String = "right"
 
 signal unlocked()
 
@@ -31,20 +32,53 @@ func dir4_from_vec(d: Vector2) -> String:
 		return "right" if d.x > 0 else "left"
 	return "down" if d.y > 0 else "up"
 
+func dir8_from_vec(d: Vector2) -> String:
+	var angle = d.angle() + TAU
+	var octant = floori(fmod(angle + PI / 8, TAU) / (PI / 4))
+	match octant:
+		0: return "right"
+		1: return "rightdown"
+		2: return "down"
+		3: return "leftdown"
+		4: return "left"
+		5: return "leftup"
+		6: return "up"
+		7: return "rightup"
+	return "down"
+
 func update_facing(move_dir: Vector2, aim_dir: Vector2) -> void:
 	if move_dir.length() > 0.1:
 		_facing = lr_from_vec(move_dir)
 		_facing_4dir = dir4_from_vec(move_dir)
+		_facing_8dir = dir8_from_vec(move_dir)
 	elif aim_dir.length() > 0:
 		_facing = lr_from_vec(aim_dir)
+		_facing_4dir = dir4_from_vec(aim_dir)
+		_facing_8dir = dir8_from_vec(aim_dir)
 
 # ========== 动作播放 ==========
+
+func _try_play(prefix: String, dir: Vector2) -> void:
+	var sf = sprite.sprite_frames
+	var name8 = prefix + dir8_from_vec(dir)
+	if sf.has_animation(name8):
+		sprite.play(name8)
+		return
+	var name4 = prefix + dir4_from_vec(dir)
+	if sf.has_animation(name4):
+		sprite.play(name4)
+		return
+	sprite.play(prefix + lr_from_vec(dir))
 
 func play_shoot(dir: Vector2) -> void:
 	if _locked:
 		return
-	var anim_name = "shoot_" + lr_from_vec(dir)
-	# 已在播同一射击动画 → 不重置，让帧继续走
+	var anim_name = "shoot_" + dir8_from_vec(dir)
+	var sf = sprite.sprite_frames
+	if not sf.has_animation(anim_name):
+		anim_name = "shoot_" + dir4_from_vec(dir)
+	if not sf.has_animation(anim_name):
+		anim_name = "shoot_" + lr_from_vec(dir)
 	if sprite.animation == anim_name and sprite.is_playing():
 		_last_shot_time = Time.get_ticks_msec() / 1000.0
 		return
@@ -54,8 +88,7 @@ func play_shoot(dir: Vector2) -> void:
 func play_walk(dir: Vector2) -> void:
 	if _locked:
 		return
-	var name = dir4_from_vec(dir)
-	sprite.play("walk_" + name)
+	_try_play("walk_", dir)
 
 func play_idle() -> void:
 	if _locked:
@@ -65,7 +98,16 @@ func play_idle() -> void:
 		sprite.play("idle_shoot_" + _facing)
 	else:
 		if directional_idle:
-			sprite.play("idle_" + _facing_4dir)
+			var sf = sprite.sprite_frames
+			var name8 = "idle_" + _facing_8dir
+			if sf.has_animation(name8):
+				sprite.play(name8)
+			else:
+				var name4 = "idle_" + _facing_4dir
+				if sf.has_animation(name4):
+					sprite.play(name4)
+				else:
+					sprite.play("idle")
 		else:
 			sprite.play("idle")
 
@@ -82,6 +124,18 @@ func play_dead() -> void:
 	_locked = true
 	sprite.play("dead_" + _facing)
 
+func play_reload(dir: Vector2) -> void:
+	if _locked:
+		return
+	_locked = true
+	sprite.play("huandan_" + lr_from_vec(dir))
+
+func play_roll(dir: Vector2) -> void:
+	if _locked:
+		return
+	_locked = true
+	sprite.play("fangun_" + lr_from_vec(dir))
+
 func stop() -> void:
 	sprite.stop()
 
@@ -94,6 +148,7 @@ func facing() -> String:
 	return _facing
 
 func _on_finished() -> void:
-	if sprite.animation.begins_with("be_shot"):
+	var anim = sprite.animation
+	if anim.begins_with("be_shot") or anim.begins_with("huandan") or anim.begins_with("fangun"):
 		_locked = false
 		unlocked.emit()

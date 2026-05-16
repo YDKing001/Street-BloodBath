@@ -38,7 +38,7 @@ shape = SubResource("ExitShape")
 position = Vector2(300, 340)
 text = "离开巢穴 (按E)"
 
-[node name="BoundaryLeft" type="StaticBody2D" parent="."]
+[node name="BoundaryLeft" type="StaticBody2D" parent="." groups=["boundary"]]
 collision_layer = 1
 collision_mask = 0
 
@@ -46,7 +46,7 @@ collision_mask = 0
 position = Vector2(-10, 200)
 shape = SubResource("WallV")
 
-[node name="BoundaryRight" type="StaticBody2D" parent="."]
+[node name="BoundaryRight" type="StaticBody2D" parent="." groups=["boundary"]]
 collision_layer = 1
 collision_mask = 0
 
@@ -54,7 +54,7 @@ collision_mask = 0
 position = Vector2(610, 200)
 shape = SubResource("WallV")
 
-[node name="BoundaryTop" type="StaticBody2D" parent="."]
+[node name="BoundaryTop" type="StaticBody2D" parent="." groups=["boundary"]]
 collision_layer = 1
 collision_mask = 0
 
@@ -62,7 +62,7 @@ collision_mask = 0
 position = Vector2(300, -10)
 shape = SubResource("WallH")
 
-[node name="BoundaryBottom" type="StaticBody2D" parent="."]
+[node name="BoundaryBottom" type="StaticBody2D" parent="." groups=["boundary"]]
 collision_layer = 1
 collision_mask = 0
 

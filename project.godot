@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 TimeManager="*res://src/level/TimeManager.gd"
 GameState="*res://src/level/GameState.gd"
 SaveManager="*res://src/save/SaveManager.gd"
+AudioManager="*res://src/audio/AudioManager.gd"
 
 [display]
 

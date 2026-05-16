@@ -15,6 +15,10 @@ var health: int = max_health
 var can_shoot: bool = true
 var target: Node2D = null
 var is_dying: bool = false
+var _rolling: bool = false
+var _invincible: bool = false
+var _ammo: int = 7
+var _reloading: bool = false
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -32,7 +36,7 @@ func _ready() -> void:
 	shoot_timer.wait_time = shoot_interval
 
 func _physics_process(_delta: float) -> void:
-	if is_dying:
+	if is_dying or _rolling or _reloading:
 		return
 
 	if target == null:
@@ -82,6 +86,7 @@ func _find_target() -> void:
 
 func _shoot() -> void:
 	can_shoot = false
+	_ammo -= 1
 	var bullet: Area2D = bullet_scene.instantiate()
 	bullet.position = muzzle_marker.global_position
 	if target:
@@ -92,10 +97,14 @@ func _shoot() -> void:
 	bullet.shooter_faction = faction
 	get_tree().current_scene.add_child(bullet)
 	_eject_shell()
+	AudioManager.play("pistol", muzzle_marker.global_position, 0.0, false)
 
-	shoot_timer.start()
-	await shoot_timer.timeout
-	can_shoot = true
+	if _ammo <= 0:
+		_start_reload()
+	else:
+		shoot_timer.start()
+		await shoot_timer.timeout
+		can_shoot = true
 
 func _eject_shell() -> void:
 	var dir: Vector2 = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
@@ -115,17 +124,50 @@ func _eject_shell() -> void:
 	fade.tween_property(shell, "modulate:a", 0.0, 0.4)
 	fade.tween_callback(shell.queue_free)
 
+func _start_reload() -> void:
+	_reloading = true
+	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
+	anim.play_reload(dir)
+	await get_tree().create_timer(1.0).timeout
+	_ammo = 7
+	_reloading = false
+	can_shoot = true
+
 func take_damage(amount: int) -> void:
-	if is_dying:
+	if is_dying or _invincible:
 		return
 	health -= amount
-	anim.play_hit()
+	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
+
+	if randf() < 0.8 and anim.sprite.sprite_frames.has_animation("fangun_right"):
+		_do_roll(dir)
+	else:
+		anim.play_hit()
 
 	if health <= 0:
 		die()
 
+func _do_roll(dir: Vector2) -> void:
+	_rolling = true
+	_invincible = true
+	anim.play_roll(dir)
+	var elapsed: float = 0
+	const ROLL_TIME: float = 0.45
+	const ROLL_SPEED: float = 180.0
+	while elapsed < ROLL_TIME:
+		var step = dir * ROLL_SPEED * get_physics_process_delta_time()
+		move_and_collide(step)
+		elapsed += get_physics_process_delta_time()
+		await get_tree().physics_frame
+	_rolling = false
+	_invincible = false
+
 func die() -> void:
 	is_dying = true
+	collision_layer = 0
+	collision_mask = 0
+	$HurtBox.set_deferred("monitoring", false)
+	$CollisionShape2D.set_deferred("disabled", true)
 	enemy_died.emit()
 	anim.play_dead()
 	call_deferred("_cleanup")

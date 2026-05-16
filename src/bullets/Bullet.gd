@@ -41,16 +41,28 @@ func _draw() -> void:
 		var width: float = 3.0 * alpha
 		draw_line(local_pts[i], local_pts[i + 1], Color(TRAIL_COLOR, TRAIL_COLOR.a * alpha), width)
 
+func _hit_character(body: Node2D) -> bool:
+	if body.get("collision_layer") == 0:
+		return false
+	if body.get("faction") != shooter_faction:
+		body.take_damage(damage)
+		return true
+	return false
+
 func _on_body_entered(body: Node2D) -> void:
-	if body.is_in_group("cover") or body.get_node_or_null("HurtBox") == null and not body.has_method("take_damage"):
+	if body.is_in_group("boundary"):
+		queue_free()
+		return
+	if body.is_in_group("cover"):
 		_try_ricochet()
 		return
 	if body.get_node_or_null("HurtBox") != null:
 		return
 	if body.has_method("take_damage"):
-		if body.get("faction") != shooter_faction:
-			body.take_damage(damage)
+		if _hit_character(body):
 			queue_free()
+		return
+	_try_ricochet()
 
 func _on_area_entered(area: Area2D) -> void:
 	if area.is_in_group("cover_hitbox"):
@@ -58,9 +70,7 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	var parent = area.get_parent()
 	if parent and parent.has_method("take_damage"):
-		var pf = parent.get("faction")
-		if pf != shooter_faction:
-			parent.take_damage(damage)
+		if _hit_character(parent):
 			queue_free()
 
 func _try_ricochet() -> void:
