@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://cu3pb4v5o8p57"]
 
-[ext_resource type="Script" uid="uid://cm6bufrepw05c" path="res://src/enemies/GangEnemy.gd" id="1_7y80f"]
-[ext_resource type="Texture2D" uid="uid://b6k7vpb6xcgmy" path="res://pixel sprite/actor/bang3.png" id="2_p0u62"]
-[ext_resource type="Texture2D" uid="uid://bqixydqnlxap7" path="res://pixel sprite/actor/bang.png" id="3_p0u62"]
-[ext_resource type="Texture2D" uid="uid://brtdeqjppwgqi" path="res://pixel sprite/actor/bang_hdfg2.png" id="4_ncgqo"]
-[ext_resource type="Texture2D" uid="uid://ct0rpb4ddqvuc" path="res://pixel sprite/actor/bang2.png" id="4_nhydw"]
-[ext_resource type="Script" uid="uid://ddxpgdnwqqfu5" path="res://src/animation/AnimationController.gd" id="5_nhydw"]
-[ext_resource type="Texture2D" uid="uid://dqdib21bfycvt" path="res://pixel sprite/actor/bang_hdfg.png" id="5_ufm4h"]
+[ext_resource type="Script" path="res://src/enemies/GangEnemy.gd" id="1_7y80f"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/bang_allSprite/bang3.png" id="2_p0u62"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/bang_allSprite/bang.png" id="3_p0u62"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/bang_allSprite/bang_hdfg2.png" id="4_ncgqo"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/bang_allSprite/bang2.png" id="4_nhydw"]
+[ext_resource type="Script" path="res://src/animation/AnimationController.gd" id="5_nhydw"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/bang_allSprite/bang_hdfg.png" id="5_ufm4h"]
 
 [sub_resource type="CapsuleShape2D" id="SubResource_1"]
 radius = 10.625
@@ -363,7 +363,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_tvn6x")
 }],
 "loop": false,
-"name": &"haundan_left",
+"name": &"huandan_left",
 "speed": 5.0
 }, {
 "frames": [{
@@ -377,7 +377,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_8hxl0")
 }],
 "loop": false,
-"name": &"haundan_right",
+"name": &"huandan_right",
 "speed": 5.0
 }, {
 "frames": [{
@@ -543,7 +543,7 @@ one_shot = true
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=450380975]
 scale = Vector2(0.35, 0.35)
 sprite_frames = SubResource("SpriteFrames_jqcnk")
-animation = &"haundan_left"
+animation = &"huandan_left"
 
 [node name="HurtBox" type="Area2D" parent="." unique_id=1254633837]
 collision_layer = 32

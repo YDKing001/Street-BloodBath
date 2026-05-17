@@ -436,7 +436,7 @@ animations = [{
 "duration": 2.0,
 "texture": SubResource("AtlasTexture_o4u5k")
 }],
-"loop": true,
+"loop": false,
 "name": &"dead_left",
 "speed": 5.0
 }, {

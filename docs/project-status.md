@@ -172,6 +172,35 @@ sed -i 's/old_var/new_var/' file.gd
 | MP3/WAV "no resource loaders" | 新加的音效/贴图不认 | 关 Godot → 删 .godot → 重开 |
 | 贴图移到新文件夹 | .tres/.tscn 里旧路径断裂，项目打不开 | `grep` 全局搜旧路径，sed 批量替换所有 `.tscn` 和 `.tres` |
 | CollisionPolygon2D 难编辑 | 2D 视口选不中、无"编辑多边形"按钮 | 场景树面板里点节点 → 视口顶点直接拖；矩形用 CollisionShape2D 更方便 |
+| UID 过期报警 | 贴图移到新文件夹后 .tscn 里 UID 失效，控制台刷屏警告 | 删掉 `ext_resource` 行里的 `uid="uid://..."`，Godot 改走路径查找，下次保存自动分配新 UID |
+| 文件可在 VS Code 里改 | `.tscn` 路径在编辑器可视化界面看不到 | 右键 .tscn → Open With → Text Editor，搜 `pixel sprite/actor/` 批量换路径 |
+| GDScript 参数遮蔽警告 | `func play(name: String)` 其中 `name` 与 `Node.name` 冲突 | 参数改名，比如 `sfx` |
+| 整数除法警告 | `int_var / 60` 被当成整数除法 | 改成 `int(floor(int_var / 60.0))` |
+
+## 十一、AI 寻路实践
+
+### NavigationAgent2D 方案（失败）
+
+尝试流程：给场景加 `NavigationRegion2D` → 写 `NavBaker.gd` 从碰撞体生成 NavMesh → 给敌人加 `NavigationAgent2D` → EnemyBase 调 `get_next_path_position()` 寻路。
+
+遇到的坑：
+- `NavigationPolygon.OUTLINE_TYPE_HOLE` 不存在（Godot 4.6 API 变更）
+- `NavigationPolygon.make_polygons()` 不存在
+- 运行时 `NavigationServer2D.bake_from_source_geometry_data()` 生成 0 个 polygon
+- `@tool` 脚本 `_ready()` / `_enter_tree()` 编辑器触发不稳定
+- 最终用 `NavigationMeshSourceGeometryData2D` + `bake` 生成了 3 个 polygon，但敌人原地抽搐不移动
+
+结论：Godot 4 的代码化 NavMesh 方案不够成熟，2D 小场景不值得折腾。
+
+### 射线视线方案（当前）
+
+用 `PhysicsRayQueryParameters2D` 射一条 ray 到目标，判断是否有世界层碰撞体遮挡。
+- 能看到 → 开枪
+- 看不到 → 朝目标方向移动（`move_and_slide` 自带贴墙滑行）
+- 前方有障碍 → 侧移绕开（方向锁 30 帧防抽搐）
+- 子弹反弹（没打中人）→ `_on_shot_missed` 强制朝目标移动 0.5 秒
+
+不依赖 NavMesh，纯射线 + 方向锁，简单稳定。
 
 ---
 

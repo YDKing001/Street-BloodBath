@@ -5,6 +5,7 @@ var speed: float = 600.0
 var direction: Vector2 = Vector2.RIGHT
 var damage: int = 1
 var shooter_faction: String = ""
+var shooter: Node2D
 
 var _trail_points: Array[Vector2] = []
 var _bounced: bool = false
@@ -78,6 +79,8 @@ func _try_ricochet() -> void:
 		queue_free()
 		return
 	_bounced = true
+	if shooter and shooter.has_method("_on_shot_missed"):
+		shooter._on_shot_missed()
 	_spawn_spark(global_position)
 	direction = -direction.rotated(randf_range(-RICOCHET_SPREAD, RICOCHET_SPREAD))
 	# 弹头挪回反弹点，避免卡墙里

@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://cvhfrlciqhrdh"]
 
-[ext_resource type="Script" uid="uid://vnmkjtxx45qd" path="res://src/enemies/PoliceEnemy.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://cubwan32khjj6" path="res://pixel sprite/actor/police3.png" id="2_gmc5x"]
-[ext_resource type="Texture2D" uid="uid://bvmi28dr2sjbg" path="res://pixel sprite/actor/police.png" id="3_gmc5x"]
-[ext_resource type="Texture2D" uid="uid://dyft1ndfkjqxr" path="res://pixel sprite/actor/police2.png" id="4_7ah5g"]
-[ext_resource type="Script" uid="uid://ddxpgdnwqqfu5" path="res://src/animation/AnimationController.gd" id="5_7ah5g"]
+[ext_resource type="Script" path="res://src/enemies/PoliceEnemy.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/police_allSprite/police3.png" id="2_gmc5x"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/police_allSprite/police.png" id="3_gmc5x"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/police_allSprite/police2.png" id="4_7ah5g"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/police_allSprite/police_reload.png" id="4_gij0c"]
+[ext_resource type="Script" path="res://src/animation/AnimationController.gd" id="5_7ah5g"]
 
 [sub_resource type="CapsuleShape2D" id="SubResource_1"]
 radius = 9.0
@@ -63,12 +64,20 @@ atlas = ExtResource("3_gmc5x")
 region = Rect2(768, 780, 256, 260)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7f663"]
-atlas = ExtResource("3_gmc5x")
-region = Rect2(256, 780, 256, 260)
+atlas = ExtResource("4_gij0c")
+region = Rect2(0, 780, 256, 260)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yp1ce"]
-atlas = ExtResource("3_gmc5x")
-region = Rect2(0, 260, 256, 260)
+atlas = ExtResource("4_gij0c")
+region = Rect2(0, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nxk3r"]
+atlas = ExtResource("4_gij0c")
+region = Rect2(256, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7gv30"]
+atlas = ExtResource("4_gij0c")
+region = Rect2(512, 520, 256, 260)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_uf8th"]
 atlas = ExtResource("3_gmc5x")
@@ -253,6 +262,9 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_7f663")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yp1ce")
 }],
 "loop": false,
 "name": &"huandan_left",
@@ -260,7 +272,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_yp1ce")
+"texture": SubResource("AtlasTexture_nxk3r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7gv30")
 }],
 "loop": false,
 "name": &"huandan_right",

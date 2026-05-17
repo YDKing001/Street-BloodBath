@@ -19,6 +19,10 @@ var _rolling: bool = false
 var _invincible: bool = false
 var _ammo: int = 7
 var _reloading: bool = false
+var _strafe_dir: int = 1
+var _charge_frames: int = 0
+var _lock_move_dir: Vector2 = Vector2.ZERO
+var _lock_move_frames: int = 0
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -51,22 +55,64 @@ func _physics_process(_delta: float) -> void:
 	anim.update_facing(Vector2.ZERO, dir)
 	muzzle_marker.position = dir * muzzle_distance
 
-	if dist > shoot_range:
+	var can_see: bool = _has_line_of_sight(dir, dist)
+
+	if _charge_frames > 0:
+		_charge_frames -= 1
 		velocity = dir * move_speed
-	elif dist < shoot_range * 0.5:
-		velocity = -dir * move_speed * 0.5
-	else:
+		move_and_slide()
+		anim.play_walk(dir)
+	elif dist > shoot_range:
+		velocity = dir * move_speed
+		move_and_slide()
+		anim.play_walk(dir)
+	elif dist <= shoot_range and can_shoot and can_see:
 		velocity = Vector2.ZERO
-
-	move_and_slide()
-
-	if dist <= shoot_range and can_shoot:
+		move_and_slide()
 		anim.play_shoot(dir)
 		_shoot()
-	elif velocity.length() < 0.5:
-		anim.play_idle()
-	else:
+	elif dist <= shoot_range and not can_see:
+		if _lock_move_frames <= 0:
+			var flank = Vector2(-dir.y, dir.x) * _strafe_dir
+			if _blocked_ahead(dir):
+				if not _blocked_ahead(flank):
+					_lock_move_dir = flank
+				elif not _blocked_ahead(-flank):
+					_strafe_dir *= -1
+					_lock_move_dir = -flank
+				else:
+					_lock_move_dir = -dir
+			else:
+				_lock_move_dir = dir
+			_lock_move_frames = 30
+		_lock_move_frames -= 1
+		velocity = _lock_move_dir * move_speed
+		move_and_slide()
+		anim.play_walk(_lock_move_dir)
+	elif dist < shoot_range * 0.5:
+		velocity = -dir * move_speed * 0.5
+		move_and_slide()
 		anim.play_walk(dir)
+	else:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		anim.play_idle()
+
+func _blocked_ahead(dir: Vector2) -> bool:
+	var space_state = get_world_2d().direct_space_state
+	var query = PhysicsRayQueryParameters2D.create(global_position, global_position + dir * 50, 1)
+	query.exclude = [self]
+	return not space_state.intersect_ray(query).is_empty()
+
+func _has_line_of_sight(dir: Vector2, dist: float) -> bool:
+	var space_state = get_world_2d().direct_space_state
+	var query = PhysicsRayQueryParameters2D.create(global_position, global_position + dir * dist, 1)
+	query.exclude = [self]
+	var result = space_state.intersect_ray(query)
+	if result.is_empty():
+		return true
+	var collider = result.collider
+	return collider == target
 
 func _find_target() -> void:
 	var nearest_dist: float = detect_range
@@ -95,6 +141,7 @@ func _shoot() -> void:
 		bullet.direction = Vector2(1, 0)
 	bullet.damage = damage
 	bullet.shooter_faction = faction
+	bullet.shooter = self
 	get_tree().current_scene.add_child(bullet)
 	_eject_shell()
 	AudioManager.play("pistol", muzzle_marker.global_position, 0.0, false)
@@ -123,6 +170,9 @@ func _eject_shell() -> void:
 	fade.tween_interval(0.5)
 	fade.tween_property(shell, "modulate:a", 0.0, 0.4)
 	fade.tween_callback(shell.queue_free)
+
+func _on_shot_missed() -> void:
+	_charge_frames = 30
 
 func _start_reload() -> void:
 	_reloading = true

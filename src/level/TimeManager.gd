@@ -53,7 +53,7 @@ func resume_time() -> void:
 	_paused = false
 
 func time_string() -> String:
-	var h: int = game_minute / 60
+	var h: int = int(floor(game_minute / 60.0))
 	var m: int = game_minute % 60
 	return "%02d:%02d" % [h, m]
 

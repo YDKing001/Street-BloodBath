@@ -16,14 +16,14 @@ func _ready() -> void:
 
 var _last: Dictionary = {}
 
-func play(name: String, pos: Vector2 = Vector2.ZERO, vol: float = 0.0, cut: bool = true) -> void:
-	var stream = SOUNDS.get(name)
+func play(sfx: String, pos: Vector2 = Vector2.ZERO, vol: float = 0.0, cut: bool = true) -> void:
+	var stream = SOUNDS.get(sfx)
 	if not stream:
-		push_warning("AudioManager: unknown sound '%s'" % name)
+		push_warning("AudioManager: unknown sound '%s'" % sfx)
 		return
-	if cut and _last.has(name) and is_instance_valid(_last[name]):
-		_last[name].stop()
-		_last[name].queue_free()
+	if cut and _last.has(sfx) and is_instance_valid(_last[sfx]):
+		_last[sfx].stop()
+		_last[sfx].queue_free()
 	var p = AudioStreamPlayer2D.new()
 	p.stream = stream
 	p.global_position = pos
@@ -32,17 +32,17 @@ func play(name: String, pos: Vector2 = Vector2.ZERO, vol: float = 0.0, cut: bool
 	get_tree().current_scene.add_child(p)
 	p.play()
 	if cut:
-		_last[name] = p
+		_last[sfx] = p
 
-func stop(name: String) -> void:
-	if _last.has(name) and is_instance_valid(_last[name]):
-		_last[name].stop()
-		_last[name].queue_free()
-		_last.erase(name)
+func stop(sfx: String) -> void:
+	if _last.has(sfx) and is_instance_valid(_last[sfx]):
+		_last[sfx].stop()
+		_last[sfx].queue_free()
+		_last.erase(sfx)
 
-func play_ui(name: String) -> void:
+func play_ui(sfx: String) -> void:
 	"""播放 UI 音效（无位置，适合菜单/按钮）。"""
 	_ui_player.stop()
-	_ui_player.stream = SOUNDS.get(name)
+	_ui_player.stream = SOUNDS.get(sfx)
 	if _ui_player.stream:
 		_ui_player.play()
