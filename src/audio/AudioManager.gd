@@ -4,6 +4,7 @@ extends Node
 const SOUNDS: Dictionary = {
 	pistol = preload("res://assets/sound_effect/sound_pistol.mp3"),
 	footstep = preload("res://assets/sound_effect/footstep.mp3"),
+	reload = preload("res://assets/sound_effect/sound_reload.mp3"),
 }
 
 var _ui_player: AudioStreamPlayer

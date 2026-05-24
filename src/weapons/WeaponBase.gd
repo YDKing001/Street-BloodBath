@@ -3,7 +3,7 @@ extends Resource
 class_name WeaponBase
 
 @export var weapon_name: String = "手枪"
-@export var damage: int = 1
+@export var damage: int = 30
 @export var fire_rate: float = 0.3
 @export var magazine_size: int = 7
 @export var reload_time: float = 1.0

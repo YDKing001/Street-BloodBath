@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cchng5tpru33u"]
+
+[ext_resource type="Script" uid="uid://dw1dkdf2bagh2" path="res://src/level/EnemyLootBag.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://im2xj5enmcju" path="res://assets/sprites/coin.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="Shape"]
+radius = 47.042534
+
+[node name="EnemyLootBag" type="Area2D" unique_id=925722981]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=180201652]
+shape = SubResource("Shape")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=510097821]
+texture = ExtResource("2_tex")
+
+[node name="Label" type="Label" parent="." unique_id=1942926661]
+offset_left = -30.0
+offset_top = -26.0
+offset_right = 30.0
+offset_bottom = -6.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "E 搜索"
+horizontal_alignment = 1

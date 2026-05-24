@@ -5,7 +5,7 @@ var faction: String = "faction_player"
 
 @export var move_speed: float = 200.0
 @export var sprint_multiplier: float = 2.0
-@export var max_health: int = 5
+@export var max_health: int = 100
 @export var invincible_time: float = 0.5
 @export var muzzle_distance: float = 28.0
 
@@ -18,6 +18,12 @@ var _foot_timer: float = 0
 var _aim_dir: Vector2 = Vector2(1, 0)
 const FOOTSTEP_INTERVAL: float = 0.35
 
+var backpack: Array = []
+var equipment: Dictionary = { "helmet": null, "weapon": null }
+var player_armor: int = 0
+var helmet_durability: int = 0
+@export var backpack_size: int = 25
+
 var weapon: Node2D
 
 @onready var anim: AnimationController = $AnimationController
@@ -27,27 +33,25 @@ var weapon: Node2D
 signal health_changed(current: int, max_hp: int)
 signal player_died()
 signal money_changed(current: int)
+signal backpack_changed(slot_index: int)
+signal equipment_changed(slot_type: String)
 
 func _ready() -> void:
 	add_to_group("player")
 	add_to_group(faction)
+	backpack.resize(backpack_size)
 
-	var PistolClass = load("res://src/weapons/Pistol.gd")
-	weapon = PistolClass.new()
-	var pistol_data: WeaponBase = load("res://resources/weapon_pistol.tres")
-	weapon.weapon_data = pistol_data
-	add_child(weapon)
-	weapon.position = Vector2.ZERO
-
-	weapon.ammo_changed.connect(_on_ammo_changed)
-	weapon.reload_started.connect(_on_reload_started)
-	weapon.reload_finished.connect(_on_reload_finished)
+	var pistol_item: ItemData = load("res://resources/items/pistol.tres")
+	var ammo_item: ItemData = load("res://resources/items/pistol_ammo.tres")
+	var helmet_item: ItemData = load("res://resources/items/helmet_basic.tres")
+	_try_add_item(pistol_item, 1)
+	_try_add_item(ammo_item, 30)
+	_try_add_item(helmet_item, 1)
 
 	if GameState:
 		GameState.apply_to_player(self)
 
 	health_changed.emit(health, max_health)
-	weapon.ammo_changed.emit(weapon.current_ammo, weapon.weapon_data.magazine_size)
 	money_changed.emit(money)
 	_setup_camera_limits()
 
@@ -92,7 +96,7 @@ func _physics_process(_delta: float) -> void:
 
 	anim.update_facing(input_dir, aim_dir)
 
-	if Input.is_action_pressed("shoot"):
+	if Input.is_action_pressed("shoot") and weapon:
 		anim.play_shoot(aim_dir)
 		weapon.shoot(faction, muzzle_marker.global_position, aim_dir)
 	elif input_dir.length() > 0.1:
@@ -100,13 +104,23 @@ func _physics_process(_delta: float) -> void:
 	else:
 		anim.play_idle()
 
-	if Input.is_action_just_pressed("reload"):
+	if Input.is_action_just_pressed("reload") and weapon:
 		weapon.reload()
 
 func take_damage(amount: int) -> void:
 	if is_invincible or is_dead:
 		return
-	health -= amount
+	var actual = amount
+	if player_armor > 0:
+		actual = int(ceil(amount * (1.0 - player_armor / 100.0)))
+		helmet_durability -= amount
+		if helmet_durability <= 0:
+			helmet_durability = 0
+			player_armor = 0
+			equipment["helmet"] = null
+			equipment_changed.emit("helmet")
+	DamageManager.spawn(actual, global_position)
+	health -= actual
 	is_invincible = true
 	hurt_timer.start(invincible_time)
 
@@ -161,10 +175,175 @@ func spend_money(amount: int) -> bool:
 		return true
 	return false
 
+func get_item(slot_index: int):
+	if slot_index < 0 or slot_index >= backpack_size:
+		return null
+	var slot = backpack[slot_index]
+	if slot == null:
+		return null
+	return { "item": slot.item, "quantity": slot.quantity }
+
+func _try_add_item(item: ItemData, quantity: int = 1) -> bool:
+	if quantity <= 0 or not item:
+		return false
+
+	if item.stackable:
+		for i in range(backpack_size):
+			var slot = backpack[i]
+			if slot != null and slot.item == item and slot.quantity < item.max_stack:
+				var space = item.max_stack - slot.quantity
+				var add_qty = min(quantity, space)
+				slot.quantity += add_qty
+				backpack_changed.emit(i)
+				quantity -= add_qty
+				if quantity <= 0:
+					return true
+
+	while quantity > 0:
+		var added = false
+		for i in range(backpack_size):
+			if backpack[i] == null:
+				var qty = 1
+				if item.stackable:
+					qty = min(quantity, item.max_stack)
+				backpack[i] = { "item": item, "quantity": qty }
+				backpack_changed.emit(i)
+				quantity -= qty
+				added = true
+				break
+		if not added:
+			return false
+
+	return true
+
+func _remove_item(slot_index: int, quantity: int = 1) -> bool:
+	if slot_index < 0 or slot_index >= backpack_size:
+		return false
+	var slot = backpack[slot_index]
+	if slot == null or quantity <= 0:
+		return false
+	slot.quantity -= quantity
+	if slot.quantity <= 0:
+		backpack[slot_index] = null
+	backpack_changed.emit(slot_index)
+	return true
+
+func _use_item(slot_index: int) -> void:
+	var slot = backpack[slot_index]
+	if slot == null:
+		return
+	var item: ItemData = slot.item as ItemData
+	if item == null:
+		return
+
+	match item.item_type:
+		ItemData.ItemType.CONSUMABLE:
+			if item.heal_amount > 0:
+				heal(item.heal_amount)
+				_remove_item(slot_index, 1)
+		ItemData.ItemType.AMMO:
+			if weapon != null and weapon.weapon_data != null:
+				var capacity = weapon.weapon_data.magazine_size
+				var current = weapon.current_ammo
+				if current < capacity:
+					var add = min(item.restore_ammo, capacity - current)
+					weapon.current_ammo += add
+					weapon.ammo_changed.emit(weapon.current_ammo, capacity)
+					_remove_item(slot_index, 1)
+		ItemData.ItemType.ARMOR:
+			if equipment["helmet"] != null:
+				_unequip("helmet")
+			equipment["helmet"] = item
+			player_armor = item.armor_value
+			helmet_durability = item.durability
+			_remove_item(slot_index, 1)
+			equipment_changed.emit("helmet")
+		ItemData.ItemType.WEAPON:
+			if equipment["weapon"] != null:
+				_unequip("weapon")
+			_equip_weapon(item)
+			_remove_item(slot_index, 1)
+			equipment_changed.emit("weapon")
+
+func _use_item_qty(slot_index: int, qty: int) -> void:
+	var slot = backpack[slot_index]
+	if slot == null:
+		return
+	var item: ItemData = slot.item as ItemData
+	if item == null or qty <= 0:
+		return
+	qty = min(qty, slot.quantity)
+	match item.item_type:
+		ItemData.ItemType.CONSUMABLE:
+			for _n in range(qty):
+				if item.heal_amount > 0:
+					heal(item.heal_amount)
+		ItemData.ItemType.AMMO:
+			if weapon != null and weapon.weapon_data != null:
+				var capacity = weapon.weapon_data.magazine_size
+				var bullet_total = item.restore_ammo * qty
+				var need = capacity - weapon.current_ammo
+				var bullets_used = min(bullet_total, need)
+				var ammo_used = int(ceil(bullets_used / float(item.restore_ammo)))
+				weapon.current_ammo += bullets_used
+				weapon.ammo_changed.emit(weapon.current_ammo, capacity)
+				qty = ammo_used
+	_remove_item(slot_index, qty)
+
+func _equip_weapon(item: ItemData) -> void:
+	weapon = load("res://src/weapons/Pistol.gd").new()
+	weapon.weapon_data = load("res://resources/weapon_pistol.tres")
+	add_child(weapon)
+	weapon.position = Vector2.ZERO
+	weapon.ammo_supplier = self
+	weapon.ammo_changed.connect(_on_ammo_changed)
+	weapon.reload_started.connect(_on_reload_started)
+	weapon.reload_finished.connect(_on_reload_finished)
+	weapon.current_ammo = 0
+	equipment["weapon"] = item
+	weapon.ammo_changed.emit(0, weapon.weapon_data.magazine_size)
+
+func _take_ammo(count: int) -> int:
+	var remaining = count
+	for i in range(backpack_size):
+		if remaining <= 0:
+			break
+		var slot = backpack[i]
+		if slot != null and slot.item is ItemData and slot.item.item_type == ItemData.ItemType.AMMO:
+			var take = min(slot.quantity, remaining)
+			_remove_item(i, take)
+			remaining -= take
+	return count - remaining
+
+func _unequip(slot_type: String) -> void:
+	if not equipment.has(slot_type):
+		return
+	var item: ItemData = equipment[slot_type] as ItemData
+	if item == null:
+		return
+	match slot_type:
+		"weapon":
+			if weapon:
+				weapon.queue_free()
+				weapon = null
+			equipment[slot_type] = null
+			equipment_changed.emit(slot_type)
+			if _try_add_item(item, 1):
+				return
+			return
+		"helmet":
+			if _try_add_item(item, 1):
+				equipment[slot_type] = null
+				player_armor = 0
+				helmet_durability = 0
+				equipment_changed.emit(slot_type)
+
+
 func _on_ammo_changed(_current: int, _max_ammo: int) -> void:
 	pass
 
 func _on_reload_started(_reload_time: float) -> void:
+	AudioManager.play("reload", global_position)
 	anim.play_reload(_aim_dir)
 
 func _on_reload_finished() -> void:

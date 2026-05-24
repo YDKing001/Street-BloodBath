@@ -7,7 +7,7 @@ func _ready() -> void:
 	detect_range = 450.0
 	shoot_range = 350.0
 	shoot_interval = 0.8
-	damage = 2
+	damage = 30
 	faction = "faction_police"
 	money_drop = 15
 	super._ready()

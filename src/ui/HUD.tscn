@@ -59,5 +59,12 @@ offset_right = 210.0
 offset_bottom = 116.0
 text = "$0"
 
+[node name="BackpackBtn" type="Button" parent="."]
+offset_left = 230.0
+offset_top = 10.0
+offset_right = 280.0
+offset_bottom = 42.0
+text = "背包"
+
 [node name="ReloadTimer" type="Timer" parent="."]
 one_shot = true

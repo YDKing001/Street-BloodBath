@@ -7,6 +7,8 @@ extends CharacterBody2D
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var label: Label = $Label
 
+var _bubble: Node2D = null
+
 func _ready() -> void:
 	add_to_group("npc")
 	label.text = npc_name
@@ -25,6 +27,10 @@ func _process(_delta: float) -> void:
 		label.hide()
 
 func interact() -> void:
+	if _bubble != null:
+		_bubble.advance()
+		return
+
 	var lines: Array = dialogue_lines
 	if lines.is_empty():
 		var fallback: DialogueData = DialogueData.new()
@@ -32,7 +38,11 @@ func interact() -> void:
 		fallback.text = "你好，我只是个路人..."
 		fallback.next_id = -1
 		lines = [fallback]
-	var ui: CanvasLayer = preload("res://src/dialogue/DialogueUI.tscn").instantiate()
-	get_tree().current_scene.add_child(ui)
-	ui.start_dialogue(lines)
-	ui.dialogue_finished.connect(ui.queue_free)
+
+	_bubble = preload("res://src/dialogue/DialogueBubble.tscn").instantiate()
+	add_child(_bubble)
+	_bubble.start(lines)
+	_bubble.dialogue_finished.connect(_on_dialogue_finished)
+
+func _on_dialogue_finished() -> void:
+	_bubble = null

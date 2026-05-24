@@ -1,15 +1,16 @@
 # src/enemies/EnemyBase.gd
 extends CharacterBody2D
 
-@export var max_health: int = 3
+@export var max_health: int = 100
 @export var move_speed: float = 100.0
 @export var detect_range: float = 400.0
 @export var shoot_range: float = 400.0
 @export var shoot_interval: float = 1.0
-@export var damage: int = 1
+@export var damage: int = 10
 @export var faction: String = "faction_gang"
 @export var money_drop: int = 10
 @export var muzzle_distance: float = 28.0
+@export var loot_pool: Array[Dictionary] = []  # each: { "item": ItemData, "chance": float, "min_qty": int, "max_qty": int }
 
 var health: int = max_health
 var can_shoot: bool = true
@@ -30,7 +31,7 @@ var _lock_move_frames: int = 0
 
 var bullet_scene: PackedScene = preload("res://src/bullets/Bullet.tscn")
 var shell_scene: PackedScene = preload("res://src/weapons/Shell.tscn")
-var loot_scene: PackedScene = preload("res://src/level/LootDrop.tscn")
+var loot_bag_scene: PackedScene = preload("res://src/level/EnemyLootBag.tscn")
 var blood_scene: PackedScene = preload("res://src/level/BloodDecal.tscn")
 
 signal enemy_died()
@@ -177,6 +178,7 @@ func _on_shot_missed() -> void:
 func _start_reload() -> void:
 	_reloading = true
 	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
+	AudioManager.play("reload", global_position)
 	anim.play_reload(dir)
 	await get_tree().create_timer(1.0).timeout
 	_ammo = 7
@@ -186,6 +188,7 @@ func _start_reload() -> void:
 func take_damage(amount: int) -> void:
 	if is_dying or _invincible:
 		return
+	DamageManager.spawn(amount, global_position)
 	health -= amount
 	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
 
@@ -229,10 +232,20 @@ func _cleanup() -> void:
 	blood.global_position = global_position
 	get_tree().current_scene.add_child(blood)
 
-	var loot: Area2D = loot_scene.instantiate()
-	loot.global_position = global_position
-	loot.money_amount = money_drop
-	get_tree().current_scene.add_child(loot)
+	var bag: Area2D = loot_bag_scene.instantiate()
+	bag.global_position = global_position
+	bag.money_amount = money_drop
+	bag.faction = faction
+
+	# Roll loot from pool and add to bag
+	if target and target.is_in_group("player"):
+		for entry in loot_pool:
+			if randf() < entry.get("chance", 1.0):
+				var qty: int = randi_range(entry.get("min_qty", 1), entry.get("max_qty", 1))
+				if qty > 0:
+					bag.loot_items.append({ "item": entry.get("item"), "quantity": qty })
+
+	get_tree().current_scene.add_child(bag)
 
 	await get_tree().create_timer(2.0).timeout
 	queue_free()

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dwkq6n43iuyyc"]
 
-[ext_resource type="Script" uid="uid://bm7bcs6cdcrdi" path="res://src/player/Player.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/player/Player.gd" id="1_script"]
 [ext_resource type="SpriteFrames" uid="uid://24ausu7lwqer" path="res://resources/player_sprite_frames.tres" id="2_frames"]
 [ext_resource type="Script" uid="uid://ddxpgdnwqqfu5" path="res://src/animation/AnimationController.gd" id="3_anim"]
 

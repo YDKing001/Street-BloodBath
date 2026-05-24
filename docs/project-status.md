@@ -1,6 +1,6 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-05-14  
+> 更新日期：2026-05-25  
 > 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 斜45度俯视射击 RPG
 
 ---
@@ -14,19 +14,24 @@
 
 | 模块 | 进度 | 说明 |
 |------|------|------|
-| 战斗系统 | 90% | 射掩体/HurtBox/阵营三方混战/死亡 |
-| 动画系统 | 80% | AnimationController 封装，4方向 SpriteFrames |
-| 角色 | 70% | 主角/帮派/警察 有动画帧，缺细节 |
-| 地图场景 | 60% | 街头/贫民窟背景图，缺物件 |
+| 战斗系统 | 90% | 子弹反弹/掩体/HurtBox/三方混战/死亡清理 |
+| 动画系统 | 85% | AnimationController 8向封装，换弹/翻滚动画 |
+| 角色 | 75% | 主角/帮派/警察 8向帧，换弹/翻滚动画 |
+| 地图场景 | 65% | 街头/贫民窟背景图，建筑碰撞多边形，车遮挡半透明 |
+| 背包系统 | 70% | ItemData/25格/装备槽/LootPanel搜刮/双击使用/敌人掉包 |
+| 对话系统 | 70% | DialogueBubble 世界气泡/按E推进/CivilianNPC状态机 |
+| 搜刮系统 | 70% | LootPanel左右分屏/单击拾取/美元直接加钱/护甲耐久实时 |
+| 伤害数字 | 80% | FloatingDamageNumber+DmageManager/canvas_transform转换 |
+| 护甲系统 | 70% | 百分比减伤/耐久消耗/碎甲自动卸下/HUD实时显示 |
 | 经济商店 | 70% | 捡钱/武器店买卖 |
-| 存档 | 70% | ESC菜单/保存/读取 |
+| 存档 | 80% | ESC菜单/保存读取/武器弹药护甲跨场景恢复 |
+| 音效 | 40% | AudioManager/手枪脚步换弹/reload音效 |
+| 敌人AI | 75% | 射线视线/前方障碍检测/侧移绕障/方向锁/换弹/翻滚/掉包 |
 | 时间系统 | 50% | 流逝正常，缺时段联动刷敌 |
-| 对话系统 | 50% | DialogueData/DialogueUI 框架好，缺内容 |
 | 建筑内部 | 30% | 三个空壳场景 |
-| 音效 | 0% | |
 | 剧情/关卡 | 0% | |
 
-**整体约 50-55%。**
+**整体约 65%。**
 
 ---
 
@@ -303,3 +308,178 @@ pixel sprite/wupin/black_car.png
 | `shoot_left/right` | 射击 |
 | `be_shot_left/right` | 受击 |
 | `dead_left/right` | 死亡 |
+| `huandan_left/right` | 换弹 |
+| `fangun_left/right` | 翻滚 |
+
+8向命名后缀：`up / down / left / right / leftup / leftdown / rightup / rightdown`
+
+## 十一、AI 寻路探索
+
+### 方案一：NavigationAgent2D（失败）
+
+用 NavigationRegion2D + NavBaker.gd 从碰撞体生成 NavMesh，EnemyBase 调 `get_next_path_position()` 寻路。
+- `NavigationPolygon.OUTLINE_TYPE_HOLE` / `make_polygons()` 不存在（API 变更）
+- `NavigationServer2D.bake_from_source_geometry_data()` 生成 0 个 polygon
+- `@tool` 脚本 `_ready()`/`_enter_tree()` 编辑器触发不稳定
+- 最终生成了 3 个 polygon，但敌人原地抽搐不移动
+- **结论：Godot 4 代码化 NavMesh 不成熟，2D 小场景不值得**
+
+### 方案二：射线视线 + 绕障（当前方案）
+
+- `PhysicsRayQueryParameters2D` 射线到目标 → 能看到开枪，看不到移动
+- 前方有障碍 → 侧移绕开，**方向锁 30 帧防抽搐**
+- 子弹反弹（没打中人）→ `_on_shot_missed` 强制朝目标移动 0.5 秒
+
+不依赖 NavMesh，纯射线 + 方向锁，简单稳定。
+
+## 十二、背包/装备系统踩坑
+
+### 符号引用
+- `ItemData.ItemType.WEAPON` 不能写成 `ItemData.WEAPON`，枚举需完整路径
+- `SIZE_EXPAND_FILL` / `HORIZONTAL_ALIGNMENT_CENTER` 在 CanvasLayer 子类不可用，用数字 `3` / `1` 代替
+
+### sed 污染
+- `sed a\` 插入代码必出 `t` 前缀脏字符，严格禁止
+- 多行修改用 Edit 工具，Edit 失败直接 Write 全量重写
+
+### 武器空弹 + 背包换弹
+- 开局 weapon = null，HUD `_ready()` 里 `player.weapon` 为空 → 信号未连接
+- 改为监听 `equipment_changed`，装备/卸下时重连弹药信号
+- 换弹消耗背包弹药：Pistol 里 `ammo_supplier._take_ammo(needed)` → Player 搜背包扣 AMMO 物品
+
+### 道具占位图标
+- InventoryUI 无 icon 时自动生成彩色方块（武器灰蓝、弹药黄铜、食物绿、护甲蓝）
+- 用 `Image.create()` + `ImageTexture.create_from_image()` 生成程序化纹理
+
+## 十三、碰撞遮挡 & 渲染层级
+
+- 车遮挡：CoverOcclusion.gd — 角色走进车后方时车变半透明（alpha 0.4）
+- 血贴图：`y_sort_enabled = false` + `z_index = -1`，永不参与排序，始终在地面
+- 车 y_sort 自动排：删掉 `z_index = 1`，靠 Y 坐标自动判前后
+- `offset = Vector2(0, 18)` 下移车贴图使排序点靠车身中心
+
+## 十四、伤害数字系统
+
+- `FloatingDamageNumber.gd/tscn` — Label + Tween，上浮 60px + 淡出 0.6 秒
+- `DamageManager.gd` — Autoload，世界坐标→屏幕坐标转换，加到 HUD CanvasLayer
+- 坐标坑：`get_screen_center_position()` 受 Camera2D 拖拽边距影响，最终用 `get_canvas_transform()` 一步到位
+- GridContainer 里 TextureRect 禁用锚点，手动设 `position` + `size`，否则尺寸被每帧重置
+
+## 十五、护甲/背包/搜刮系统
+
+### 护甲
+- ItemData 加 `durability`（耐久），helmet_basic.tres：armor=30, durability=80
+- 减伤公式：`actual = ceil(damage * (1 - armor/100))`，耐久扣原始伤害值
+- 耐久归零自动碎甲，HUD + InventoryUI 实时显示耐久
+
+### 敌人掉包
+- EnemyLootBag.gd 重写：E 键交互，不再自动拾取
+- 掉包内容：美元（dollar_UI.png）、手枪、5-30 发子弹
+- 帮派/警察用不同背包贴图（bang_bag.png / police_bag.png）
+- 美元直接加钱不走背包格子
+
+### LootPanel 搜刮面板
+- 新建 `LootPanel.tscn/gd`，不修改 InventoryUI
+- 左半边：玩家背包 GridContainer，右半边：战利品格 GridContainer
+- 单击战利品→转移，关闭保留未取走物品
+- 保留 InventoryUI 风格（深色圆角面板）
+
+### 双击使用物品
+- InventoryUI + ContainerUI：0.3 秒内同格双击 + 鼠标移动 <10px → 直接使用
+- `_process(delta)` 倒计时，不用 Timer
+
+### 数量选择弹窗（已移除）
+- 尝试过 SpinBox + 确定/取消按钮 → 用户要求双击更流畅，已移除
+
+## 十六、跨场景装备保存
+
+- GameState 新增保存/恢复：equipment["weapon"]、current_ammo、player_armor、helmet_durability
+- `apply_to_player` 自动调用 `_equip_weapon` 恢复枪械
+- 修复了切场景丢枪问题
+
+## 十七、敌人 AI 射线检测系统
+
+### 视线检测
+
+`EnemyBase._has_line_of_sight(dir, dist)` — 用 `PhysicsRayQueryParameters2D` 从敌人位置射到目标。返回 true 表示能直接看到目标。
+
+```
+射程内 + can_shoot + can_see → 开枪
+射程内 + not can_see → 朝目标移动绕障
+射程外 → 导航式追击
+```
+
+### 前方障碍检测
+
+`EnemyBase._blocked_ahead(dir)` — 50px 短射线探测前方是否有墙。被挡时切换侧移方向。
+
+### 绕障移动
+
+- 前方有障碍 → 试左侧/右侧 → 都被挡 → 后退
+- **方向锁 30 帧**：选定一个侧移方向后锁定 0.5 秒，不每帧翻来翻去
+- `_lock_move_dir` + `_lock_move_frames` 实现
+
+### 子弹反弹反馈
+
+子弹打中墙 → `_try_ricochet()` → 通知 `shooter._on_shot_missed()` → `_charge_frames = 30` → 强制朝目标移动，打破"傻打车"循环
+
+## 十八、对话气泡系统
+
+### 架构
+
+```
+CivilianNPC (CharacterBody2D)
+  └── DialogueBubble (Node2D, z_index=10)
+        └── BubbleText (Label)
+```
+
+气泡是世界空间节点，挂在 NPC 子节点下，自动跟随 NPC 移动。不暂停游戏。
+
+### DialogueBubble.gd API
+
+| 方法 | 说明 |
+|------|------|
+| `start(lines: Array, npc: Node2D)` | 启动对话，显示第一句 |
+| `advance()` | 推进到下一句，全部播完自动 queue_free |
+| `show_line(index)` | 设 label.text，重算气泡尺寸，`queue_redraw()` |
+
+### 视觉效果
+
+- `_draw()` 用 `StyleBoxFlat` 画圆角矩形 + 底部三角箭头
+- 文字自动换行，气泡宽 200px，高随内容自适应
+- 颜色同 DialogueUI：`Color(0.05, 0.05, 0.1, 0.9)`
+- 气泡偏移：`bubble_offset = Vector2(0, -70)`（NPC 头顶上方）
+
+### 交互流程
+
+```
+靠近 NPC → InteractionScanner 检测 → 显示名字标签
+按 E → CivilianNPC.interact()
+  → 首次 E：创建 DialogueBubble，显示第一句
+  → 后续 E：bubble.advance() 推下一句
+  → 最后一句后：dialogue_finished 信号 → bubble.queue_free()
+```
+
+### CivilianNPC 改造
+
+- 移除了旧的 `_process` 按 E 监听（交给 InteractionScanner 统一管理）
+- `interact()` 改为状态机：无对话→创建气泡 / 有对话→推进
+- `dialogue_lines: Array` 存储 `DialogueData` 资源
+
+### 信号
+
+- `DialogueBubble.dialogue_finished` → NPC 接收后清空 `_bubble` 引用
+
+## 十九、踩坑速查（本轮新坑）
+
+| 坑 | 原因 | 解决 |
+|----|------|------|
+| `Area2D.has()` 不存在 | Godot 4 没有 `has()` 方法 | 用 `"prop" in object` |
+| `Array` 不能赋给 `Array[Dictionary]` | Godot 4 类型严格 | 声明 `Array[Dictionary]` |
+| `&&` 不是 GDScript | sed 替换残留 | 改成 `and` |
+| GridContainer 内 TextureRect 不显示 | FULL_RECT 锚点每帧重置 size | 去掉锚点，手动设 position+size |
+| 改了坐标偏移不生效 | `.tscn`/.gd 修改后 Godot 缓存 | 关 Godot → 删 `.godot` → 重开 |
+| @export var 被 GameState 覆盖 | apply_to_player 设了旧值 | 同步更新 GameState 默认值 |
+| 子类 _ready() 覆盖 @export | GangEnemy._ready() 写死 damage=1 | 去掉硬编码或同步改 |
+| Camera2D 拖拽边距导致坐标偏移 | drag_margin=0.5 导致相机不跟人 | 用 `get_canvas_transform()` 换算 |
+| sed 多行插入缩进塌方 | sed `a\` 命令处理 tab 不靠谱 | 严格用 Edit/Write 工具 |

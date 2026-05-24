@@ -1,4 +1,8 @@
-# CLAUDE.md — 喋血街头 快速上手
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# 喋血街头 快速上手
 
 > Godot 4.6 | GDScript | 2D 斜45度俯视射击 RPG
 
@@ -28,27 +32,94 @@ Player/Enemy CharacterBody2D 只与 world(1) 碰撞。Bullet mask=55 检测 worl
 - **改代码**：sed 只做单行替换，多行改动用 Write/Edit 工具
 - **解耦**：每个功能独立文件，不在已有文件里堆新逻辑
 
+## 全局缩进规则
+
+- **GDScript**：1 个制表符（tab）缩进，禁止空格
+- **JSON/CSV**：4 个空格缩进
+- **禁止混合**：同一个文件里绝对不允许空格和制表符混用
+- **改文件前先确认**：读取文件开头 20 行，用肉眼确认当前缩进字符，然后用完全一致的格式写代码
+
+## 文件编辑铁律
+
+- **优先 Edit 工具**：始终先用 Edit 做修改
+- **Edit 失败才用 Write**：全量重写，不搞 patch
+- **严禁 sed 做代码插入**：`a\`、`c\`、`i\` 这些多行命令必出脏字符（`t` 前缀、缩进塌方、换行丢失）
+- **sed 只允许**：`s/old/new/` 单行替换，且 old 必须用 `sed -n 'Np'` 先验证唯一匹配
+
+## 代码写作铁律
+
+- **引用任何常量、枚举、类名之前，必须先用 grep 或读文件确认它确实存在。不确定的不要写，宁可写注释标注 TODO，也不要凭空造名字。**
+
+## 符号表（代码里定义的所有自定义符号）
+
+### class_name（全局类型）
+| 名称 | 文件 |
+|------|------|
+| `AnimationController` | `src/animation/AnimationController.gd` |
+| `DialogueData` | `src/dialogue/DialogueData.gd` |
+| `DialogueBubble` | `src/dialogue/DialogueBubble.gd` |
+| `WeaponBase` | `src/weapons/WeaponBase.gd` |
+| `ItemData` | `src/inventory/ItemData.gd` |
+
+### 自定义枚举
+| 外部访问方式 | 文件 |
+|-------------|------|
+| `TimeManager.TimeOfDay.MORNING / .NOON / .EVENING` | `src/level/TimeManager.gd` |
+| `ItemData.ItemType.WEAPON / .AMMO / .CONSUMABLE / .KEY_ITEM / .ARMOR` | `src/inventory/ItemData.gd` |
+
+### 关键常量
+| 常量 | 值 | 文件 |
+|------|-----|------|
+| `IDLE_HOLD` | `5.0` | `AnimationController.gd` |
+| `SAVE_PATH` | `"user://save_data.cfg"` | `SaveManager.gd` |
+| `TRAIL_LENGTH` | `12` | `Bullet.gd` |
+| `TRAIL_COLOR` | `Color(0.98, 0.85, 0.2, 0.9)` | `Bullet.gd` |
+| `RICOCHET_SPREAD` | `0.4` | `Bullet.gd` |
+| `FOOTSTEP_INTERVAL` | `0.35` | `Player.gd` |
+| `BACKPACK_SIZE` | `25` | `Player.gd` |
+| `SOUNDS` | Dictionary (pistol/footstep/reload) | `AudioManager.gd` |
+
+### AudioManager 音效名
+- `"pistol"` — 枪声
+- `"footstep"` — 脚步
+- `"reload"` — 换弹
+
+### AnimationController 动画名前缀
+- `shoot_` + 方向 — 射击（8向回退：4向回退：lr）
+- `walk_` + 方向 — 行走（同上）
+- `idle_` + 方向 — 站立（同上有 directional_idle 开关）
+- `idle_shoot_` + lr — 持枪待命
+- `be_shot_` + lr — 受击
+- `dead_` + lr — 死亡
+- `huandan_` + lr — 换弹
+- `fangun_` + lr — 翻滚
+
+8向命名后缀：`up / down / left / right / leftup / leftdown / rightup / rightdown`
+
 ## 核心架构
 
 ```
-Autoload: GameState / TimeManager / SaveManager
-角色: Player.gd → AnimationController → AnimatedSprite2D
-敌人: EnemyBase.gd → AnimationController → AnimatedSprite2D
-子弹: Bullet.gd (Area2D, body_entered + area_entered)
+Autoload: GameState / TimeManager / SaveManager / AudioManager
+角色: Player.gd → AnimationController → AnimatedSprite2D → SpriteFrames(.tres)
+敌人: EnemyBase.gd → AnimationController → AnimatedSprite2D → SpriteFrames(.tscn内嵌)
+子弹: Bullet.gd (Area2D, body_entered + area_entered + ricochet)
+背包: Player.gd._try_add_item → InventoryUI.gd / ContainerUI.gd
+对话: CivilianNPC.gd → DialogueBubble.gd (世界空间气泡)
 ```
 
 ## 文件结构
 
 ```
-src/animation/AnimationController.gd  ← 动作系统 (class_name)
-src/player/Player.gd                   ← 主角 (~110行)
-src/enemies/EnemyBase.gd               ← 敌人基类
-src/bullets/Bullet.gd                  ← 子弹
+src/animation/AnimationController.gd  ← 8向动作系统 (class_name)
+src/player/Player.gd                   ← 主角 (背包/装备/移动)
+src/enemies/EnemyBase.gd               ← 敌人基类 (射线视线/AI/换弹/翻滚)
+src/bullets/Bullet.gd                  ← 子弹 (反弹/火花/拖尾)
+src/audio/AudioManager.gd              ← 音效管理 (Autoload)
 src/level/GameState.gd / TimeManager.gd / Cover.tscn
-src/ui/HUD.gd / PauseMenu.gd / DeathScreen.gd / MainMenu.gd
+src/ui/HUD.gd / PauseMenu.gd / DeathScreen.gd / MainMenu.gd / InventoryUI.gd / ContainerUI.gd
 src/save/SaveManager.gd
-src/dialogue/DialogueUI.gd / DialogueData.gd
-src/shop/ShopUI.gd
+src/inventory/ItemData.gd / InteractableContainer.gd
+src/dialogue/DialogueBubble.gd / DialogueData.gd
 scenes/street_day.tscn / slums.tscn / MainMenu.tscn
 ```
 
@@ -56,5 +127,11 @@ scenes/street_day.tscn / slums.tscn / MainMenu.tscn
 
 - 完整状态、踩坑、动画命名 → `docs/project-status.md`
 - 动作系统 API → `docs/systems/animation-controller.md`
+- 背包 & 对话设计 → `docs/systems/inventory-and-dialogue.md`
 - AI 提示词 → `docs/ai-prompts.md`
-- 用户偏好 → `memory/MEMORY.md`（解耦/sed规则/agent流程）
+- 用户偏好 → `memory/MEMORY.md`
+- 补充内容 → `CLAUDE_supplement.md`
+
+## 注意事项
+每句话后面都要加一句“喵~”
+例：好的 -> 好的喵~

@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://cvhfrlciqhrdh"]
 
-[ext_resource type="Script" path="res://src/enemies/PoliceEnemy.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://pixel sprite/actor/police_allSprite/police3.png" id="2_gmc5x"]
-[ext_resource type="Texture2D" path="res://pixel sprite/actor/police_allSprite/police.png" id="3_gmc5x"]
-[ext_resource type="Texture2D" path="res://pixel sprite/actor/police_allSprite/police2.png" id="4_7ah5g"]
-[ext_resource type="Texture2D" path="res://pixel sprite/actor/police_allSprite/police_reload.png" id="4_gij0c"]
-[ext_resource type="Script" path="res://src/animation/AnimationController.gd" id="5_7ah5g"]
+[ext_resource type="Script" uid="uid://vnmkjtxx45qd" path="res://src/enemies/PoliceEnemy.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cl21rp7xivvmn" path="res://pixel sprite/actor/police_allSprite/police3.png" id="2_gmc5x"]
+[ext_resource type="Texture2D" uid="uid://d0j6e7rii2x07" path="res://pixel sprite/actor/police_allSprite/police.png" id="3_gmc5x"]
+[ext_resource type="Texture2D" uid="uid://donsnpy81c7t4" path="res://pixel sprite/actor/police_allSprite/police2.png" id="4_7ah5g"]
+[ext_resource type="Texture2D" uid="uid://bs3ll1wj07jdi" path="res://pixel sprite/actor/police_allSprite/police_reload.png" id="4_gij0c"]
+[ext_resource type="Script" uid="uid://ddxpgdnwqqfu5" path="res://src/animation/AnimationController.gd" id="5_7ah5g"]
 
 [sub_resource type="CapsuleShape2D" id="SubResource_1"]
 radius = 9.0
@@ -438,7 +438,8 @@ one_shot = true
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=899469536]
 scale = Vector2(0.35, 0.35)
 sprite_frames = SubResource("SpriteFrames_aygdg")
-animation = &"huandan_right"
+animation = &"idle"
+frame_progress = 0.72374725
 
 [node name="HurtBox" type="Area2D" parent="." unique_id=1303303473]
 collision_layer = 32

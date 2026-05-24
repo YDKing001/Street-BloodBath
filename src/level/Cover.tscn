@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://dccwhpqlbcfvf"]
 
 [ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/wupin/black_car.png" id="1_tex"]
+[ext_resource type="Script" uid="uid://lb3tu1g3y44p" path="res://src/level/CoverOcclusion.gd" id="2_occ"]
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(149.60002, 45)
 
 [node name="Cover" type="StaticBody2D" unique_id=1990912771 groups=["cover"]]
 scale = Vector2(1.25, 1.25)
@@ -9,7 +13,16 @@ collision_mask = 0
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=136789311]
 position = Vector2(-80.799995, -33.6)
-polygon = PackedVector2Array(29.59999, 11.200001, 41.59999, 10.4, 63.19999, 0, 111.19998, 0, 138.4, 6.3999996, 154, 18, 154, 53, 136.79999, 60.799995, 127.19998, 68.799995, 117.59999, 69.59999, 109.59999, 63.999996, 48.799988, 63.999996, 35.999992, 69.59999, 27.19999, 68, 22.39999, 62.399998, 9.599991, 62.399998, 0, 53, 0.7999954, 26.399998)
+polygon = PackedVector2Array(22.39999, 36.8, 42.39999, 40, 62.399986, 40.8, 118.39999, 38.399998, 143.99998, 42.399998, 151.99998, 36.8, 150.4, 70.399994, 138.4, 78.399994, 131.99998, 83.2, 114.39999, 84, 110.39999, 80.799995, 48.799988, 80, 43.19999, 84, 31.999992, 88, 21.59999, 80.799995, 7.9999924, 76, 0, 53, 7.1999893, 40)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=726755371]
 texture = ExtResource("1_tex")
+offset = Vector2(0, 18)
+
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=1174211699]
+script = ExtResource("2_occ")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=437817813]
+position = Vector2(-5.2000003, 22.499992)
+scale = Vector2(0.99999976, 0.99999976)
+shape = SubResource("OcclusionRect")

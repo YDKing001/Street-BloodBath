@@ -1,0 +1,166 @@
+# LootPanel.gd — 搜刮面板：左背包，右战利品
+extends CanvasLayer
+
+var _player: Node
+var _player_slots: Array = []
+var _loot_slots: Array = []
+var _loot_items: Array[Dictionary] = []
+
+@onready var player_grid: GridContainer = $MainPanel/PlayerPanel/PlayerGrid
+@onready var loot_grid: GridContainer = $MainPanel/LootPanel/LootGrid
+@onready var loot_title: Label = $MainPanel/LootPanel/LootTitle
+
+
+func _ready() -> void:
+	add_to_group("container_ui")
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func open_loot(loot_items: Array) -> void:
+	_player = get_tree().get_first_node_in_group("player")
+	_loot_items = loot_items
+	_build_player_grid()
+	_build_loot_grid()
+	show()
+	get_tree().paused = true
+
+
+func _build_player_grid() -> void:
+	for c in player_grid.get_children():
+		c.queue_free()
+	_player_slots.clear()
+
+	for i in range(_player.backpack_size):
+		var slot = _player.get_item(i)
+		var panel: Panel
+		if slot and slot.item and slot.item.icon:
+			panel = _make_slot(slot.item.icon, slot.quantity)
+		else:
+			panel = _make_empty_slot()
+		player_grid.add_child(panel)
+		_player_slots.append(panel)
+
+
+func _build_loot_grid() -> void:
+	for c in loot_grid.get_children():
+		c.queue_free()
+	_loot_slots.clear()
+
+	for i in range(max(_loot_items.size(), 25)):
+		if i < _loot_items.size():
+			var entry = _loot_items[i]
+			if entry != null:
+				var item_data: ItemData = entry.get("item") as ItemData
+				var qty: int = entry.get("quantity", 1)
+				if item_data != null:
+					var panel := _make_slot(item_data.icon, qty)
+					panel.gui_input.connect(_on_loot_slot_clicked.bind(i))
+					loot_grid.add_child(panel)
+					_loot_slots.append(panel)
+					continue
+		var panel := _make_empty_slot()
+		panel.gui_input.connect(_on_loot_slot_clicked.bind(i))
+		loot_grid.add_child(panel)
+		_loot_slots.append(panel)
+
+
+func _make_empty_slot() -> Panel:
+	var panel := Panel.new()
+	panel.custom_minimum_size = Vector2(50, 42)
+	var ss := StyleBoxFlat.new()
+	ss.bg_color = Color(0.22, 0.22, 0.28)
+	ss.corner_radius_top_left = 3
+	ss.corner_radius_top_right = 3
+	ss.corner_radius_bottom_right = 3
+	ss.corner_radius_bottom_left = 3
+	panel.add_theme_stylebox_override("panel", ss)
+	return panel
+
+func _make_slot(icon: Texture2D, qty: int) -> Panel:
+	var panel := Panel.new()
+	panel.custom_minimum_size = Vector2(50, 42)
+	var ss := StyleBoxFlat.new()
+	ss.bg_color = Color(0.22, 0.22, 0.28)
+	ss.corner_radius_top_left = 3
+	ss.corner_radius_top_right = 3
+	ss.corner_radius_bottom_right = 3
+	ss.corner_radius_bottom_left = 3
+	panel.add_theme_stylebox_override("panel", ss)
+
+	if icon:
+		var tr := TextureRect.new()
+		tr.texture = icon
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.position = Vector2(3, 3)
+		tr.size = Vector2(44, 36)
+		panel.add_child(tr)
+
+	if qty > 1:
+		var label := Label.new()
+		label.text = str(qty)
+		label.add_theme_color_override("font_color", Color.WHITE)
+		label.add_theme_font_size_override("font_size", 10)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		label.position = Vector2(3, 3)
+		label.size = Vector2(44, 36)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(label)
+
+	return panel
+
+
+func _on_loot_slot_clicked(event: InputEvent, index: int) -> void:
+	if not (event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if index >= _loot_items.size():
+		return
+
+	var entry = _loot_items[index]
+	if entry == null:
+		return
+	var item_data: ItemData = entry.get("item") as ItemData
+	var qty: int = entry.get("quantity", 1)
+
+	# 美元直接加钱，不占背包
+	if item_data.item_type == ItemData.ItemType.KEY_ITEM and item_data.item_name == "美元":
+		if _player.has_method("add_money"):
+			_player.add_money(qty)
+		_loot_items.remove_at(index)
+		_refresh_grids()
+		_update_source()
+		return
+
+	if _player.has_method("_try_add_item"):
+		if _player._try_add_item(item_data, qty):
+			_loot_items.remove_at(index)
+			_refresh_grids()
+			_update_source()
+		else:
+			loot_title.text = "— 战利品（背包已满）—"
+
+
+func _refresh_grids() -> void:
+	_build_player_grid()
+	_build_loot_grid()
+
+
+func _update_source() -> void:
+	var src = get_meta("loot_source", null)
+	if src and "loot_items" in src:
+		src.loot_items = _loot_items.duplicate(true)
+		if src.loot_items.is_empty() and src.has_method("queue_free"):
+			src.queue_free()
+
+
+func close_panel() -> void:
+	get_tree().paused = false
+	queue_free()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		close_panel()
