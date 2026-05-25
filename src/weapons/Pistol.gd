@@ -12,6 +12,7 @@ const SHELL_SCENE = preload("res://src/weapons/Shell.tscn")
 signal ammo_changed(current: int, max_ammo: int)
 signal reload_started(reload_time: float)
 signal reload_finished()
+signal shot_fired()
 
 func _ready() -> void:
 	current_ammo = weapon_data.magazine_size
@@ -36,6 +37,7 @@ func shoot(faction: String, muzzle_pos: Vector2, dir: Vector2) -> void:
 	get_tree().current_scene.add_child(bullet)
 	_eject_shell(muzzle_pos, dir)
 	AudioManager.play("pistol", muzzle_pos, 0.0, false)
+	shot_fired.emit()
 
 	current_ammo -= 1
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size)

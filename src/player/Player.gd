@@ -29,6 +29,7 @@ var weapon: Node2D
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
 @onready var hurt_timer: Timer = $HurtTimer
+@onready var crosshair: Node2D = $Crosshair
 
 signal health_changed(current: int, max_hp: int)
 signal player_died()
@@ -118,7 +119,7 @@ func take_damage(amount: int) -> void:
 			helmet_durability = 0
 			player_armor = 0
 			equipment["helmet"] = null
-			equipment_changed.emit("helmet")
+		equipment_changed.emit("helmet")
 	DamageManager.spawn(actual, global_position)
 	health -= actual
 	is_invincible = true
@@ -299,6 +300,7 @@ func _equip_weapon(item: ItemData) -> void:
 	weapon.ammo_changed.connect(_on_ammo_changed)
 	weapon.reload_started.connect(_on_reload_started)
 	weapon.reload_finished.connect(_on_reload_finished)
+	weapon.shot_fired.connect(crosshair.add_spread)
 	weapon.current_ammo = 0
 	equipment["weapon"] = item
 	weapon.ammo_changed.emit(0, weapon.weapon_data.magazine_size)
@@ -324,6 +326,8 @@ func _unequip(slot_type: String) -> void:
 	match slot_type:
 		"weapon":
 			if weapon:
+				if weapon.shot_fired.is_connected(crosshair.add_spread):
+					weapon.shot_fired.disconnect(crosshair.add_spread)
 				weapon.queue_free()
 				weapon = null
 			equipment[slot_type] = null

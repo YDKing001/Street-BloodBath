@@ -1,6 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dbxv1qq3jt6ei"]
 
-[ext_resource type="Script" path="res://src/ui/HUD.gd" id="1_vcl3e"]
+[ext_resource type="Script" uid="uid://dq8ib45swruy6" path="res://src/ui/HUD.gd" id="1_vcl3e"]
+[ext_resource type="Texture2D" uid="uid://lgpfbssutebf" path="res://assets/sprites/dollor_UI.png" id="2_coin"]
 
 [sub_resource type="StyleBoxFlat" id="SubResource_1"]
 bg_color = Color(0, 0, 0, 0.5)
@@ -9,62 +10,72 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="HUD" type="CanvasLayer"]
+[node name="HUD" type="CanvasLayer" unique_id=2136545105]
 script = ExtResource("1_vcl3e")
 
-[node name="Panel" type="Panel" parent="."]
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
+[node name="Panel" type="Panel" parent="." unique_id=555059988]
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 220.0
-offset_bottom = 130.0
+offset_bottom = 140.0
 theme_override_styles/panel = SubResource("SubResource_1")
 
-[node name="HealthLabel" type="Label" parent="Panel"]
+[node name="HealthLabel" type="Label" parent="Panel" unique_id=2062709395]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 190.0
 offset_bottom = 30.0
 text = "生命: 5 / 5"
 
-[node name="AmmoLabel" type="Label" parent="Panel"]
+[node name="AmmoLabel" type="Label" parent="Panel" unique_id=371421619]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 32.0
 offset_right = 190.0
 offset_bottom = 52.0
 text = "弹药: 7 / 7"
 
-[node name="ReloadBar" type="ProgressBar" parent="Panel"]
+[node name="ReloadBar" type="ProgressBar" parent="Panel" unique_id=860886598]
 visible = false
+layout_mode = 0
 offset_left = 10.0
 offset_top = 54.0
 offset_right = 190.0
 offset_bottom = 70.0
 
-[node name="TimeLabel" type="Label" parent="Panel"]
+[node name="TimeLabel" type="Label" parent="Panel" unique_id=999169287]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 74.0
 offset_right = 210.0
 offset_bottom = 94.0
 text = "第1天 中 12:00"
 
-[node name="MoneyLabel" type="Label" parent="Panel"]
+[node name="CoinIcon" type="TextureRect" parent="Panel" unique_id=1927319184]
+layout_mode = 0
 offset_left = 10.0
-offset_top = 96.0
-offset_right = 210.0
-offset_bottom = 116.0
-text = "$0"
+offset_top = 93.0
+offset_right = 47.0
+offset_bottom = 131.0
+texture = ExtResource("2_coin")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="BackpackBtn" type="Button" parent="."]
+[node name="MoneyLabel" type="Label" parent="Panel" unique_id=1609712151]
+layout_mode = 0
+offset_left = 51.0
+offset_top = 99.0
+offset_right = 210.0
+offset_bottom = 126.0
+text = "0"
+
+[node name="BackpackBtn" type="Button" parent="." unique_id=926541949]
 offset_left = 230.0
 offset_top = 10.0
 offset_right = 280.0
 offset_bottom = 42.0
 text = "背包"
 
-[node name="ReloadTimer" type="Timer" parent="."]
+[node name="ReloadTimer" type="Timer" parent="." unique_id=1450339793]
 one_shot = true

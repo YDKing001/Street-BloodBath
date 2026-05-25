@@ -6,5 +6,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_F5:
 			SaveManager.save_game()
 		elif event.keycode == KEY_F9:
-			if SaveManager.load_game():
+			if SaveManager.load_latest_save():
 				get_tree().reload_current_scene()

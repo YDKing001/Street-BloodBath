@@ -8,13 +8,13 @@ func _ready() -> void:
 
 func show_death() -> void:
 	show()
-	# 不暂停，让死亡动画继续播
 
 func _on_load_pressed() -> void:
-	if SaveManager.has_save():
-		SaveManager.load_game()
+	if SaveManager.has_any_save():
+		SaveManager.load_latest_save()
 		get_tree().paused = false
 		get_tree().reload_current_scene()
 
 func _on_quit_pressed() -> void:
-	get_tree().quit()
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")

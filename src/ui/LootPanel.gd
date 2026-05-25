@@ -21,6 +21,7 @@ func open_loot(loot_items: Array) -> void:
 	_loot_items = loot_items
 	_build_player_grid()
 	_build_loot_grid()
+	_hide_crosshair()
 	show()
 	get_tree().paused = true
 
@@ -47,18 +48,19 @@ func _build_loot_grid() -> void:
 	_loot_slots.clear()
 
 	for i in range(max(_loot_items.size(), 25)):
+		var panel: Panel
 		if i < _loot_items.size():
 			var entry = _loot_items[i]
 			if entry != null:
 				var item_data: ItemData = entry.get("item") as ItemData
 				var qty: int = entry.get("quantity", 1)
 				if item_data != null:
-					var panel := _make_slot(item_data.icon, qty)
+					panel = _make_slot(item_data.icon, qty)
 					panel.gui_input.connect(_on_loot_slot_clicked.bind(i))
 					loot_grid.add_child(panel)
 					_loot_slots.append(panel)
 					continue
-		var panel := _make_empty_slot()
+		panel = _make_empty_slot()
 		panel.gui_input.connect(_on_loot_slot_clicked.bind(i))
 		loot_grid.add_child(panel)
 		_loot_slots.append(panel)
@@ -76,6 +78,7 @@ func _make_empty_slot() -> Panel:
 	panel.add_theme_stylebox_override("panel", ss)
 	return panel
 
+
 func _make_slot(icon: Texture2D, qty: int) -> Panel:
 	var panel := Panel.new()
 	panel.custom_minimum_size = Vector2(50, 42)
@@ -88,14 +91,14 @@ func _make_slot(icon: Texture2D, qty: int) -> Panel:
 	panel.add_theme_stylebox_override("panel", ss)
 
 	if icon:
-		var tr := TextureRect.new()
-		tr.texture = icon
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tr.position = Vector2(3, 3)
-		tr.size = Vector2(44, 36)
-		panel.add_child(tr)
+		var tex := TextureRect.new()
+		tex.texture = icon
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tex.position = Vector2(3, 3)
+		tex.size = Vector2(44, 36)
+		panel.add_child(tex)
 
 	if qty > 1:
 		var label := Label.new()
@@ -157,6 +160,7 @@ func _update_source() -> void:
 
 
 func close_panel() -> void:
+	_show_crosshair()
 	get_tree().paused = false
 	queue_free()
 
@@ -164,3 +168,18 @@ func close_panel() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		close_panel()
+
+
+func _hide_crosshair() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	var ch = get_tree().get_first_node_in_group("crosshair")
+	if ch:
+		ch.hide()
+
+
+func _show_crosshair() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+	var ch = get_tree().get_first_node_in_group("crosshair")
+	if ch:
+		ch.show()

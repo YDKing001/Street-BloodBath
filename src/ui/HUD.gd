@@ -14,6 +14,7 @@ var _player: Node
 
 func _ready() -> void:
 	add_to_group("hud")
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	reload_bar.hide()
 	backpack_btn.pressed.connect(_open_backpack)
 
@@ -79,7 +80,7 @@ func _on_reload_finished() -> void:
 	reload_timer.stop()
 
 func _on_player_died() -> void:
-	health_label.text = "生命: 0 / 5——你死了"
+	health_label.text = "生命: 0 / 100——你死了"
 
 func _on_money_changed(amount: int) -> void:
 	money_label.text = "$%d" % amount
@@ -89,6 +90,23 @@ func _open_backpack() -> void:
 		return
 	var inventory = load("res://src/ui/InventoryUI.tscn").instantiate()
 	get_tree().current_scene.add_child(inventory)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_B:
+			_toggle_backpack()
+
+func _toggle_backpack() -> void:
+	var inv = get_tree().get_first_node_in_group("inventory_ui")
+	var con = get_tree().get_first_node_in_group("container_ui")
+	if inv:
+		if inv.has_method("close_inventory"):
+			inv.close_inventory()
+	elif con:
+		if con.has_method("close_panel"):
+			con.close_panel()
+	else:
+		_open_backpack()
 
 func _process(_delta: float) -> void:
 	if reload_timer.time_left > 0:

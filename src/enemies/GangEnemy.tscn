@@ -524,7 +524,10 @@ animations = [{
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_p0u62"]
 radius = 16.0
-height = 74.0
+height = 52.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_head"]
+radius = 8.0
 
 [node name="GangEnemy" type="CharacterBody2D" unique_id=1035255562]
 collision_layer = 4
@@ -551,8 +554,16 @@ collision_layer = 32
 collision_mask = 8
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1330207315]
-position = Vector2(0, 1)
+position = Vector2(1, 7)
 shape = SubResource("CapsuleShape2D_p0u62")
+
+[node name="HeadBox" type="Area2D" parent="." unique_id=1927739869]
+collision_layer = 32
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HeadBox" unique_id=338242720]
+position = Vector2(1, -27)
+shape = SubResource("CircleShape2D_head")
 
 [node name="AnimationController" type="Node" parent="." unique_id=166807915]
 script = ExtResource("5_nhydw")

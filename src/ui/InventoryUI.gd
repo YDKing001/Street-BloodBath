@@ -39,6 +39,7 @@ func _ready() -> void:
 		$MainPanel/LeftPanel/HelmetSlot.gui_input.connect(_on_helmet_slot_input)
 		$MainPanel/LeftPanel/WeaponSlot.gui_input.connect(_on_weapon_slot_input)
 
+	_hide_crosshair()
 	get_tree().paused = true
 
 
@@ -65,6 +66,7 @@ func open_as_loot(items: Array) -> void:
 	_build_grid()
 	_refresh_all()
 
+	_hide_crosshair()
 	get_tree().paused = true
 
 
@@ -304,6 +306,22 @@ func close_inventory() -> void:
 			_player.backpack_changed.disconnect(_on_player_backpack_changed)
 		if _player.equipment_changed.is_connected(_on_player_equipment_changed):
 			_player.equipment_changed.disconnect(_on_player_equipment_changed)
+	_show_crosshair()
 	if not get_tree().get_first_node_in_group("container_ui"):
 		get_tree().paused = false
 	queue_free()
+
+
+func _hide_crosshair() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	var ch = get_tree().get_first_node_in_group("crosshair")
+	if ch:
+		ch.hide()
+
+
+func _show_crosshair() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+	var ch = get_tree().get_first_node_in_group("crosshair")
+	if ch:
+		ch.show()

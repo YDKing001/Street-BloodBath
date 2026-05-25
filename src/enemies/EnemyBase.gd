@@ -10,7 +10,7 @@ extends CharacterBody2D
 @export var faction: String = "faction_gang"
 @export var money_drop: int = 10
 @export var muzzle_distance: float = 28.0
-@export var loot_pool: Array[Dictionary] = []  # each: { "item": ItemData, "chance": float, "min_qty": int, "max_qty": int }
+@export var loot_pool: Array[Dictionary] = []
 
 var health: int = max_health
 var can_shoot: bool = true
@@ -107,7 +107,7 @@ func _blocked_ahead(dir: Vector2) -> bool:
 
 func _has_line_of_sight(dir: Vector2, dist: float) -> bool:
 	var space_state = get_world_2d().direct_space_state
-	var query = PhysicsRayQueryParameters2D.create(global_position, global_position + dir * dist, 1)
+	var query = PhysicsRayQueryParameters2D.create(global_position, global_position + dir * dist, 1 | 2)
 	query.exclude = [self]
 	var result = space_state.intersect_ray(query)
 	if result.is_empty():
@@ -220,6 +220,7 @@ func die() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	$HurtBox.set_deferred("monitoring", false)
+	$HeadBox.set_deferred("monitoring", false)
 	$CollisionShape2D.set_deferred("disabled", true)
 	enemy_died.emit()
 	anim.play_dead()
