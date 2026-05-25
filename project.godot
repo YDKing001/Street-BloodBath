@@ -23,6 +23,7 @@ SaveManager="*res://src/save/SaveManager.gd"
 AudioManager="*res://src/audio/AudioManager.gd"
 DamageManager="*res://src/level/DamageManager.gd"
 LootManager="*res://src/ui/LootManager.gd"
+SoundManager="*res://src/managers/SoundManager.gd"
 
 [display]
 

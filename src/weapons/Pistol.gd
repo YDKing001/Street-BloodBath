@@ -12,7 +12,7 @@ const SHELL_SCENE = preload("res://src/weapons/Shell.tscn")
 signal ammo_changed(current: int, max_ammo: int)
 signal reload_started(reload_time: float)
 signal reload_finished()
-signal shot_fired()
+signal shot_fired(muzzle_pos: Vector2, dir: Vector2)
 
 func _ready() -> void:
 	current_ammo = weapon_data.magazine_size
@@ -37,13 +37,23 @@ func shoot(faction: String, muzzle_pos: Vector2, dir: Vector2) -> void:
 	get_tree().current_scene.add_child(bullet)
 	_eject_shell(muzzle_pos, dir)
 	AudioManager.play("pistol", muzzle_pos, 0.0, false)
-	shot_fired.emit()
+	shot_fired.emit(muzzle_pos, dir)
+	_broadcast_gunshot(muzzle_pos)
 
 	current_ammo -= 1
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size)
 	can_shoot = false
 	await get_tree().create_timer(weapon_data.fire_rate).timeout
 	can_shoot = true
+
+func _broadcast_gunshot(origin: Vector2) -> void:
+	SoundManager.emit_sound(origin, 800.0)
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not enemy.has_method("hear_gunshot"):
+			continue
+		var d: float = origin.distance_to(enemy.global_position)
+		if d <= enemy.hear_range:
+			enemy.hear_gunshot(origin)
 
 func _eject_shell(muzzle_pos: Vector2, dir: Vector2) -> void:
 	var shell = SHELL_SCENE.instantiate()

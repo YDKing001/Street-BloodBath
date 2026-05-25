@@ -30,6 +30,7 @@ var weapon: Node2D
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
 @onready var hurt_timer: Timer = $HurtTimer
 @onready var crosshair: Node2D = $Crosshair
+@onready var gun_fx: Node2D = $GunFX
 
 signal health_changed(current: int, max_hp: int)
 signal player_died()
@@ -301,6 +302,7 @@ func _equip_weapon(item: ItemData) -> void:
 	weapon.reload_started.connect(_on_reload_started)
 	weapon.reload_finished.connect(_on_reload_finished)
 	weapon.shot_fired.connect(crosshair.add_spread)
+	weapon.shot_fired.connect(gun_fx.show_tracer)
 	weapon.current_ammo = 0
 	equipment["weapon"] = item
 	weapon.ammo_changed.emit(0, weapon.weapon_data.magazine_size)
@@ -328,8 +330,10 @@ func _unequip(slot_type: String) -> void:
 			if weapon:
 				if weapon.shot_fired.is_connected(crosshair.add_spread):
 					weapon.shot_fired.disconnect(crosshair.add_spread)
-				weapon.queue_free()
-				weapon = null
+				if weapon.shot_fired.is_connected(gun_fx.show_tracer):
+					weapon.shot_fired.disconnect(gun_fx.show_tracer)
+			weapon.queue_free()
+			weapon = null
 			equipment[slot_type] = null
 			equipment_changed.emit(slot_type)
 			if _try_add_item(item, 1):

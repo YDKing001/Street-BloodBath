@@ -167,3 +167,26 @@ Row 4: scattered beer bottles on ground (col 1), dark stray dog sleeping curled 
 ## 九：8方向精灵提示词（未使用，备用）
 
 参考 docs/superpowers/specs/2026-05-12-street-shooting-game-design.md 中完整提示词。
+
+---
+
+## 十、主角换弹（192×196，4×4网格）
+
+**EN:**
+```
+192x196 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down 45-degree view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+young athletic Caucasian male, short neat brown hair, determined expression,
+dark grey tactical jacket, white crew neck t-shirt, dark blue slim jeans,
+pure black sneakers (#1a1a1a, no green tint), black gun holster on right hip.
+
+Row 1 (top): pistol reload facing DOWN (front view), 4 frames —
+frame1: gun lowered toward waist, frame2: empty magazine drops,
+frame3: fresh magazine inserted, frame4: slide racked ready to fire,
+Row 2: pistol reload facing UP (rear view), 4 frames same sequence as row 1,
+Row 3: pistol reload facing LEFT (left profile), 4 frames same sequence as row 1,
+Row 4 (bottom): pistol reload facing RIGHT (right profile), 4 frames same sequence as row 1.
+```

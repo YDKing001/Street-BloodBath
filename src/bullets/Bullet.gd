@@ -1,7 +1,7 @@
 # src/bullets/Bullet.gd
 extends Area2D
 
-var speed: float = 600.0
+var speed: float = 1500.0
 var direction: Vector2 = Vector2.RIGHT
 var damage: int = 1
 var shooter_faction: String = ""

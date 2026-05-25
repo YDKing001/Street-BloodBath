@@ -8,10 +8,12 @@ const BUBBLE_WIDTH: float = 200.0
 const PADDING: float = 10.0
 const ARROW_SIZE: float = 6.0
 const OFFSET_Y: float = -70.0
+const AUTO_ADVANCE: float = 2.0
 
 var _lines: Array = []
 var _current_index: int = 0
 var _bg_color: Color = Color(0.05, 0.05, 0.1, 0.9)
+var _timer: float = 0.0
 
 @onready var text_label: Label = $BubbleText
 
@@ -19,6 +21,7 @@ var _bg_color: Color = Color(0.05, 0.05, 0.1, 0.9)
 func _ready() -> void:
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_label.size.x = BUBBLE_WIDTH - PADDING * 2
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func start(lines: Array) -> void:
@@ -27,6 +30,19 @@ func start(lines: Array) -> void:
 	position.y = OFFSET_Y
 	z_index = 10
 	_show_line()
+
+
+func _process(delta: float) -> void:
+	if _timer > 0.0:
+		_timer -= delta
+		if _timer <= 0.0:
+			advance()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE):
+		if _timer > 0.0:
+			advance()
 
 
 func advance() -> void:
@@ -45,6 +61,7 @@ func _show_line() -> void:
 	var line: DialogueData = _lines[_current_index]
 	text_label.text = line.text
 	text_label.size.x = BUBBLE_WIDTH - PADDING * 2
+	_timer = AUTO_ADVANCE
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return

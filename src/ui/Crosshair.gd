@@ -23,7 +23,7 @@ func _process(delta: float) -> void:
 	global_position = get_global_mouse_position()
 
 
-func add_spread() -> void:
+func add_spread(_muzzle_pos: Vector2 = Vector2.ZERO, _dir: Vector2 = Vector2.ZERO) -> void:
 	spread = min(1.0, spread + spread_increase_per_shot)
 
 

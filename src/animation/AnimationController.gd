@@ -131,8 +131,6 @@ func play_reload(dir: Vector2) -> void:
 	sprite.play("huandan_" + lr_from_vec(dir))
 
 func play_roll(dir: Vector2) -> void:
-	if _locked:
-		return
 	_locked = true
 	sprite.play("fangun_" + lr_from_vec(dir))
 

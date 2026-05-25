@@ -11,6 +11,10 @@ extends CharacterBody2D
 @export var money_drop: int = 10
 @export var muzzle_distance: float = 28.0
 @export var loot_pool: Array[Dictionary] = []
+@export var is_hostile: bool = false
+@export var hear_range: float = 800.0
+@export var dialogue_lines: Array = []
+@export var npc_name: String = ""
 
 var health: int = max_health
 var can_shoot: bool = true
@@ -24,6 +28,8 @@ var _strafe_dir: int = 1
 var _charge_frames: int = 0
 var _lock_move_dir: Vector2 = Vector2.ZERO
 var _lock_move_frames: int = 0
+var _bubble: Node2D = null
+var _name_label: Label
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -33,15 +39,57 @@ var bullet_scene: PackedScene = preload("res://src/bullets/Bullet.tscn")
 var shell_scene: PackedScene = preload("res://src/weapons/Shell.tscn")
 var loot_bag_scene: PackedScene = preload("res://src/level/EnemyLootBag.tscn")
 var blood_scene: PackedScene = preload("res://src/level/BloodDecal.tscn")
+var bubble_scene: PackedScene = preload("res://src/dialogue/DialogueBubble.tscn")
 
 signal enemy_died()
 
 func _ready() -> void:
 	add_to_group(faction)
+	add_to_group("enemies")
 	shoot_timer.wait_time = shoot_interval
+
+	if npc_name != "":
+		_name_label = Label.new()
+		_name_label.text = npc_name
+		_name_label.position = Vector2(-30, -80)
+		_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name = str(get_instance_id())
+		call_deferred("add_child", _name_label)
+		_name_label.hide()
+
+func _process(_delta: float) -> void:
+	if is_dying or is_hostile:
+		if _name_label:
+			_name_label.hide()
+		if _bubble:
+			_bubble.queue_free()
+			_bubble = null
+		return
+
+	var player: Node = get_tree().get_first_node_in_group("player")
+	if not player:
+		return
+	var dist: float = global_position.distance_to(player.global_position)
+	if dist < 60:
+		if _name_label:
+			_name_label.show()
+		if Input.is_action_just_pressed("interact"):
+			interact()
+	else:
+		if _name_label:
+			_name_label.hide()
 
 func _physics_process(_delta: float) -> void:
 	if is_dying or _rolling or _reloading:
+		return
+
+	if not is_hostile:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		var p = get_tree().get_first_node_in_group("player")
+		if p:
+			anim.sprite.flip_h = p.global_position.x < global_position.x
+		anim.play_idle()
 		return
 
 	if target == null:
@@ -146,6 +194,7 @@ func _shoot() -> void:
 	get_tree().current_scene.add_child(bullet)
 	_eject_shell()
 	AudioManager.play("pistol", muzzle_marker.global_position, 0.0, false)
+	_broadcast_gunshot(muzzle_marker.global_position)
 
 	if _ammo <= 0:
 		_start_reload()
@@ -153,6 +202,25 @@ func _shoot() -> void:
 		shoot_timer.start()
 		await shoot_timer.timeout
 		can_shoot = true
+
+func _broadcast_gunshot(origin: Vector2) -> void:
+	SoundManager.emit_sound(origin, 800.0)
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy == self or not enemy.has_method("hear_gunshot"):
+			continue
+		var d: float = origin.distance_to(enemy.global_position)
+		if d <= enemy.hear_range:
+			enemy.hear_gunshot(origin)
+
+func hear_gunshot(_origin: Vector2) -> void:
+	if is_hostile or is_dying:
+		return
+	is_hostile = true
+	if _bubble:
+		_bubble.queue_free()
+		_bubble = null
+	if _name_label:
+		_name_label.hide()
 
 func _eject_shell() -> void:
 	var dir: Vector2 = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
@@ -185,20 +253,52 @@ func _start_reload() -> void:
 	_reloading = false
 	can_shoot = true
 
+func interact() -> void:
+	if is_dying or is_hostile:
+		return
+	if _bubble != null:
+		_bubble.advance()
+		return
+
+	var lines: Array = dialogue_lines
+	if lines.is_empty():
+		var fallback: DialogueData = DialogueData.new()
+		fallback.speaker_name = npc_name
+		fallback.text = "..."
+		fallback.next_id = -1
+		lines = [fallback]
+
+	_bubble = bubble_scene.instantiate()
+	add_child(_bubble)
+	_bubble.start(lines)
+	_bubble.dialogue_finished.connect(_on_dialogue_finished)
+
+func _on_dialogue_finished() -> void:
+	_bubble = null
+
 func take_damage(amount: int) -> void:
 	if is_dying or _invincible:
 		return
+	if not is_hostile:
+		hear_gunshot(global_position)
 	DamageManager.spawn(amount, global_position)
 	health -= amount
 	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
 
-	if randf() < 0.8 and anim.sprite.sprite_frames.has_animation("fangun_right"):
-		_do_roll(dir)
-	else:
-		anim.play_hit()
-
 	if health <= 0:
 		die()
+		return
+
+	anim.play_hit()
+	_flash_red()
+	if randf() < 0.6 and anim.sprite.sprite_frames.has_animation("fangun_right"):
+		_do_roll(dir)
+
+
+func _flash_red() -> void:
+	anim.sprite.modulate = Color.RED
+	var t := create_tween()
+	t.tween_property(anim.sprite, "modulate", Color.WHITE, 0.15)
 
 func _do_roll(dir: Vector2) -> void:
 	_rolling = true
@@ -238,7 +338,6 @@ func _cleanup() -> void:
 	bag.money_amount = money_drop
 	bag.faction = faction
 
-	# Roll loot from pool and add to bag
 	if target and target.is_in_group("player"):
 		for entry in loot_pool:
 			if randf() < entry.get("chance", 1.0):
