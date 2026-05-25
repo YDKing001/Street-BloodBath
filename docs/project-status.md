@@ -1,6 +1,6 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-05-25  
+> 更新日期：2026-05-26  
 > 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 斜45度俯视射击 RPG
 
 ---
@@ -26,12 +26,13 @@
 | 经济商店 | 70% | 捡钱/武器店买卖 |
 | 存档 | 80% | ESC菜单/保存读取/武器弹药护甲跨场景恢复 |
 | 音效 | 40% | AudioManager/手枪脚步换弹/reload音效 |
-| 敌人AI | 75% | 射线视线/前方障碍检测/侧移绕障/方向锁/换弹/翻滚/掉包 |
+| 敌人AI | 80% | 射线视线/前方障碍检测/侧移绕障/方向锁/换弹/翻滚/掉包/爆头 |
+| 准心系统 | 90% | 动态扩散/累加衰减/开枪扩散停火恢复 |
 | 时间系统 | 50% | 流逝正常，缺时段联动刷敌 |
 | 建筑内部 | 30% | 三个空壳场景 |
 | 剧情/关卡 | 0% | |
 
-**整体约 65%。**
+**整体约 70%。**
 
 ---
 
@@ -56,6 +57,7 @@
 | Player HurtBox Area2D | 32 | 8 | 只被 bullet 检测 |
 | Enemy CharacterBody2D | 4 | 1 | 只与 world 碰撞 |
 | Enemy HurtBox Area2D | 32 | 8 | 只被 bullet 检测 |
+| Enemy HeadBox Area2D | 32 | 8 | 头部受击，命中伤害×2 |
 | Bullet Area2D | 8 | 55 | 检测 world+player+enemy+cover+hurtbox |
 | Cover StaticBody2D | 17 | 0 | 在 world(1)+cover(16) 层，不检测任何 |
 
@@ -276,9 +278,10 @@ src/
 ├── npc/CivilianNPC.gd + .tscn
 ├── level/TimeManager.gd + GameState.gd + RegionSwitch.gd +
 │         InteriorEntrance.gd + LootDrop.gd + BloodDecal.tscn + Cover.tscn
-├── ui/HUD.gd + PauseMenu.gd + DeathScreen.gd + MainMenu.gd + ShopUI.gd
+├── ui/HUD.gd + PauseMenu.gd + DeathScreen.gd + MainMenu.gd + ShopUI.gd +
+│         Crosshair.gd + InventoryUI.gd + LootPanel.gd
 ├── shop/ShopUI.gd + ShopTrigger.gd
-└── save/SaveManager.gd
+└── save/SaveManager.gd + SaveShortcut.gd
 
 scenes/
 ├── MainMenu.tscn + street_day.tscn + slums.tscn
@@ -483,3 +486,152 @@ CivilianNPC (CharacterBody2D)
 | 子类 _ready() 覆盖 @export | GangEnemy._ready() 写死 damage=1 | 去掉硬编码或同步改 |
 | Camera2D 拖拽边距导致坐标偏移 | drag_margin=0.5 导致相机不跟人 | 用 `get_canvas_transform()` 换算 |
 | sed 多行插入缩进塌方 | sed `a\` 命令处理 tab 不靠谱 | 严格用 Edit/Write 工具 |
+
+## 二十、动态扩散准心系统
+
+### 架构
+
+```
+Player (CharacterBody2D)
+  └── Crosshair (Node2D, z_index=100, Crosshair.gd)
+        └── Sprite2D (aim_cross.png, centered=true)
+```
+
+Node2D 用 `global_position = get_global_mouse_position()` 每帧跟随鼠标，用 `z_index = 100` 保证渲染在最顶层。
+
+### Crosshair.gd API
+
+| 方法 | 说明 |
+|------|------|
+| `add_spread()` | 开枪时调用，spread 累加 |
+| `reset_spread()` | 收枪/开背包时调用，spread 归零 |
+
+### 核心变量（@export 可在编辑器调）
+
+| 变量 | 默认值 | 说明 |
+|------|--------|------|
+| `spread_increase_per_shot` | 0.2 | 每枪扩散增量 |
+| `spread_decay_per_second` | 0.6 | 每秒恢复速度（0.6 = 连射逐枪累积，停火~1.7秒归零） |
+| `min_scale` | Vector2(1.0, 1.0) | 准心最小缩放 |
+| `max_scale` | Vector2(2.5, 2.5) | 准心最大缩放 |
+
+### 扩散逻辑
+
+```
+_process: spread = max(0, spread - decay * delta)  每帧衰减
+          sprite.scale = min_scale.lerp(max_scale, spread)
+
+add_spread: spread = min(1.0, spread + spread_increase_per_shot)
+
+Pistol.shoot() → shot_fired signal → Crosshair.add_spread()
+```
+
+### 光标切换
+
+- 游戏时：`Input.MOUSE_MODE_HIDDEN` 隐藏系统光标，只显示 Sprite2D
+- 开背包/搜刮/暂停：`Input.MOUSE_MODE_VISIBLE` + `CURSOR_ARROW`，隐藏 Sprite2D
+
+### 踩坑
+
+- CanvasLayer 没有 `get_global_mouse_position()`（只有 CanvasItem 有）→ 改用 Node2D + z_index
+- `Input.set_default_cursor_shape(Input.CURSOR_CROSS)` 是系统白色十字，不是 Sprite2D → 误以为准心是白色的
+- 衰减太快（3.0/s）→ 0.25 增量 0.08s 归零，连射无法累积 → 降到 0.6
+
+## 二十一、敌人头部碰撞体（爆头双倍伤害）
+
+### 实现
+
+在 GangEnemy.tscn / PoliceEnemy.tscn 各加一个 HeadBox：
+
+```
+Enemy (CharacterBody2D)
+  ├── CollisionShape2D (脚部碰撞，layer=4)
+  ├── HurtBox (Area2D, layer=32, 身体受击)
+  │     └── CollisionShape2D (Capsule, 16×74)
+  └── HeadBox (Area2D, layer=32, 头部受击)
+        └── CollisionShape2D (Circle, radius=10, 位置(0,-35))
+```
+
+### 伤害判定
+
+Bullet.gd `_on_area_entered`：
+```
+area.name == "HeadBox" → dmg = damage * 2
+area.name == "HurtBox" → dmg = damage
+```
+
+### 死亡清理
+
+EnemyBase.die() 同时禁用 `$HurtBox.monitoring=false` + `$HeadBox.monitoring=false`
+
+## 二十二、多槽存档系统
+
+### 架构变更
+
+从单文件 `user://save_data.cfg` 升级为多槽位 `user://saves/save_{时间戳}.cfg`。
+
+### SaveManager API
+
+| 方法 | 说明 |
+|------|------|
+| `save_game() → String` | 新建存档，返回时间戳 |
+| `load_game(path) → bool` | 按路径加载指定存档 |
+| `get_save_list() → Array` | 返回所有存档 `[{path, timestamp}]`，按时间倒序 |
+| `delete_save(path)` | 删除指定存档 |
+| `has_any_save() → bool` | 是否有存档（兼容旧 API） |
+| `load_latest_save() → bool` | 加载最新存档（兼容旧 API） |
+| `delete_all_saves()` | 删除全部存档 |
+
+### PauseMenu 存档 UI
+
+- "保存游戏"按钮 → 立即存档，刷新列表
+- 存档列表每行：时间戳 + [加载] + [删除] 按钮
+- 点"删除" → 弹出红色确认面板，"是"/"否"
+- ESC 可关闭确认面板或暂停菜单
+
+### 兼容适配
+
+- F5 快速存档 → 新建存档
+- F9 快速读档 → `load_latest_save()`
+- 死亡界面读档 → `load_latest_save()`
+- 主菜单继续 → `load_latest_save()`
+- 主菜单新游戏 → 不再删除所有存档
+
+## 二十三、HUD 优化
+
+| 改动 | 说明 |
+|------|------|
+| 美元图标 | Panel 加 CoinIcon（TextureRect, dollor_UI.png），MoneyLabel 右移 |
+| 护甲实时刷新 | `equipment_changed.emit("helmet")` 提到 if 外层，每次受击都刷新 |
+| B 键开关背包 | HUD._input 检测 KEY_B，`_open_backpack()` 改为 `_toggle_backpack()` |
+| 暂停时响应 | `process_mode = PROCESS_MODE_ALWAYS`，游戏暂停时 B 键仍生效 |
+| 暂停菜单鼠标 | open_menu 时 `MOUSE_MODE_VISIBLE`，close_menu 时 `MOUSE_MODE_HIDDEN` |
+| 退出→主界面 | PauseMenu/DeathScreen "退出游戏"→"回到主界面"，`change_scene_to_file("MainMenu.tscn")` |
+
+## 二十四、视线射线修复
+
+### Bug
+
+主角靠墙/靠车时，敌人转圈无法检测到主角。
+
+### 原因
+
+`_has_line_of_sight()` 射线 mask 只检测 layer 1（world），不检测 layer 2（player）。主角靠墙时，射线穿过主角命中身后的墙壁 → 误判"看不到"。
+
+### 修复
+
+```gdscript
+# Before
+PhysicsRayQueryParameters2D.create(..., 1)     # 只检测墙壁
+# After
+PhysicsRayQueryParameters2D.create(..., 1 | 2) # 检测墙壁+玩家
+```
+
+射线先命中玩家 → `result.collider == target` → 正确判定可见。
+
+## 二十五、LootPanel 变量命名冲突
+
+| 警告 | 位置 | 修复 |
+|------|------|------|
+| `CONFUSABLE_LOCAL_DECLARATION` | `_build_loot_grid` 内层 `var panel` 和外层 `var panel` 同名 | 声明提到 for 顶部，只声明一次 |
+| `SHADOWED_VARIABLE_BASE_CLASS` | `_make_slot` 里 `var tr` 与 Godot 内置 `tr()` 冲突 | `tr` → `tex` |
