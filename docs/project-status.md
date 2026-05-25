@@ -1,6 +1,6 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-05-26  
+> 更新日期：2026-05-26 (v3)  
 > 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 斜45度俯视射击 RPG
 
 ---
@@ -26,13 +26,16 @@
 | 经济商店 | 70% | 捡钱/武器店买卖 |
 | 存档 | 80% | ESC菜单/保存读取/武器弹药护甲跨场景恢复 |
 | 音效 | 40% | AudioManager/手枪脚步换弹/reload音效 |
-| 敌人AI | 80% | 射线视线/前方障碍检测/侧移绕障/方向锁/换弹/翻滚/掉包/爆头 |
+| 敌人AI | 85% | 四状态机/射线视线/侧移绕障/方向锁/换弹/翻滚/掉包/爆头/中立对话 |
 | 准心系统 | 90% | 动态扩散/累加衰减/开枪扩散停火恢复 |
+| 枪线特效 | 90% | 2px亮金线从枪口瞬间画出/独立GunFX解耦 |
+| 声音事件 | 80% | SoundManager全局信号/emit_sound/连锁反应 |
+| 对话系统 | 80% | 2秒自动推进/空格跳过/敌人E键对话/面朝主角 |
 | 时间系统 | 50% | 流逝正常，缺时段联动刷敌 |
 | 建筑内部 | 30% | 三个空壳场景 |
-| 剧情/关卡 | 0% | |
+| 剧情/关卡 | 5% | 基础对话内容已配置 |
 
-**整体约 70%。**
+**整体约 75%。**
 
 ---
 
@@ -635,3 +638,101 @@ PhysicsRayQueryParameters2D.create(..., 1 | 2) # 检测墙壁+玩家
 |------|------|------|
 | `CONFUSABLE_LOCAL_DECLARATION` | `_build_loot_grid` 内层 `var panel` 和外层 `var panel` 同名 | 声明提到 for 顶部，只声明一次 |
 | `SHADOWED_VARIABLE_BASE_CLASS` | `_make_slot` 里 `var tr` 与 Godot 内置 `tr()` 冲突 | `tr` → `tex` |
+
+## 二十六、对话系统改进
+
+### 自动推进
+
+DialogueBubble.gd 新增：
+- `AUTO_ADVANCE = 2.0` — 每句 2 秒后自动跳到下一句
+- `_process(delta)` 倒计时 `_timer`，归零自动 `advance()`
+- `_input(event)` 检测空格 / `ui_accept`，手动跳下一句
+- `process_mode = PROCESS_MODE_ALWAYS` 保证暂停时也能输入
+
+### 敌人对话
+
+EnemyBase 新增 `dialogue_lines` / `npc_name` @export，中立状态下玩家靠近（60px 内）显示名字标签，按 E 触发 DialogueBubble。对话时面朝主角（`flip_h`），收到枪声切敌对。
+
+## 二十七、迈阿密热线式 AI 状态机
+
+### SoundManager (Autoload)
+
+```
+emit_sound(position, range) → sound_heard 信号 → 全图敌人接收
+```
+
+### ChaseEnemy 四状态
+
+```
+PATROL ──(听到声音)──> INVESTIGATE ──(看到玩家)──> CHASE
+   ^                      │                          │
+   │                      │(到达,没看到)              │(玩家超出最大范围)
+   │                      v                          v
+   └──── RETURN ◄────────────────────────────────────┘
+```
+
+| 状态 | 行为 |
+|------|------|
+| PATROL | 随机方向巡逻/偶尔发呆/碰墙回头/离原点太远归位 |
+| INVESTIGATE | 1.4 倍速跑向声源/到达等 1.5s 没看到玩家→RETURN/中途看到→CHASE |
+| CHASE | 继承 EnemyBase 全部战斗AI/超出 max_chase_range→RETURN |
+| RETURN | 走回原点→PATROL |
+
+- `hear_range`: 听到声音的范围（默认 800px）
+- `max_chase_range`: 最大追击范围（1200px）
+- `is_sentry`: 站岗模式，原地盯人不巡逻
+- GangEnemy/PoliceEnemy 改为继承 ChaseEnemy
+
+### 信号链
+
+```
+开枪 → Pistol/EnemyBase._broadcast_gunshot()
+     → SoundManager.emit_sound()        ← 全局信号
+     → hear_gunshot() 直接调用           ← 兼容旧系统
+     → ChaseEnemy._on_sound_heard()     ← 状态机路由
+```
+
+## 二十八、枪线特效
+
+GunFX.gd — 独立解耦：
+- `show_tracer(muzzle_pos, dir)` — 创建 Line2D 从枪口沿射击方向 600px
+- 线宽 2px，亮金色 #FFD700，z_index=100，不抗锯齿
+- await 0.06 秒后 queue_free
+- 连接：`weapon.shot_fired → gun_fx.show_tracer`
+
+### 枪线踩坑
+
+- 初版 1.5px 太细看不见 + Tween `modulate:a` 属性路径不兼容 → 改 2px + await 简单方案
+- `shot_fired` 信号加参数后 `crosshair.add_spread()` 参数不匹配 Error 中断信号链 → 加默认值兼容
+
+## 二十九、敌人中立/受击红闪机制
+
+### 中立交互
+
+- 敌人默认 `is_hostile = false`，不主动攻击
+- 靠近按 E 对话，面朝主角
+- 听到枪声或受击 → 切敌对
+
+### 受击红闪
+
+EnemyBase 新增 `_flash_red()` — sprite.modulate 瞬间变红，Tween 0.15 秒渐回白色。
+
+AnimationController `play_roll` 去掉 `_locked` 检查，翻滚可打断受击动画。
+
+### 受击流程
+
+```
+受击 → 判死(死了直接die) → play_hit() + _flash_red() → 60%概率翻滚
+```
+
+- 无额外无敌帧，可被连射打死
+- 翻滚期间自带 `_invincible = true`
+
+## 三十、CLAUDE.md 规则迭代
+
+新增两条铁律：
+
+| 规则 | 说明 |
+|------|------|
+| 信号签名严格匹配 | 改信号时 grep 所有 .connect/.emit 调用点对齐参数，不需要的参数加默认值 |
+| 初版视觉宁过勿欠 | 新特效参数优先确保肉眼可见，确认功能后再微调，避免排查时完全看不见 |
