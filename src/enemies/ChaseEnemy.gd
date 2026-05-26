@@ -6,6 +6,7 @@ enum State { PATROL, INVESTIGATE, CHASE, RETURN }
 @export var max_chase_range: float = 1200.0
 @export var investigate_speed_mult: float = 1.4
 @export var is_sentry: bool = false
+@export var horizontal_only: bool = false
 @export var patrol_range: float = 100.0
 
 var _state: int = State.PATROL
@@ -25,7 +26,6 @@ func _ready() -> void:
 
 
 func hear_gunshot(origin: Vector2) -> void:
-	# Route through state machine instead of direct is_hostile
 	_on_sound_heard(origin, hear_range)
 
 
@@ -53,6 +53,7 @@ func _patrol_update() -> void:
 		move_and_slide()
 		anim.play_idle()
 		return
+	anim.sprite.flip_h = false
 
 	var to_origin: float = global_position.distance_to(_origin_pos)
 	_patrol_timer -= get_physics_process_delta_time()
@@ -73,11 +74,17 @@ func _patrol_update() -> void:
 
 func _pick_patrol_dir(to_origin: float) -> void:
 	if to_origin > patrol_range:
-		_patrol_dir = (_origin_pos - global_position).normalized()
+		if horizontal_only:
+			_patrol_dir = Vector2.RIGHT if _origin_pos.x > global_position.x else Vector2.LEFT
+		else:
+			_patrol_dir = (_origin_pos - global_position).normalized()
 	else:
-		var angles = [-0.785, -0.393, 0.0, 0.393, 0.785, 1.178, 1.571]
-		var base = Vector2.RIGHT.rotated(angles[randi() % angles.size()])
-		_patrol_dir = base * (1.0 if randf() > 0.5 else -1.0)
+		if horizontal_only:
+			_patrol_dir = Vector2.RIGHT if randf() > 0.5 else Vector2.LEFT
+		else:
+			var angles = [-0.785, -0.393, 0.0, 0.393, 0.785, 1.178, 1.571]
+			var base = Vector2.RIGHT.rotated(angles[randi() % angles.size()])
+			_patrol_dir = base * (1.0 if randf() > 0.5 else -1.0)
 
 	if randf() < 0.2:
 		_patrol_dir = Vector2.ZERO

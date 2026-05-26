@@ -13,7 +13,7 @@ func _on_load_pressed() -> void:
 	if SaveManager.has_any_save():
 		SaveManager.load_latest_save()
 		get_tree().paused = false
-		get_tree().reload_current_scene()
+		get_tree().change_scene_to_file(GameState.scene_path)
 
 func _on_quit_pressed() -> void:
 	get_tree().paused = false

@@ -51,7 +51,8 @@ func _ready() -> void:
 	if npc_name != "":
 		_name_label = Label.new()
 		_name_label.text = npc_name
-		_name_label.position = Vector2(-30, -80)
+		_name_label.size = Vector2(100, 20)
+		_name_label.position = Vector2(-50, -80)
 		_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name = str(get_instance_id())
 		call_deferred("add_child", _name_label)

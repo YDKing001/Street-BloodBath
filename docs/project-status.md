@@ -1,6 +1,6 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-05-26 (v3)  
+> 更新日期：2026-05-26 (v4)  
 > 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 斜45度俯视射击 RPG
 
 ---
@@ -31,11 +31,14 @@
 | 枪线特效 | 90% | 2px亮金线从枪口瞬间画出/独立GunFX解耦 |
 | 声音事件 | 80% | SoundManager全局信号/emit_sound/连锁反应 |
 | 对话系统 | 80% | 2秒自动推进/空格跳过/敌人E键对话/面朝主角 |
+| 交通系统 | 70% | TrafficManager车流/3车道/跟车/变道停车/行人碰撞/y_sort分层 |
+| 地图场景 | 75% | 2.5D BeatCop风格街景/street_bc新场景/双向传送 |
+| 存档系统 | 85% | 多槽位/场景路径/玩家位置/敌人状态/时间戳 |
 | 时间系统 | 50% | 流逝正常，缺时段联动刷敌 |
 | 建筑内部 | 30% | 三个空壳场景 |
 | 剧情/关卡 | 5% | 基础对话内容已配置 |
 
-**整体约 75%。**
+**整体约 78%。**
 
 ---
 
@@ -736,3 +739,98 @@ AnimationController `play_roll` 去掉 `_locked` 检查，翻滚可打断受击�
 |------|------|
 | 信号签名严格匹配 | 改信号时 grep 所有 .connect/.emit 调用点对齐参数，不需要的参数加默认值 |
 | 初版视觉宁过勿欠 | 新特效参数优先确保肉眼可见，确认功能后再微调，避免排查时完全看不见 |
+
+## 三十一、2.5D BeatCop 风格街景
+
+### 概念
+
+从 2D 斜45度顶视角转为 2.5D 街景正面视角：
+- 建筑立面正对画面，等大比例，无透视灭点
+- 底部路面 + 人行道，建筑撑满上部
+- 看不到天空，顶部是屋檐线
+- AI 提示词已更新（docs/ai-prompts.md）
+
+### street_bc.tscn
+
+新场景 1376×768，y_sort_enabled=true 自动深度排序：
+- 背景 street_bc.png
+- 建筑立面碰撞墙 BuildingWall
+- 主角出生人行道 (58, 487)
+- 三个警察巡逻
+- 双向传送：street_day ↔ street_bc
+
+## 三十二、交通系统
+
+### 架构
+
+```
+Traffic (Node2D, TrafficManager.gd)
+├── TemplateCar (CharacterBody2D, 编辑器可视调参)
+└── 动态生成 TrafficCar 实例
+```
+
+### TrafficManager
+
+@export 可调配：
+- `lane_y` / `lane_dir` — 3 车道 Y 坐标 + 方向（0=停车/±1=左右）
+- `min_interval` ~ `max_interval` — 发车间隔
+- `min_speed` ~ `max_speed` — 车速范围
+- `acceleration` / `deceleration` / `hard_brake` — 加速/减速/急刹
+- `lane_change_speed` — 变道横向速度
+- `safe_follow_dist` / `min_stop_dist` — 跟车距离
+- `damage_per_speed` / `knockback_per_speed` — 撞人伤害/击退
+- `car_collider_size` / `car_scale` — 从模板车自动读取
+
+### TrafficCar
+
+- 物理移动 `move_and_collide()`，撞人/车/墙自然停下
+- 加速/减速/急刹平滑过渡
+- 跟车逻辑：前车距离 < safe_follow → 减速，< min_stop → 停车
+- 变道停车：车道1的车随机拐入车道0，4~12秒后开走
+- 停车位检测：已有车停着就跳过，找下一个空位
+- 行人碰撞：速度×damage_per_speed 扣血，击退推开
+- 碰撞层：layer 1, mask 3 (world+player)
+- y_sort 自动处理车辆间深度排序
+- 车图：5 种（黑/红/蓝/白/警车），从 wupin 目录加载
+
+### 车辆模板
+
+TemplateCar 节点在编辑器里直接拖 scale、调 CollisionShape2D 大小和偏移，运行后所有生成的车自动抄配置。
+
+### 踩坑
+
+- 边界墙 collision_layer=1 挡住 spawn 在外的车 → 设为 0
+- `:=` 类型推断 → 全部显式声明类型
+- `modulate` 染色 → 改回用实际车图
+- 图层混乱 → y_sort_enabled 代替手动 z_index
+- 三元 float/int 不兼容 → cast float()
+
+## 三十三、存档增强
+
+场景切换 `save_player()` 和游戏存档 `save_world()` 分离：
+- 场景切换（RegionSwitch）→ 只存角色属性，不碰位置
+- 游戏存档（SaveManager.save_game）→ 额外调用 `save_world()` 存场景/位置/敌人
+
+GameState 新增：
+- `scene_path` — 存档时场景路径
+- `player_position` — 玩家坐标
+- `enemy_data` — 所有敌人 faction/health/is_dead/is_hostile/pos
+- `apply_to_enemies()` — 读档后按位置+阵营匹配，死掉的 queue_free，活的恢复血量/状态
+
+四个读档入口全部改为 `change_scene_to_file(GameState.scene_path)`。
+
+## 三十四、2.5D 碰撞与图层
+
+### y_sort
+
+street_bc 启用 `y_sort_enabled = true`，所有角色/车辆按 Y 坐标自动深度排序。人在人行道（Y 小）在车后面，车在路面（Y 大）在人在前面，跟 Beat Cop 一致。
+
+### 碰撞层修正
+
+- 车 collision_layer=1 (world), mask=3 (world+player)
+- 边界墙 collision_layer=0 防挡车
+- 建筑墙保留 layer=1
+
+### Player z_index 修正
+
+street_bc 场景实例覆盖了 Player.tscn 的 z_index，已删除场景中的覆盖值。

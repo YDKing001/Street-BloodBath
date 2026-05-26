@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://dtib6853bu48b"]
+
+[ext_resource type="Texture2D" uid="uid://cgsivgmlp5v27" path="res://pixel sprite/wupin/police_car.png" id="1_lfgic"]
+[ext_resource type="Script" uid="uid://lb3tu1g3y44p" path="res://src/level/CoverOcclusion.gd" id="2_ctqfg"]
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(149.60002, 45)
+
+[node name="Cover" type="StaticBody2D" unique_id=1990912771 groups=["cover"]]
+scale = Vector2(1.25, 1.25)
+collision_layer = 17
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=136789311]
+position = Vector2(-80.799995, -33.6)
+polygon = PackedVector2Array(20.799992, 33.6, 38.39999, 31.999998, 55.99999, 31.199999, 115.19998, 31.999998, 143.19998, 33.6, 151.99998, 36.8, 150.4, 70.399994, 138.4, 78.399994, 131.19998, 80.799995, 119.19998, 80.799995, 110.39999, 80.799995, 48.799988, 80, 43.19999, 80, 32.79999, 80.799995, 22.39999, 79.2, 7.9999924, 77.59999, 2.399994, 72, 1.5999908, 52, 7.1999893, 40)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=726755371]
+texture = ExtResource("1_lfgic")
+offset = Vector2(0, 18)
+
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=1174211699]
+script = ExtResource("2_ctqfg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=437817813]
+position = Vector2(-2.4000006, 22.400002)
+scale = Vector2(0.99999976, 0.99999976)
+shape = SubResource("OcclusionRect")

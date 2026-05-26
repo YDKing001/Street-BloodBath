@@ -52,6 +52,7 @@ func _ready() -> void:
 
 	if GameState:
 		GameState.apply_to_player(self)
+		call_deferred("_restore_enemies")
 
 	health_changed.emit(health, max_health)
 	money_changed.emit(money)
@@ -345,6 +346,10 @@ func _unequip(slot_type: String) -> void:
 				player_armor = 0
 				helmet_durability = 0
 				equipment_changed.emit(slot_type)
+
+
+func _restore_enemies() -> void:
+	GameState.apply_to_enemies()
 
 
 func _on_ammo_changed(_current: int, _max_ammo: int) -> void:

@@ -7,4 +7,4 @@ func _unhandled_input(event: InputEvent) -> void:
 			SaveManager.save_game()
 		elif event.keycode == KEY_F9:
 			if SaveManager.load_latest_save():
-				get_tree().reload_current_scene()
+				get_tree().change_scene_to_file(GameState.scene_path)

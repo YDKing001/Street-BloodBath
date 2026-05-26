@@ -60,65 +60,75 @@ black polished boots, stocky athletic build.
 
 ---
 
-## 四、街头场景背景（1920×540）
+## 四、街头场景背景（1920×1080）
 
 **EN:**
 ```
-1920x540 pixel art, 2D top-down 45-degree oblique view,
-American city street, horizontal corridor layout,
-buildings on both sides, road through middle,
-NES palette, clean hard pixels, no transparency, no anti-aliasing.
+1920x1080 pixel art, 2.5D street front view, no perspective equal scale flat,
+layout split 50/50 buildings top half road bottom half,
+road area split 1/3 sidewalk 2/3 asphalt,
+American city street, buildings fill top half edge to edge,
+no sky visible, all elements same proportional size no vanishing point,
+NES limited palette, clean hard pixel edges, no anti-aliasing, no gradient.
 
-Road: grey asphalt, white dashed center line, yellow curb lines,
-grey concrete sidewalks, manhole cover, tire marks, oil stain.
+Top 50%: building facades floor to top edge, two to three story height,
+ground floor shopfronts and entrances all equal height side by side:
+- red brick apartment entrance with green door and fire escape zigzag,
+- convenience store glass window with drink fridge inside and neon OPEN sign,
+- pawn shop barred window with gold three-ball sign above,
+- chrome diner front with red booth seats visible through window,
+- liquor store brick wall with neon beer sign,
+- butcher shop closed metal shutter with faded pig silhouette,
+- laundromat large fogged windows with washing machines inside,
+- abandoned storefront with plywood boards and graffiti tags.
+Upper floors above shops: second and third floor apartment windows,
+brick walls, AC units in windows, faded billboard, flat roof edge at very top.
 
-Left: red brick apartment with fire escape and green door,
-convenience store with neon OPEN sign and drink fridge window,
-pawn shop with gold three-ball sign and barred windows,
-diner with chrome trim and red booth interior.
-
-Right: liquor store with neon beer signs,
-closed butcher shop with metal shutter and faded pig sign,
-laundromat with fogged windows and washing machines inside,
-abandoned storefront with plywood boards and graffiti.
-
-Sky: grey overcast, distant rooftops, power lines with birds.
-No vehicles, no street lamps, no people.
+Bottom 50%: road area, split horizontally into two:
+Lower 2/3 (road): dark grey asphalt road surface, white dashed center line,
+yellow curb line along sidewalk edge.
+Upper 1/3 (sidewalk): clean grey concrete sidewalk running whole width,
+smooth flat surface, curb edge separating from road below.
 ```
 
 **ZH:**
-> 1920×540像素，2D斜45度顶视角，美国城市街道，横向走廊布局，两侧建筑中间马路，NES红白机配色，硬像素无抗锯齿，完整单幅不透明。道路：灰色柏油路，白色虚线中线和黄色边线，灰色混凝土人行道，井盖、轮胎痕、油渍。左建筑：红砖公寓带消防梯和绿色门，便利店霓虹OPEN灯箱，当铺金色三球招牌和铁栅窗，镀铬餐馆红色卡座可见。右建筑：酒品店霓虹啤酒灯箱，肉铺拉下铁帘门褪色猪头招牌，洗衣店雾窗内洗衣机可见，废弃店面木板封窗涂鸦。天空：灰白阴天，远房屋顶轮廓，电线停鸟。无车辆、无路灯、无人。
+> 1920×1080像素，2.5D街景正面视角，无透视等大比例，画面上半建筑下半路边，路边部分上1/3人行道下2/3马路，美国城市街道，建筑撑满上半部，看不到天空，所有元素同等大小无灭点，NES红白机配色，硬像素边缘，无抗锯齿无渐变。上半50%：建筑立面二层三层等高，底层店面并排——红砖公寓入口绿门带之字形消防梯、便利店玻璃窗内可见饮料冰柜挂霓虹OPEN灯牌、当铺铁栅窗上方金色三球招牌、镀铬餐馆前窗可见红色卡座、酒品店砖墙挂霓虹啤酒灯牌、肉铺拉下金属卷帘门上褪色猪头剪影、洗衣店大面积雾窗内可见洗衣机、废弃店面木板封窗涂鸦。店面上方楼层：二楼三楼公寓平窗、砖墙、窗口空调外机、褪色广告牌、顶部边缘平直屋檐。下半50%：路边区域，上1/3干净灰色混凝土人行道整宽平滑，下2/3深灰柏油路面白色虚线车道线黄色路缘线。
 
 ---
 
-## 五、贫民窟场景背景（1920×540）
+## 五、贫民窟场景背景（1920×1080）
 
 **EN:**
 ```
-1920x540 pixel art, 2D top-down 45-degree oblique view,
-American slum district, horizontal corridor,
-crumbling buildings on both sides, dirty road through middle,
-NES palette, darker dirtier tones, clean hard pixels, no anti-aliasing.
+1920x1080 pixel art, 2.5D street front view, no perspective equal scale flat,
+layout split 50/50 buildings top half road bottom half,
+road area split 1/3 sidewalk 2/3 asphalt,
+American slum district, buildings fill top half edge to edge,
+no sky visible, all elements same proportional size no vanishing point,
+NES limited palette, darker dirtier tones, clean hard pixels, no anti-aliasing.
 
-Road: cracked asphalt mixed with dirt and gravel, potholes with puddles,
-broken concrete, scattered glass, oil stains, weeds in cracks.
+Top 50%: crumbling building facades floor to top edge, two story height,
+ground floor all equal height side by side:
+- brick tenement with broken windows and graffiti tags on wall,
+- corrugated metal shack patched with different colored sheets,
+- abandoned warehouse dented rolling door with large gang tag mural,
+- homeless tents with blue tarps and shopping cart beside,
+- cheap motel cracked stucco wall flickering VACANCY pink neon,
+- slum pawn shop triple-barred windows cash neon sign,
+- windowless cinderblock bar flickering BAR green neon missing letters,
+- chainlink fence section with barbed wire top NO TRESPASSING sign.
+Upper floors above: broken windows, peeling paint walls, boarded windows,
+exposed brick patches, broken gutters, flat roof edge at very top.
 
-Left: crumbling brick tenement with broken windows and graffiti,
-corrugated metal shack with patched colored sheets,
-abandoned warehouse with dented rolling door and large gang tag,
-homeless tents with tarps and shopping carts.
-
-Right: cheap motel with cracked stucco and flickering VACANCY neon,
-slum pawn shop with triple-barred windows and cash neon sign,
-windowless bar with cinderblock walls and flickering BAR neon,
-chainlink fence with barbed wire and NO TRESPASSING sign.
-
-Sky: grey overcast, no smokestacks.
-No vehicles, no objects, no street furniture.
+Bottom 50%: road area, split horizontally into two:
+Lower 2/3 (road): cracked dark asphalt, pothole puddles, broken concrete,
+yellow curb line along sidewalk edge.
+Upper 1/3 (sidewalk): cracked grey concrete sidewalk running whole width,
+curb edge separating from road below.
 ```
 
 **ZH:**
-> 1920×540像素，2D斜45度顶视角，美国贫民窟，横向走廊，两侧破楼中间脏路，NES红白机配色，更深的脏色调，硬像素无抗锯齿，完整单幅不透明。道路：裂沥青混泥土渣，坑洞积水，碎混凝土块，散落玻璃渣子，油渍，缝里钻草。左：五层砖楼墙皮脱落红砖外露破窗涂鸦、彩色铁皮棚屋多色板材拼接、废弃仓库生锈卷帘门帮派大字涂鸦、蓝橙帐篷流浪营地塑料布搭棚购物车。右：掉灰泥破汽车旅馆闪烁VACANCY粉霓虹、贫民窟当铺三重铁栅窗现金粉霓虹残字、无窗煤渣砖酒馆BAR绿霓虹缺字不全、铁链围栏倒刺铁丝网歪牌子。天空阴灰无烟囱。无车无物无街具。
+> 1920×1080像素，2.5D街景正面视角，无透视等大比例，画面上半建筑下半路边，路边部分上1/3人行道下2/3马路，美国贫民窟，建筑撑满上半部，看不到天空，所有元素同等大小无灭点，NES红白机配色，更深脏色调，硬像素边缘，无抗锯齿。上半50%：破建筑立面二层等高，底层并排——砖楼外墙脱落破窗涂鸦、彩色铁皮棚屋多色板材拼接、废弃仓库锈卷帘门帮派大字涂鸦、蓝橙帐篷流浪营地塑料布棚购物车、破汽车旅馆掉灰泥墙闪烁VACANCY粉霓虹、贫民窟当铺三重铁栅窗现金粉霓虹残字、无窗煤渣砖酒馆BAR绿霓虹缺字不全、铁链围栏倒刺铁丝网段歪挂NO TRESPASSING牌。上层：破窗、掉漆墙面、木板封窗、外露红砖、破落水管、顶部平直屋檐。下半50%：路边区域，上1/3灰色裂混凝土人行道整宽，下2/3龟裂深灰柏油路坑洞积水黄色路缘线。
 
 ---
 

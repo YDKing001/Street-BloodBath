@@ -10,6 +10,9 @@ var weapon_fire_rate: float = 0.3
 var quest_flags: Dictionary = {}
 var backpack_data: Array = []
 var equipment_data: Dictionary = { "helmet": null }
+var scene_path: String = "res://scenes/street_bc.tscn"
+var player_position: Vector2 = Vector2.ZERO
+var enemy_data: Array = []
 
 func set_flag(flag: String, value: bool = true) -> void:
 	quest_flags[flag] = value
@@ -40,6 +43,24 @@ func save_player(player: Node) -> void:
 	equipment_data["player_armor"] = player.player_armor
 	equipment_data["helmet_durability"] = player.helmet_durability
 	equipment_data["current_ammo"] = player.weapon.current_ammo if player.weapon else 0
+
+func save_world(player: Node) -> void:
+	if not player:
+		return
+	player_position = player.global_position
+	var scene = player.get_tree().current_scene
+	scene_path = scene.scene_file_path
+
+	enemy_data = []
+	for enemy in player.get_tree().get_nodes_in_group("enemies"):
+		enemy_data.append({
+			"faction": enemy.get("faction"),
+			"health": enemy.get("health"),
+			"is_dead": enemy.get("is_dying"),
+			"is_hostile": enemy.get("is_hostile"),
+			"pos_x": enemy.global_position.x,
+			"pos_y": enemy.global_position.y,
+		})
 
 func apply_to_player(player: Node) -> void:
 	if not player:
@@ -75,7 +96,29 @@ func apply_to_player(player: Node) -> void:
 			player.weapon.current_ammo = equipment_data.get("current_ammo", 0)
 			player.weapon.ammo_changed.emit(player.weapon.current_ammo, player.weapon.weapon_data.magazine_size)
 
+	if player_position != Vector2.ZERO:
+		player.global_position = player_position
+
 	player.health_changed.emit(player.health, player.max_health)
 	player.money_changed.emit(player.money)
 	player.equipment_changed.emit("helmet")
 	player.equipment_changed.emit("weapon")
+
+func apply_to_enemies() -> void:
+	var tree = Engine.get_main_loop() as SceneTree
+	if not tree:
+		return
+	for enemy in tree.get_nodes_in_group("enemies"):
+		for saved in enemy_data:
+			if enemy.get("faction") != saved.get("faction"):
+				continue
+			var d = enemy.global_position.distance_to(Vector2(saved.get("pos_x", 0), saved.get("pos_y", 0)))
+			if d < 32:
+				if saved.get("is_dead", false):
+					enemy.queue_free()
+				else:
+					if saved.has("health"):
+						enemy.set("health", saved.health)
+					if saved.has("is_hostile"):
+						enemy.set("is_hostile", saved.is_hostile)
+				break

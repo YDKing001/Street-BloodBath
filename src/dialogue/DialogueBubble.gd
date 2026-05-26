@@ -7,7 +7,7 @@ signal dialogue_finished()
 const BUBBLE_WIDTH: float = 200.0
 const PADDING: float = 10.0
 const ARROW_SIZE: float = 6.0
-const OFFSET_Y: float = -70.0
+const OFFSET_Y: float = -110.0
 const AUTO_ADVANCE: float = 2.0
 
 var _lines: Array = []

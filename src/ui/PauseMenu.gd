@@ -103,7 +103,7 @@ func _on_load_slot(path: String) -> void:
 	if not SaveManager.load_game(path):
 		return
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	get_tree().change_scene_to_file(GameState.scene_path)
 
 
 func _on_delete_click(path: String, timestamp: String) -> void:

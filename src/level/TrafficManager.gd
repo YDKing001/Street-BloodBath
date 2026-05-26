@@ -1,0 +1,186 @@
+# src/level/TrafficManager.gd — 车流管理（3车道/跟车/停车/行人碰撞）
+extends Node2D
+
+# 车道
+@export var lane_y: Array[float] = [565.0, 625.0, 685.0]
+# 每条车道方向：1=右 -1=左 0=停车道
+@export var lane_dir: Array[int] = [0, -1, 1]
+# 车流
+@export var min_interval: float = 1.5
+@export var max_interval: float = 4.5
+@export var min_speed: float = 80.0
+@export var max_speed: float = 160.0
+# 物理
+@export var acceleration: float = 120.0
+@export var deceleration: float = 200.0
+@export var hard_brake: float = 500.0
+# 跟车
+@export var safe_follow_dist: float = 100.0
+@export var min_stop_dist: float = 30.0
+# 碰撞伤害
+@export var damage_per_speed: float = 0.1
+@export var knockback_per_speed: float = 2.0
+# 模板
+@export var car_scale: Vector2 = Vector2(1.25, 1.25)
+@export var car_collider_size: Vector2 = Vector2(140, 60)
+@export var car_collider_offset: Vector2 = Vector2.ZERO
+@export var lane_change_speed: float = 150.0
+@export var enabled: bool = true
+
+var _car_defs: Array[Dictionary] = []
+var _timer: float = 0.0
+
+
+func _ready() -> void:
+	_setup_car_defs()
+	_read_template()
+	_timer = randf_range(0.5, max_interval)
+
+func _read_template() -> void:
+	var tpl: Node = $TemplateCar
+	if not tpl:
+		return
+	var sprite: Sprite2D = tpl.get_node_or_null("Sprite2D")
+	if sprite:
+		car_scale = Vector2(abs(sprite.scale.x), sprite.scale.y)
+	var col: CollisionShape2D = tpl.get_node_or_null("CollisionShape2D")
+	if col and col.shape is RectangleShape2D:
+		car_collider_size = (col.shape as RectangleShape2D).size
+		car_collider_offset = col.position
+	tpl.hide()
+
+
+func _setup_car_defs() -> void:
+	var base: String = "res://pixel sprite/wupin/"
+	_car_defs = [
+		{ "type": "black", "texture": load(base + "black_car.png"), "speed_mul": 1.0 },
+		{ "type": "red", "texture": load(base + "red_car.png"), "speed_mul": 1.1 },
+		{ "type": "blue", "texture": load(base + "blue_car.png"), "speed_mul": 0.95 },
+		{ "type": "white", "texture": load(base + "while_car.png"), "speed_mul": 1.05 },
+		{ "type": "police", "texture": load(base + "police_car.png"), "speed_mul": 1.2 },
+	]
+
+
+func _process(delta: float) -> void:
+	if not enabled:
+		return
+
+	_timer -= delta
+	if _timer <= 0.0:
+		_spawn_car()
+		_timer = randf_range(min_interval, max_interval)
+		print("spawned car, total cars: ", get_tree().get_nodes_in_group("cars").size())
+
+	_update_car_following()
+	_check_pedestrians()
+
+
+func _spawn_car() -> void:
+	var def: Dictionary = _car_defs[randi() % _car_defs.size()]
+	var ln: int = randi_range(1, lane_y.size() - 1)
+	var dir: int = lane_dir[ln] if ln < lane_dir.size() else 0
+	var spd: float = randf_range(min_speed, max_speed) * def.speed_mul
+	var z: int = ln
+
+	var car_tscn: PackedScene = load("res://src/level/TrafficCar.tscn")
+	var car: CharacterBody2D = car_tscn.instantiate() as CharacterBody2D
+
+	get_tree().current_scene.add_child(car)
+	car.setup({
+		"type": def.type,
+		"texture": def.texture,
+		"dir": dir,
+		"speed": spd,
+		"lane": ln,
+		"y": lane_y[ln],
+		"z": z,
+		"accel": acceleration,
+		"decel": deceleration,
+		"brake": hard_brake,
+		"follow": safe_follow_dist,
+		"stop_dist": min_stop_dist,
+		"dmg_per_spd": damage_per_speed,
+		"knock_per_spd": knockback_per_speed,
+		"collider_size": car_collider_size,
+		"collider_offset": car_collider_offset,
+		"park_y": lane_y[0] if lane_y.size() > 0 else float(ln),
+		"lane_change_spd": lane_change_speed,
+		"car_scale": car_scale,
+	})
+
+
+func _update_car_following() -> void:
+	var lanes: Array[Array] = []
+	for _i in lane_y.size():
+		lanes.append([])
+
+	for car in get_tree().get_nodes_in_group("cars"):
+		if not is_instance_valid(car) or car.is_queued_for_deletion():
+			continue
+		var ln := car.get("lane") as int
+		if ln >= 0 and ln < lanes.size():
+			lanes[ln].append(car)
+
+	for ln in lanes.size():
+		var cars: Array = lanes[ln]
+		var rightward: Array = []
+		var leftward: Array = []
+		for c in cars:
+			if c.get("direction") == 1:
+				rightward.append(c)
+			else:
+				leftward.append(c)
+
+		rightward.sort_custom(func(a, b): return a.position.x < b.position.x)
+		for i in rightward.size():
+			var ahead: Node = rightward[i + 1] if i + 1 < rightward.size() else null
+			var dist: float = ahead.position.x - rightward[i].position.x if ahead else 9999.0
+			rightward[i].update_target(ahead, dist)
+
+		leftward.sort_custom(func(a, b): return a.position.x > b.position.x)
+		for i in leftward.size():
+			var ahead: Node = leftward[i + 1] if i + 1 < leftward.size() else null
+			var dist: float = leftward[i].position.x - ahead.position.x if ahead else 9999.0
+			leftward[i].update_target(ahead, dist)
+
+
+func _check_pedestrians() -> void:
+	for ped in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("faction_player"):
+		_check_car_vs_pedestrian(ped)
+
+	for ef in ["faction_gang", "faction_police"]:
+		for ped in get_tree().get_nodes_in_group(ef):
+			_check_car_vs_pedestrian(ped)
+
+
+func _check_car_vs_pedestrian(ped: Node2D) -> void:
+	if not is_instance_valid(ped):
+		return
+
+	for car in get_tree().get_nodes_in_group("cars"):
+		if not is_instance_valid(car) or car.is_queued_for_deletion():
+			continue
+		var dir := car.get("direction") as int
+		var speed: float = car.get_speed()
+		var cpos: Vector2 = car.position
+		var ppos: Vector2 = ped.global_position
+
+		if dir == 1 and ppos.x > cpos.x - 20 and ppos.x < cpos.x + 80 and abs(ppos.y - cpos.y) < 35:
+			car.check_pedestrian_ahead(ppos.x - cpos.x)
+		elif dir == -1 and ppos.x < cpos.x + 20 and ppos.x > cpos.x - 80 and abs(ppos.y - cpos.y) < 35:
+			car.check_pedestrian_ahead(cpos.x - ppos.x)
+
+		if speed > 20.0 and abs(ppos.y - cpos.y) < 30:
+			var hit: bool = false
+			if dir == 1 and ppos.x > cpos.x - 10 and ppos.x < cpos.x + 40:
+				hit = true
+			elif dir == -1 and ppos.x < cpos.x + 10 and ppos.x > cpos.x - 40:
+				hit = true
+
+			if hit and ped.has_method("take_damage"):
+				var dmg: int = int(speed * damage_per_speed)
+				if dmg > 0:
+					ped.take_damage(dmg)
+				var knock: Vector2 = Vector2(dir * speed * knockback_per_speed, -speed * 0.5)
+				if ped is CharacterBody2D:
+					ped.velocity = knock

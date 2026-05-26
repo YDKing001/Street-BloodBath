@@ -1,0 +1,129 @@
+[gd_scene format=3 uid="uid://v1wg3n1radkm"]
+
+[ext_resource type="PackedScene" uid="uid://dwkq6n43iuyyc" path="res://src/player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://cvhfrlciqhrdh" path="res://src/enemies/PoliceEnemy.tscn" id="3_police"]
+[ext_resource type="PackedScene" uid="uid://dbxv1qq3jt6ei" path="res://src/ui/HUD.tscn" id="4_hud"]
+[ext_resource type="PackedScene" uid="uid://dg61yhk6m6plb" path="res://src/ui/DeathScreen.tscn" id="5_death"]
+[ext_resource type="PackedScene" path="res://src/ui/PauseMenu.tscn" id="6_menu"]
+[ext_resource type="Texture2D" uid="uid://dkdnd3ptej1kv" path="res://pixel sprite/all map/street_bc.png" id="7_bg"]
+[ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="8_switch"]
+[ext_resource type="Texture2D" uid="uid://b6o086fkgid5g" path="res://assets/sprites/arrow_marker.png" id="9_arrow"]
+[ext_resource type="Script" uid="uid://f0ibj30u1736" path="res://src/level/TrafficManager.gd" id="10_traffic"]
+[ext_resource type="PackedScene" uid="uid://dtib6853bu48b" path="res://src/level/Cover_police.tscn" id="11_2wk35"]
+[ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/wupin/black_car.png" id="11_blackcar"]
+
+[sub_resource type="RectangleShape2D" id="WallShapeV"]
+size = Vector2(20, 800)
+
+[sub_resource type="RectangleShape2D" id="WallShapeH"]
+size = Vector2(1400, 20)
+
+[sub_resource type="RectangleShape2D" id="SwitchShape"]
+size = Vector2(100, 150)
+
+[sub_resource type="RectangleShape2D" id="CarCollider"]
+size = Vector2(188, 57)
+
+[node name="StreetBC" type="Node2D" unique_id=1094577032]
+y_sort_enabled = true
+
+[node name="Bg" type="Sprite2D" parent="." unique_id=145715579]
+z_index = -100
+position = Vector2(688, 384)
+texture = ExtResource("7_bg")
+
+[node name="Player" parent="." unique_id=1425848047 instance=ExtResource("1_player")]
+position = Vector2(58, 487)
+
+[node name="HUD" parent="." unique_id=445422631 instance=ExtResource("4_hud")]
+
+[node name="DeathScreen" parent="." unique_id=1171662318 instance=ExtResource("5_death")]
+
+[node name="PauseMenu" parent="." unique_id=1568769343 instance=ExtResource("6_menu")]
+visible = false
+
+[node name="BoundaryLeft" type="StaticBody2D" parent="." unique_id=58362106 groups=["boundary"]]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryLeft" unique_id=165833859]
+position = Vector2(-20, 384)
+shape = SubResource("WallShapeV")
+
+[node name="BoundaryRight" type="StaticBody2D" parent="." unique_id=1491223515 groups=["boundary"]]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryRight" unique_id=514069530]
+position = Vector2(1396, 384)
+shape = SubResource("WallShapeV")
+
+[node name="BoundaryBottom" type="StaticBody2D" parent="." unique_id=1304257897 groups=["boundary"]]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryBottom" unique_id=934643457]
+position = Vector2(688, 768)
+shape = SubResource("WallShapeH")
+
+[node name="BuildingWall" type="StaticBody2D" parent="." unique_id=1892760194]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BuildingWall" unique_id=296901026]
+position = Vector2(686, 401)
+shape = SubResource("WallShapeH")
+
+[node name="ToStreetDay" type="Area2D" parent="." unique_id=2043763566]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("8_switch")
+target_scene = "res://scenes/street_day.tscn"
+label_text = "← 旧街区 (按E)"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ToStreetDay" unique_id=1528913219]
+position = Vector2(1330, 448)
+shape = SubResource("SwitchShape")
+
+[node name="ArrowSprite" type="Sprite2D" parent="ToStreetDay" unique_id=729993744]
+position = Vector2(1330, 420)
+scale = Vector2(-1, 1)
+texture = ExtResource("9_arrow")
+
+[node name="Label" type="Label" parent="ToStreetDay" unique_id=1903107733]
+offset_left = 1330.0
+offset_top = 380.0
+offset_right = 1330.0
+offset_bottom = 380.0
+text = "← 旧街区 (按E)"
+
+[node name="Police01" parent="." unique_id=2026148464 instance=ExtResource("3_police")]
+position = Vector2(552, 403)
+
+[node name="Police02" parent="." unique_id=1497396986 instance=ExtResource("3_police")]
+position = Vector2(379, 502)
+
+[node name="Police03" parent="." unique_id=808094986 instance=ExtResource("3_police")]
+position = Vector2(1066, 433)
+
+[node name="Traffic" type="Node2D" parent="." unique_id=335898141]
+script = ExtResource("10_traffic")
+lane_y = Array[float]([570.0, 630.0, 720.0])
+min_speed = 120.0
+max_speed = 200.0
+lane_change_speed = 100.0
+
+[node name="TemplateCar" type="CharacterBody2D" parent="Traffic" unique_id=1942739214]
+position = Vector2(400, 625)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Traffic/TemplateCar" unique_id=464578324]
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("11_blackcar")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Traffic/TemplateCar" unique_id=854522814]
+position = Vector2(-5, 5.5)
+shape = SubResource("CarCollider")
+disabled = true
+
+[node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
+position = Vector2(623, 482)

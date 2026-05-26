@@ -24,7 +24,7 @@ size = Vector2(20, 1200)
 size = Vector2(2000, 20)
 
 [sub_resource type="RectangleShape2D" id="SwitchShape"]
-size = Vector2(100, 300)
+size = Vector2(100, 113.5)
 
 [sub_resource type="RectangleShape2D" id="ShopTrigShape"]
 size = Vector2(100, 100)
@@ -111,6 +111,24 @@ shape = SubResource("WallShapeH")
 position = Vector2(1000, 548)
 texture = ExtResource("9_wallh")
 
+[node name="ToStreetBC" type="Area2D" parent="." unique_id=2000111001]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("6_switch")
+target_scene = "res://scenes/street_bc.tscn"
+label_text = "→ 新街区 (按E)"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ToStreetBC" unique_id=1821901675]
+position = Vector2(574, 222)
+shape = SubResource("SwitchShape")
+
+[node name="Label" type="Label" parent="ToStreetBC" unique_id=953776931]
+offset_left = 518.0
+offset_top = 178.0
+offset_right = 624.0
+offset_bottom = 201.0
+text = "→ 新街区 (按E)"
+
 [node name="ToSlums" type="Area2D" parent="." unique_id=916463233]
 collision_layer = 0
 collision_mask = 2
@@ -147,10 +165,10 @@ position = Vector2(100, 240)
 texture = ExtResource("10_shop")
 
 [node name="Label" type="Label" parent="ShopTrigger" unique_id=342051664]
-offset_left = 100.0
-offset_top = 200.0
-offset_right = 100.0
-offset_bottom = 200.0
+offset_left = 98.0
+offset_top = 407.0
+offset_right = 170.0
+offset_bottom = 430.0
 text = "商店 (按E)"
 
 [node name="PoliceStationEntrance" type="Area2D" parent="." unique_id=1022744093]
@@ -182,6 +200,7 @@ position = Vector2(873, 391)
 collision_mask = 0
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BuildingWallDemo" unique_id=868026061]
+visible = false
 position = Vector2(737.0625, 14.656248)
 scale = Vector2(6.765625, 2.7734373)
 polygon = PackedVector2Array(-108.94226, -2.3999996, 178.68823, -0.59718275, 179.57507, 88.461975, 114.54042, 89.183105, 114.39261, 78.3662, 111.58429, 78.3662, 107.29793, 75.12113, 103.15935, 87.74085, 90.30023, 87.38029, 52.757507, 85.2169, 39.75058, 88.10141, 8.859123, 97.836624, -12.572746, 101.44226, -17.302536, 99.63944, -27.353348, 65.38592, -29.127022, 79.087326, -30.16166, 101.081696, -71.399536, 102.884514, -69.92148, 172.11269, -83.371826, 174.63664, -84.25866, 163.45917, -95.63972, 163.45917, -96.08314, 175.71832, -108.64665, 174.63664)
