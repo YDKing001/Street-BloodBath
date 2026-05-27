@@ -9,7 +9,11 @@ enum State { PATROL, INVESTIGATE, CHASE, RETURN }
 @export var horizontal_only: bool = false
 @export var patrol_range: float = 100.0
 
+@export var patrol_barks: Array = []
+@export var combat_bark: String = ""
+
 var _state: int = State.PATROL
+var _bark_timer: float = 0.0
 var _origin_pos: Vector2
 var _investigate_pos: Vector2
 var _investigate_wait: float = 0.0
@@ -60,6 +64,19 @@ func _patrol_update() -> void:
 
 	if _patrol_timer <= 0.0 or _blocked_ahead(_patrol_dir) or to_origin > patrol_range:
 		_pick_patrol_dir(to_origin)
+
+	if not patrol_barks.is_empty() and not is_sentry:
+		_bark_timer -= get_physics_process_delta_time()
+		if _bark_timer <= 0.0 and _bubble == null:
+			var d: DialogueData = DialogueData.new()
+			d.speaker_name = npc_name
+			d.text = patrol_barks[randi() % patrol_barks.size()]
+			d.next_id = -1
+			_bubble = bubble_scene.instantiate()
+			add_child(_bubble)
+			_bubble.start([d])
+			_bubble.dialogue_finished.connect(_on_dialogue_finished)
+			_bark_timer = randf_range(4.0, 10.0)
 
 	if _patrol_dir == Vector2.ZERO:
 		velocity = Vector2.ZERO
@@ -132,6 +149,15 @@ func _chase_update() -> void:
 
 	var can_see: bool = _can_see_player(target)
 
+	# 被车卡住时绕Y轴
+	if _blocked_ahead(dir) and not _lock_move_frames:
+		var up_dir := Vector2(dir.x, -abs(dir.x) - 0.5)
+		var down_dir := Vector2(dir.x, abs(dir.x) + 0.5)
+		if not _blocked_ahead(up_dir.normalized()):
+			dir = up_dir.normalized()
+		elif not _blocked_ahead(down_dir.normalized()):
+			dir = down_dir.normalized()
+
 	if _charge_frames > 0:
 		_charge_frames -= 1
 		velocity = dir * move_speed
@@ -190,6 +216,17 @@ func _switch_state(new_state: int) -> void:
 		_investigate_wait = 1.5
 	if new_state == State.CHASE:
 		is_hostile = true
+		if combat_bark != "":
+			var d: DialogueData = DialogueData.new()
+			d.speaker_name = npc_name
+			d.text = combat_bark
+			d.next_id = -1
+			if _bubble:
+				_bubble.queue_free()
+			_bubble = bubble_scene.instantiate()
+			add_child(_bubble)
+			_bubble.start([d])
+			_bubble.dialogue_finished.connect(_on_dialogue_finished)
 	else:
 		is_hostile = false
 

@@ -13,23 +13,34 @@ var cruise_speed: float = 0.0
 var acceleration: float = 120.0
 var deceleration: float = 200.0
 var hard_brake: float = 500.0
-var safe_follow: float = 100.0
-var min_stop: float = 30.0
+var safe_follow: float = 180.0
+var min_stop: float = 120.0
 var damage_per_spd: float = 0.1
 var knockback_per_spd: float = 2.0
 var state: int = CarState.CRUISING
 var _park_timer: float = 0.0
 var _want_park: bool = false
+var _force_park: bool = false
+var _police_parked: bool = false
+var _spawned_cops: Array = []
 var _lane_change_spd: float = 150.0
 var _target_y: float = 0.0
 var _park_y: float = 0.0
 var _orig_y: float = 0.0
-
+var _jam_timer: float = 0.0
 var _car_ahead: Node = null
 var _dist_ahead: float = 9999.0
 
 func _ready() -> void:
 	add_to_group("cars")
+
+
+func _on_gunshot(origin: Vector2, _range: float) -> void:
+	if state != CarState.CRUISING or lane != 1:
+		return
+	if global_position.distance_to(origin) < 800.0:
+		_force_park = true
+
 
 func _physics_process(delta: float) -> void:
 	var accel: float = acceleration
@@ -45,12 +56,28 @@ func _physics_process(delta: float) -> void:
 	if state == CarState.PARKED:
 		current_speed = 0.0
 		position.y = _park_y
-		_park_timer -= delta
-		if _park_timer <= 0.0:
-			_start_pulling_out()
+		if not _police_parked:
+			_park_timer -= delta
+			if _park_timer <= 0.0:
+				_start_pulling_out()
+		else:
+			# 检查所有警察是否都死了
+			var all_dead: bool = true
+			for cop in _spawned_cops:
+				if is_instance_valid(cop) and not cop.is_queued_for_deletion() and not cop.get("is_dying"):
+					all_dead = false
+					break
+			if all_dead:
+				_spawned_cops.clear()
 		return
 
-	# 变道平滑移动
+	if _jam_timer > 0.0:
+		var was: float = _jam_timer
+		_jam_timer -= delta
+		if was > 0.0 and _jam_timer <= 0.0:
+			_honk()
+			_jam_timer = randf_range(3.0, 8.0)
+
 	if _target_y != 0.0 and abs(position.y - _target_y) > 2.0:
 		position.y = move_toward(position.y, _target_y, _lane_change_spd * delta)
 
@@ -58,33 +85,73 @@ func _physics_process(delta: float) -> void:
 	var col := move_and_collide(vel * delta)
 	if col:
 		var hit_body: Node2D = col.get_collider()
-		if hit_body.has_method("take_damage") and current_speed > 20.0:
+		if hit_body.is_in_group("cars"):
+			if _jam_timer <= 0.0:
+				_honk()
+				_jam_timer = 3.0
+			current_speed = 0.0
+		elif hit_body.has_method("take_damage") and current_speed > 20.0:
 			var dmg: int = int(current_speed * damage_per_spd)
 			if dmg > 0:
 				hit_body.take_damage(dmg)
-			if hit_body is CharacterBody2D:
-				hit_body.velocity = Vector2(direction * current_speed * knockback_per_spd, -current_speed * 0.5)
-		current_speed = 0.0
+			var knock: float = current_speed * knockback_per_spd
+			hit_body.global_position += Vector2(direction * knock, -knock * 0.3)
+			current_speed = 0.0
+		else:
+			current_speed = 0.0
 
 	if state == CarState.PULLING_IN:
-		if current_speed < 5.0 and abs(position.y - _park_y) < 5.0:
+		if abs(position.y - _park_y) < 5.0:
 			current_speed = 0.0
 			target_speed = 0.0
 			position.y = _park_y
 			state = CarState.PARKED
-			_park_timer = randf_range(4.0, 12.0)
+			if _force_park:
+				_spawn_police()
+				_force_park = false
+				_police_parked = true
+				_park_timer = randf_range(8.0, 16.0)
+			else:
+				_park_timer = randf_range(4.0, 12.0)
 	elif state == CarState.PULLING_OUT:
-		if current_speed > cruise_speed * 0.7 and abs(position.y - _orig_y) < 5.0:
+		if abs(position.y - _orig_y) < 5.0:
 			state = CarState.CRUISING
 			lane = orig_lane
 			_target_y = 0.0
+			target_speed = cruise_speed
 
 	if direction == -1 and position.x < -200 or direction == 1 and position.x > 1600:
 		queue_free()
 
 
+func _spawn_police() -> void:
+	var police_tscn: PackedScene = load("res://src/enemies/PoliceEnemy.tscn")
+	var count: int = randi_range(1, 4)
+	for i in count:
+		var cop: CharacterBody2D = police_tscn.instantiate() as CharacterBody2D
+		cop.global_position = global_position + Vector2(-30 + i * 25, -60)
+		cop.set("is_hostile", true)
+		get_tree().current_scene.add_child(cop)
+		cop.hear_gunshot(global_position)
+		# 直接弹出战斗喊话
+		var cb: String = cop.get("combat_bark") if "combat_bark" in cop else ""
+		if cb != "":
+			var bubble: Node2D = load("res://src/dialogue/DialogueBubble.tscn").instantiate()
+			var d: DialogueData = DialogueData.new()
+			d.speaker_name = cop.get("npc_name")
+			d.text = cb
+			d.next_id = -1
+			cop.add_child(bubble)
+			bubble.start([d])
+		_spawned_cops.append(cop)
+
+
 func setup(p_data: Dictionary) -> void:
 	car_type = p_data.type
+
+	if car_type == "police":
+		if not SoundManager.sound_heard.is_connected(_on_gunshot):
+			SoundManager.sound_heard.connect(_on_gunshot)
 	lane = p_data.lane
 	orig_lane = p_data.lane
 	direction = p_data.dir
@@ -97,8 +164,8 @@ func setup(p_data: Dictionary) -> void:
 	acceleration = p_data.get("accel", 120.0)
 	deceleration = p_data.get("decel", 200.0)
 	hard_brake = p_data.get("brake", 500.0)
-	safe_follow = p_data.get("follow", 100.0)
-	min_stop = p_data.get("stop_dist", 30.0)
+	safe_follow = p_data.get("follow", 180.0)
+	min_stop = p_data.get("stop_dist", 120.0)
 	damage_per_spd = p_data.get("dmg_per_spd", 0.1)
 	knockback_per_spd = p_data.get("knock_per_spd", 2.0)
 	_lane_change_spd = p_data.get("lane_change_spd", 150.0)
@@ -123,7 +190,7 @@ func setup(p_data: Dictionary) -> void:
 	shape.position = p_data.get("collider_offset", Vector2.ZERO)
 	add_child(shape)
 
-	z_index = 1
+	z_index = 0
 	global_position.x = -200.0 if direction == 1 else 1580.0
 	global_position.y = p_data.y
 
@@ -138,13 +205,15 @@ func update_target(car_ahead: Node, dist: float) -> void:
 	if state != CarState.CRUISING:
 		return
 
-	if _want_park and position.x > 250 and position.x < 1200 and randf() < 0.003:
+	if (_want_park and position.x > 250 and position.x < 1200 and randf() < 0.003) or _force_park:
 		if not _parking_spot_occupied():
-				_start_pulling_in()
+			_start_pulling_in()
 		return
 
 	if dist < min_stop and car_ahead != null:
 		target_speed = 0.0
+		if current_speed < 5.0 and _jam_timer <= 0.0:
+			_jam_timer = 2.0
 	elif dist < safe_follow and car_ahead != null:
 		var ahead_speed: float = car_ahead.current_speed if car_ahead.has_method("get_speed") else 0.0
 		target_speed = min(cruise_speed, ahead_speed + (dist - min_stop) * 0.5)
@@ -152,12 +221,17 @@ func update_target(car_ahead: Node, dist: float) -> void:
 		target_speed = cruise_speed
 
 
-func check_pedestrian_ahead(dist: float) -> void:
+func check_pedestrian_ahead(_dist: float) -> void:
 	if state != CarState.CRUISING:
 		return
-	if dist < 60.0:
-		target_speed = 0.0
+	target_speed = 0.0
+	if _jam_timer <= 0.0:
+		_jam_timer = 2.0
 
+
+func _honk() -> void:
+	var sfx: String = "jam1" if randf() > 0.5 else "jam2"
+	AudioManager.play(sfx, global_position, -6.0, false)
 
 func _parking_spot_occupied() -> bool:
 	for c in get_tree().get_nodes_in_group("cars"):
@@ -176,11 +250,11 @@ func _start_pulling_in() -> void:
 	state = CarState.PULLING_IN
 	_target_y = _park_y
 	lane = 0
-	target_speed = 0.0
+	target_speed = cruise_speed * 0.4
 	_want_park = false
 
 
 func _start_pulling_out() -> void:
 	state = CarState.PULLING_OUT
 	_target_y = _orig_y
-	target_speed = cruise_speed
+	target_speed = cruise_speed * 0.5

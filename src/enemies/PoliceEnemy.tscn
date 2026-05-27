@@ -429,7 +429,7 @@ collision_layer = 4
 script = ExtResource("1_script")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1435413311]
-position = Vector2(0, 30)
+position = Vector2(0, 35)
 shape = SubResource("SubResource_1")
 
 [node name="MuzzleMarker" type="Marker2D" parent="." unique_id=550157720]

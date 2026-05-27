@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # 喋血街头 快速上手
 
-> Godot 4.6 | GDScript | 2D 斜45度俯视射击 RPG
+> Godot 4.6 | GDScript | 2D 俯视 + 2.5D 街景射击 RPG
 
 ## 项目概要
 
@@ -51,6 +51,7 @@ Player/Enemy CharacterBody2D 只与 world(1) 碰撞。Bullet mask=55 检测 worl
 ## 代码写作铁律
 
 - **引用任何常量、枚举、类名之前，必须先用 grep 或读文件确认它确实存在。不确定的不要写，宁可写注释标注 TODO，也不要凭空造名字。**
+- **不确定就问我，别瞎猜**：参数值不对、功能不生效、行为不符合预期——不要反复改代码猜答案。先问我要什么值、什么表现、什么效果。尤其不要反复改魔法数字碰运气。
 
 ## 符号表（代码里定义的所有自定义符号）
 
@@ -85,6 +86,8 @@ Player/Enemy CharacterBody2D 只与 world(1) 碰撞。Bullet mask=55 检测 worl
 - `"pistol"` — 枪声
 - `"footstep"` — 脚步
 - `"reload"` — 换弹
+- `"jam1"` / `"jam2"` — 堵车鸣笛
+- `"street"` — 街头环境音
 
 ### AnimationController 动画名前缀
 - `shoot_` + 方向 — 射击（8向回退：4向回退：lr）
@@ -101,12 +104,15 @@ Player/Enemy CharacterBody2D 只与 world(1) 碰撞。Bullet mask=55 检测 worl
 ## 核心架构
 
 ```
-Autoload: GameState / TimeManager / SaveManager / AudioManager
+Autoload: GameState / TimeManager / SaveManager / AudioManager / SoundManager / DamageManager / LootManager
 角色: Player.gd → AnimationController → AnimatedSprite2D → SpriteFrames(.tres)
-敌人: EnemyBase.gd → AnimationController → AnimatedSprite2D → SpriteFrames(.tscn内嵌)
+敌人: EnemyBase → ChaseEnemy (四状态AI) → GangEnemy / PoliceEnemy
 子弹: Bullet.gd (Area2D, body_entered + area_entered + ricochet)
-背包: Player.gd._try_add_item → InventoryUI.gd / ContainerUI.gd
-对话: CivilianNPC.gd → DialogueBubble.gd (世界空间气泡)
+车流: TrafficManager → TrafficCar (3车道/跟车/变道停车/行人碰撞)
+背包: Player.gd._try_add_item → InventoryUI.gd / LootPanel.gd
+对话: EnemyBase.interact() / CivilianNPC → DialogueBubble.gd (世界空间气泡)
+声音事件: SoundManager.emit_sound → sound_heard 信号 → 敌人连锁反应
+2.5D 场景: street_bc.tscn (y_sort_enabled=true 自动深度排序)
 ```
 
 ## 文件结构
@@ -114,15 +120,20 @@ Autoload: GameState / TimeManager / SaveManager / AudioManager
 ```
 src/animation/AnimationController.gd  ← 8向动作系统 (class_name)
 src/player/Player.gd                   ← 主角 (背包/装备/移动)
-src/enemies/EnemyBase.gd               ← 敌人基类 (射线视线/AI/换弹/翻滚)
+src/enemies/EnemyBase.gd               ← 敌人基类
+src/enemies/ChaseEnemy.gd              ← 四状态AI (PATROL/INVESTIGATE/CHASE/RETURN)
+src/enemies/GangEnemy.gd / PoliceEnemy.gd
 src/bullets/Bullet.gd                  ← 子弹 (反弹/火花/拖尾)
+src/weapons/Pistol.gd / WeaponBase.gd / GunFX.gd
 src/audio/AudioManager.gd              ← 音效管理 (Autoload)
-src/level/GameState.gd / TimeManager.gd / Cover.tscn
-src/ui/HUD.gd / PauseMenu.gd / DeathScreen.gd / MainMenu.gd / InventoryUI.gd / ContainerUI.gd
-src/save/SaveManager.gd
-src/inventory/ItemData.gd / InteractableContainer.gd
+src/managers/SoundManager.gd           ← 声音事件 (Autoload)
+src/level/GameState.gd / TimeManager.gd / TrafficManager.gd / TrafficCar.gd / Cover.tscn
+src/ui/HUD.gd / PauseMenu.gd / DeathScreen.gd / MainMenu.gd
+src/ui/InventoryUI.gd / LootPanel.gd / Crosshair.gd
+src/save/SaveManager.gd / SaveShortcut.gd
+src/inventory/ItemData.gd
 src/dialogue/DialogueBubble.gd / DialogueData.gd
-scenes/street_day.tscn / slums.tscn / MainMenu.tscn
+scenes/street_day.tscn / street_bc.tscn / slums.tscn / MainMenu.tscn
 ```
 
 ## 参考文档

@@ -1,7 +1,7 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-05-26 (v4)  
-> 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 斜45度俯视射击 RPG
+> 更新日期：2026-05-27  
+> 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG
 
 ---
 
@@ -31,7 +31,7 @@
 | 枪线特效 | 90% | 2px亮金线从枪口瞬间画出/独立GunFX解耦 |
 | 声音事件 | 80% | SoundManager全局信号/emit_sound/连锁反应 |
 | 对话系统 | 80% | 2秒自动推进/空格跳过/敌人E键对话/面朝主角 |
-| 交通系统 | 70% | TrafficManager车流/3车道/跟车/变道停车/行人碰撞/y_sort分层 |
+| 交通系统 | 80% | 车流/行人检测刹车/堵车鸣笛/警车枪声响应/下车警察/y_sort分层 |
 | 地图场景 | 75% | 2.5D BeatCop风格街景/street_bc新场景/双向传送 |
 | 存档系统 | 85% | 多槽位/场景路径/玩家位置/敌人状态/时间戳 |
 | 时间系统 | 50% | 流逝正常，缺时段联动刷敌 |
@@ -834,3 +834,89 @@ street_bc 启用 `y_sort_enabled = true`，所有角色/车辆按 Y 坐标自动
 ### Player z_index 修正
 
 street_bc 场景实例覆盖了 Player.tscn 的 z_index，已删除场景中的覆盖值。
+
+## 三十五、车流系统优化
+
+### 行人检测与刹车
+
+- TrafficManager `_check_pedestrians` 检测行人在车前 → `check_pedestrian_ahead()` → 刹车
+- Y 容差用碰撞体高度 `car_collider_size.y * 0.6`，不硬编码
+- 检测距离 `ped_detect_dist` @export（默认 200px）
+- 踩坑：内层 `dist < 60` 硬编码与外层 200 不一致，删掉内层判断
+
+### 堵车鸣笛
+
+- 被前车堵停 2 秒 → 随机 jam1/jam2 鸣笛，冷却 3~8 秒
+- 追尾碰撞 → 即时鸣笛，3 秒冷却
+- 行人挡车 → 2 秒后鸣笛
+- `_honk()` 统一方法
+
+### 撞击
+
+- `move_and_collide` 撞人 → 直接改 `global_position` 推开（velocity 会被玩家输入覆盖）
+- 击退距离 = `车速 × knockback_per_speed`
+
+### 车道拥堵控制
+
+- 入口 250px 内有停止车（speed < 10）→ 暂停该车道生成新车
+- 堵车清掉自动恢复
+
+### 变道优化
+
+- 进停车道：40% 速继续前行 + 横向滑动
+- 出停车道：50% 速前行 + 横向滑动
+- 到位后过渡状态
+
+### 其他修正
+
+- 防车被挤到其他车道：正常行驶 Y 锁死在 `_orig_y`
+- `safe_follow` / `min_stop` 扩大匹配碰撞体宽度
+- `move_and_collide` 替代 `position.x +=`
+
+## 三十六、警车特殊行为
+
+- 警车（`car_type == "police"`）连接 `SoundManager.sound_heard`
+- 1 车道警车听到枪声 → 强制 `_force_park` → 变道进 0 车道
+- 停稳后 spawn 1~4 个敌对警察（`is_hostile=true, _state=CHASE`）
+- 战斗喊话直接弹气泡（不依赖状态机切换）
+- 所有警察死后警车永久停在 0 车道（`_police_parked = true`）
+- 踩坑：`_ready()` 时 `car_type` 为空 → 移到 `setup()` 后连接
+
+## 三十七、敌人 AI 优化
+
+### 敌人血量统一
+
+GangEnemy 3→100，PoliceEnemy 4→100，与主角相同。
+
+### 避障优化
+
+CHASE 直走被车挡住时，尝试斜上/斜下绕行（`Vector2(dir.x, -abs(dir.x) - 0.5)`），不再卡在车后。
+
+### 巡逻闲聊 & 战斗喊话
+
+ChaseEnemy 新增 `@export patrol_barks` / `combat_bark`：
+- 巡逻时每 4~10 秒随机冒一句（DialogueBubble）
+- 切换 CHASE 时弹 combat_bark
+- PoliceEnemy 已配好台词
+
+## 三十八、对话气泡修复
+
+- 气泡改成向上生长，箭头底部贴着角色不覆盖
+- `position.y = OFFSET_Y - bg_height`，多行自动上移
+- `OFFSET_X = -100` 水平居中（半宽偏移）
+- 战斗喊话没连 `dialogue_finished` 信号 → 已补
+
+## 三十九、音效与环境音
+
+- AudioManager 新增 `jam1`/`jam2`（堵车）/ `street`（街头环境）
+- `start_ambient()` 循环播放，`finished` 自连防止中断
+- `stop_ambient()` 切场景时停止
+- TrafficManager `_exit_tree` 清理环境音
+
+## 四十、杂项修复
+
+- 暂停/死亡回主菜单 → `MOUSE_MODE_VISIBLE` 显示光标
+- 场景切换环境音不残留
+- CLAUDE.md 新增"不确定就问我"规则、音效表/架构/文件结构更新
+- 2.5D 场景描述更新
+- 警车下车 BUG：直接 `_state=2` 绕过了 `_switch_state` → 改用 `hear_gunshot()` 走完整状态机

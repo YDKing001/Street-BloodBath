@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://lb3tu1g3y44p" path="res://src/level/CoverOcclusion.gd" id="2_ctqfg"]
 
 [sub_resource type="RectangleShape2D" id="OcclusionRect"]
-size = Vector2(149.60002, 45)
+size = Vector2(151.60002, 43.300007)
 
 [node name="Cover" type="StaticBody2D" unique_id=1990912771 groups=["cover"]]
 scale = Vector2(1.25, 1.25)
@@ -23,6 +23,6 @@ offset = Vector2(0, 18)
 script = ExtResource("2_ctqfg")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=437817813]
-position = Vector2(-2.4000006, 22.400002)
+position = Vector2(-3.3999999, 21.55)
 scale = Vector2(0.99999976, 0.99999976)
 shape = SubResource("OcclusionRect")

@@ -5,15 +5,20 @@ const SOUNDS: Dictionary = {
 	pistol = preload("res://assets/sound_effect/sound_pistol.mp3"),
 	footstep = preload("res://assets/sound_effect/footstep.mp3"),
 	reload = preload("res://assets/sound_effect/sound_reload.mp3"),
+	jam1 = preload("res://assets/sound_effect/jam01_sound.mp3"),
+	jam2 = preload("res://assets/sound_effect/jam02_sound.mp3"),
+	street = preload("res://assets/sound_effect/streetBgm_sound.mp3"),
 }
 
 var _ui_player: AudioStreamPlayer
+var _ambient_player: AudioStreamPlayer
 
 func _ready() -> void:
 	_ui_player = AudioStreamPlayer.new()
 	add_child(_ui_player)
-
-# ========== 公共 API ==========
+	_ambient_player = AudioStreamPlayer.new()
+	_ambient_player.finished.connect(_ambient_player.play)
+	add_child(_ambient_player)
 
 var _last: Dictionary = {}
 
@@ -47,3 +52,16 @@ func play_ui(sfx: String) -> void:
 	_ui_player.stream = SOUNDS.get(sfx)
 	if _ui_player.stream:
 		_ui_player.play()
+
+func start_ambient(sfx: String) -> void:
+	"""播放循环环境音。"""
+	var stream = SOUNDS.get(sfx)
+	if not stream:
+		return
+	if _ambient_player.playing:
+		return
+	_ambient_player.stream = stream
+	_ambient_player.play()
+
+func stop_ambient() -> void:
+	_ambient_player.stop()

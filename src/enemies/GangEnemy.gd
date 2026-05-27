@@ -2,10 +2,10 @@
 extends "res://src/enemies/ChaseEnemy.gd"
 
 func _ready() -> void:
-	max_health = 3
+	max_health = 100
 	move_speed = 100.0
 	detect_range = 400.0
-	shoot_range = 1000.0
+	shoot_range = 900
 	shoot_interval = 1.0
 	damage = 30
 	faction = "faction_gang"

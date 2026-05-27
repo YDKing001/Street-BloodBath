@@ -107,10 +107,7 @@ position = Vector2(1066, 433)
 
 [node name="Traffic" type="Node2D" parent="." unique_id=335898141]
 script = ExtResource("10_traffic")
-lane_y = Array[float]([570.0, 630.0, 720.0])
-min_speed = 120.0
-max_speed = 200.0
-lane_change_speed = 100.0
+knockback_per_speed = 0.3
 
 [node name="TemplateCar" type="CharacterBody2D" parent="Traffic" unique_id=1942739214]
 position = Vector2(400, 625)
@@ -126,4 +123,4 @@ shape = SubResource("CarCollider")
 disabled = true
 
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
-position = Vector2(623, 482)
+position = Vector2(623, 474)

@@ -7,7 +7,8 @@ signal dialogue_finished()
 const BUBBLE_WIDTH: float = 200.0
 const PADDING: float = 10.0
 const ARROW_SIZE: float = 6.0
-const OFFSET_Y: float = -110.0
+const OFFSET_X: float = -100.0
+const OFFSET_Y: float = -45
 const AUTO_ADVANCE: float = 2.0
 
 var _lines: Array = []
@@ -27,7 +28,7 @@ func _ready() -> void:
 func start(lines: Array) -> void:
 	_lines = lines
 	_current_index = 0
-	position.y = OFFSET_Y
+	position = Vector2(OFFSET_X, OFFSET_Y)
 	z_index = 10
 	_show_line()
 
@@ -83,6 +84,9 @@ func _draw() -> void:
 		Vector2(cx, bg_height + ARROW_SIZE)
 	])
 	draw_colored_polygon(pts, _bg_color)
+
+	# 气泡往上长，保持箭头贴着角色
+	position.y = OFFSET_Y - bg_height
 
 
 func _end() -> void:

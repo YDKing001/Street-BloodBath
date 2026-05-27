@@ -2,29 +2,30 @@
 extends Node2D
 
 # 车道
-@export var lane_y: Array[float] = [565.0, 625.0, 685.0]
-# 每条车道方向：1=右 -1=左 0=停车道
+@export var lane_y: Array[float] = [570.0, 630.0, 720.0]
 @export var lane_dir: Array[int] = [0, -1, 1]
 # 车流
 @export var min_interval: float = 1.5
 @export var max_interval: float = 4.5
-@export var min_speed: float = 80.0
-@export var max_speed: float = 160.0
+@export var min_speed: float = 120.0
+@export var max_speed: float = 200.0
 # 物理
 @export var acceleration: float = 120.0
 @export var deceleration: float = 200.0
 @export var hard_brake: float = 500.0
 # 跟车
-@export var safe_follow_dist: float = 100.0
-@export var min_stop_dist: float = 30.0
-# 碰撞伤害
+@export var safe_follow_dist: float = 180.0
+@export var min_stop_dist: float = 120.0
+# 行人
+@export var ped_detect_dist: float = 200.0
+# 碰撞
 @export var damage_per_speed: float = 0.1
 @export var knockback_per_speed: float = 2.0
+@export var lane_change_speed: float = 80.0
 # 模板
 @export var car_scale: Vector2 = Vector2(1.25, 1.25)
-@export var car_collider_size: Vector2 = Vector2(140, 60)
-@export var car_collider_offset: Vector2 = Vector2.ZERO
-@export var lane_change_speed: float = 150.0
+@export var car_collider_size: Vector2 = Vector2(188, 57)
+@export var car_collider_offset: Vector2 = Vector2(-5, 5.5)
 @export var enabled: bool = true
 
 var _car_defs: Array[Dictionary] = []
@@ -35,6 +36,10 @@ func _ready() -> void:
 	_setup_car_defs()
 	_read_template()
 	_timer = randf_range(0.5, max_interval)
+	AudioManager.start_ambient("street")
+
+func _exit_tree() -> void:
+	AudioManager.stop_ambient()
 
 func _read_template() -> void:
 	var tpl: Node = $TemplateCar
@@ -69,7 +74,6 @@ func _process(delta: float) -> void:
 	if _timer <= 0.0:
 		_spawn_car()
 		_timer = randf_range(min_interval, max_interval)
-		print("spawned car, total cars: ", get_tree().get_nodes_in_group("cars").size())
 
 	_update_car_following()
 	_check_pedestrians()
@@ -79,6 +83,9 @@ func _spawn_car() -> void:
 	var def: Dictionary = _car_defs[randi() % _car_defs.size()]
 	var ln: int = randi_range(1, lane_y.size() - 1)
 	var dir: int = lane_dir[ln] if ln < lane_dir.size() else 0
+
+	if _lane_blocked(ln, dir):
+		return
 	var spd: float = randf_range(min_speed, max_speed) * def.speed_mul
 	var z: int = ln
 
@@ -108,6 +115,18 @@ func _spawn_car() -> void:
 		"car_scale": car_scale,
 	})
 
+
+func _lane_blocked(ln: int, dir: int) -> bool:
+	var spawn_x: float = -200.0 if dir == 1 else 1580.0
+	for c in get_tree().get_nodes_in_group("cars"):
+		if not is_instance_valid(c) or c.is_queued_for_deletion():
+			continue
+		if c.get("lane") == ln and c.get_speed() < 10.0:
+			if dir == 1 and c.position.x < spawn_x + 250:
+				return true
+			elif dir == -1 and c.position.x > spawn_x - 250:
+				return true
+	return false
 
 func _update_car_following() -> void:
 	var lanes: Array[Array] = []
@@ -161,26 +180,11 @@ func _check_car_vs_pedestrian(ped: Node2D) -> void:
 		if not is_instance_valid(car) or car.is_queued_for_deletion():
 			continue
 		var dir := car.get("direction") as int
-		var speed: float = car.get_speed()
 		var cpos: Vector2 = car.position
 		var ppos: Vector2 = ped.global_position
+		var y_tol: float = car_collider_size.y * 0.6
 
-		if dir == 1 and ppos.x > cpos.x - 20 and ppos.x < cpos.x + 80 and abs(ppos.y - cpos.y) < 35:
+		if dir == 1 and ppos.x > cpos.x - 20 and ppos.x < cpos.x + ped_detect_dist and abs(ppos.y - cpos.y) < y_tol:
 			car.check_pedestrian_ahead(ppos.x - cpos.x)
-		elif dir == -1 and ppos.x < cpos.x + 20 and ppos.x > cpos.x - 80 and abs(ppos.y - cpos.y) < 35:
+		elif dir == -1 and ppos.x < cpos.x + 20 and ppos.x > cpos.x - ped_detect_dist and abs(ppos.y - cpos.y) < y_tol:
 			car.check_pedestrian_ahead(cpos.x - ppos.x)
-
-		if speed > 20.0 and abs(ppos.y - cpos.y) < 30:
-			var hit: bool = false
-			if dir == 1 and ppos.x > cpos.x - 10 and ppos.x < cpos.x + 40:
-				hit = true
-			elif dir == -1 and ppos.x < cpos.x + 10 and ppos.x > cpos.x - 40:
-				hit = true
-
-			if hit and ped.has_method("take_damage"):
-				var dmg: int = int(speed * damage_per_speed)
-				if dmg > 0:
-					ped.take_damage(dmg)
-				var knock: Vector2 = Vector2(dir * speed * knockback_per_speed, -speed * 0.5)
-				if ped is CharacterBody2D:
-					ped.velocity = knock
