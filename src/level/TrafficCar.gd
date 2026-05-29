@@ -190,6 +190,17 @@ func setup(p_data: Dictionary) -> void:
 	shape.position = p_data.get("collider_offset", Vector2.ZERO)
 	add_child(shape)
 
+	var headlight := Sprite2D.new()
+	var hl_script: Script = load("res://src/level/Headlight.gd")
+	headlight.set_script(hl_script)
+	var hl_offset: Vector2 = p_data.get("headlight_offset", Vector2(80, 0))
+	var hl_scale: Vector2 = p_data.get("headlight_scale", Vector2(1, 1))
+	headlight.position = Vector2(-hl_offset.x, hl_offset.y) if direction == 1 else hl_offset
+	headlight.scale = hl_scale
+	if direction == 1:
+		headlight.scale.x = -hl_scale.x
+	add_child(headlight)
+
 	z_index = 0
 	global_position.x = -200.0 if direction == 1 else 1580.0
 	global_position.y = p_data.y

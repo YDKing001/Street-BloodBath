@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/player/Player.gd" id="1_script"]
 [ext_resource type="SpriteFrames" uid="uid://24ausu7lwqer" path="res://resources/player_sprite_frames.tres" id="2_frames"]
 [ext_resource type="Script" uid="uid://ddxpgdnwqqfu5" path="res://src/animation/AnimationController.gd" id="3_anim"]
+
 [ext_resource type="Script" path="res://src/ui/Crosshair.gd" id="4_crosshair"]
 [ext_resource type="Texture2D" path="res://assets/sprites/aim_cross.png" id="5_crosshair_tex"]
 [ext_resource type="Script" path="res://src/weapons/GunFX.gd" id="6_gunfx"]
@@ -33,6 +34,7 @@ script = ExtResource("3_anim")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2095773677]
 drag_left_margin = 0.5
+
 drag_top_margin = 0.5
 drag_right_margin = 0.5
 drag_bottom_margin = 0.5

@@ -13,6 +13,7 @@ var _paused: bool = false
 
 signal time_changed(day: int, tod: TimeOfDay, minute: int)
 signal day_changed(day: int)
+signal time_period_changed(new_period: TimeOfDay)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,6 +33,7 @@ func _advance_minute() -> void:
 		day += 1
 		day_changed.emit(day)
 
+	var old_tod: TimeOfDay = time_of_day
 	if game_minute >= 360 and game_minute < 720:
 		time_of_day = TimeOfDay.MORNING
 	elif game_minute >= 720 and game_minute < 1080:
@@ -39,6 +41,8 @@ func _advance_minute() -> void:
 	else:
 		time_of_day = TimeOfDay.EVENING
 
+	if time_of_day != old_tod:
+		time_period_changed.emit(time_of_day)
 	time_changed.emit(day, time_of_day, game_minute)
 
 func skip_minutes(minutes: int) -> void:
@@ -60,9 +64,9 @@ func time_string() -> String:
 func tod_string() -> String:
 	match time_of_day:
 		TimeOfDay.MORNING:
-			return "早"
+			return "早上"
 		TimeOfDay.NOON:
-			return "中"
+			return "中午"
 		TimeOfDay.EVENING:
-			return "晚"
+			return "晚上"
 	return ""

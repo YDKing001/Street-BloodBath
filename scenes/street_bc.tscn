@@ -10,7 +10,13 @@
 [ext_resource type="Texture2D" uid="uid://b6o086fkgid5g" path="res://assets/sprites/arrow_marker.png" id="9_arrow"]
 [ext_resource type="Script" uid="uid://f0ibj30u1736" path="res://src/level/TrafficManager.gd" id="10_traffic"]
 [ext_resource type="PackedScene" uid="uid://dtib6853bu48b" path="res://src/level/Cover_police.tscn" id="11_2wk35"]
+[ext_resource type="Texture2D" uid="uid://lttndo23yvhh" path="res://assets/sprites/lightCar_UI.png" id="11_bkdun"]
 [ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/wupin/black_car.png" id="11_blackcar"]
+[ext_resource type="Texture2D" uid="uid://bggip3kb74vkn" path="res://assets/sprites/light_UI.png" id="11_qr8gm"]
+[ext_resource type="Script" uid="uid://cyxgmf4jrvb5b" path="res://src/level/TimeSlider.gd" id="13_slider"]
+[ext_resource type="Script" uid="uid://bk2swe3wy6o8d" path="res://src/level/WindowLight.gd" id="14_light"]
+[ext_resource type="Script" uid="uid://co6e41l8xka6j" path="res://src/level/TimeTint.gd" id="15_tint"]
+[ext_resource type="Script" uid="uid://dw3311ldnwif7" path="res://src/level/Headlight.gd" id="16_headlight"]
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
 size = Vector2(20, 800)
@@ -38,6 +44,7 @@ position = Vector2(58, 487)
 [node name="HUD" parent="." unique_id=445422631 instance=ExtResource("4_hud")]
 
 [node name="DeathScreen" parent="." unique_id=1171662318 instance=ExtResource("5_death")]
+visible = false
 
 [node name="PauseMenu" parent="." unique_id=1568769343 instance=ExtResource("6_menu")]
 visible = false
@@ -107,6 +114,7 @@ position = Vector2(1066, 433)
 
 [node name="Traffic" type="Node2D" parent="." unique_id=335898141]
 script = ExtResource("10_traffic")
+max_speed = 300.0
 knockback_per_speed = 0.3
 
 [node name="TemplateCar" type="CharacterBody2D" parent="Traffic" unique_id=1942739214]
@@ -122,5 +130,79 @@ position = Vector2(-5, 5.5)
 shape = SubResource("CarCollider")
 disabled = true
 
+[node name="Headlight" type="Sprite2D" parent="Traffic/TemplateCar" unique_id=979598083]
+modulate = Color(1, 1, 1, 0.59607846)
+position = Vector2(-216, 19)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("11_bkdun")
+script = ExtResource("16_headlight")
+
+[node name="WindowLightTest" type="PointLight2D" parent="." unique_id=1009526423]
+position = Vector2(277, 359)
+scale = Vector2(3.52, 2.6400025)
+texture = ExtResource("11_qr8gm")
+script = ExtResource("14_light")
+pulse = true
+
+[node name="WindowLightTest2" type="PointLight2D" parent="." unique_id=908607186]
+position = Vector2(619, 350)
+scale = Vector2(3.52, 2.6400025)
+texture = ExtResource("11_qr8gm")
+script = ExtResource("14_light")
+pulse = true
+
+[node name="WindowLightTest3" type="PointLight2D" parent="." unique_id=977884010]
+position = Vector2(812, 359)
+scale = Vector2(2.351765, 1.5535941)
+texture = ExtResource("11_qr8gm")
+script = ExtResource("14_light")
+cycle_colors = true
+base_energy = 1.5
+
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
 position = Vector2(623, 474)
+
+[node name="TimeTint" type="CanvasLayer" parent="." unique_id=1642057492]
+layer = 100
+script = ExtResource("15_tint")
+
+[node name="ColorRect" type="ColorRect" parent="TimeTint" unique_id=1000323267]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="TimeSlider" type="CanvasLayer" parent="." unique_id=251428203]
+layer = 200
+script = ExtResource("13_slider")
+
+[node name="Panel" type="Panel" parent="TimeSlider" unique_id=1513421340]
+offset_left = 320.0
+offset_top = -10.0
+offset_right = 640.0
+mouse_filter = 1
+
+[node name="Label" type="Label" parent="TimeSlider/Panel" unique_id=902070212]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 2.0
+offset_right = 150.0
+offset_bottom = 20.0
+text = "中 00:00"
+
+[node name="Slider" type="HSlider" parent="TimeSlider/Panel" unique_id=1568818593]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 18.0
+offset_right = 315.0
+offset_bottom = 32.0
+max_value = 1439.0
+
+[node name="HideBtn" type="Button" parent="TimeSlider/Panel" unique_id=617890481]
+layout_mode = 0
+offset_left = 265.0
+offset_top = -3.0
+offset_right = 315.0
+offset_bottom = 16.0
+text = "—"

@@ -26,6 +26,8 @@ extends Node2D
 @export var car_scale: Vector2 = Vector2(1.25, 1.25)
 @export var car_collider_size: Vector2 = Vector2(188, 57)
 @export var car_collider_offset: Vector2 = Vector2(-5, 5.5)
+var car_headlight_offset: Vector2 = Vector2(80, 0)
+var car_headlight_scale: Vector2 = Vector2(1, 1)
 @export var enabled: bool = true
 
 var _car_defs: Array[Dictionary] = []
@@ -52,6 +54,10 @@ func _read_template() -> void:
 	if col and col.shape is RectangleShape2D:
 		car_collider_size = (col.shape as RectangleShape2D).size
 		car_collider_offset = col.position
+	var hl: Node2D = tpl.get_node_or_null("Headlight")
+	if hl:
+		car_headlight_offset = hl.position
+		car_headlight_scale = hl.scale
 	tpl.hide()
 
 
@@ -110,6 +116,8 @@ func _spawn_car() -> void:
 		"knock_per_spd": knockback_per_speed,
 		"collider_size": car_collider_size,
 		"collider_offset": car_collider_offset,
+		"headlight_offset": car_headlight_offset,
+		"headlight_scale": car_headlight_scale,
 		"park_y": lane_y[0] if lane_y.size() > 0 else float(ln),
 		"lane_change_spd": lane_change_speed,
 		"car_scale": car_scale,
