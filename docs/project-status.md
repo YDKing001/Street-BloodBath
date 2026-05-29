@@ -1,6 +1,6 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-05-27  
+> 更新日期：2026-05-30  
 > 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG
 
 ---
@@ -34,7 +34,7 @@
 | 交通系统 | 80% | 车流/行人检测刹车/堵车鸣笛/警车枪声响应/下车警察/y_sort分层 |
 | 地图场景 | 75% | 2.5D BeatCop风格街景/street_bc新场景/双向传送 |
 | 存档系统 | 85% | 多槽位/场景路径/玩家位置/敌人状态/时间戳 |
-| 时间系统 | 50% | 流逝正常，缺时段联动刷敌 |
+| 时间系统 | 70% | 流逝/昼夜滤镜/动态灯光/车头灯/可视滑块 |
 | 建筑内部 | 30% | 三个空壳场景 |
 | 剧情/关卡 | 5% | 基础对话内容已配置 |
 
@@ -920,3 +920,73 @@ ChaseEnemy 新增 `@export patrol_barks` / `combat_bark`：
 - CLAUDE.md 新增"不确定就问我"规则、音效表/架构/文件结构更新
 - 2.5D 场景描述更新
 - 警车下车 BUG：直接 `_state=2` 绕过了 `_switch_state` → 改用 `hear_gunshot()` 走完整状态机
+
+## 四十一、昼夜时间系统
+
+### TimeManager
+
+新增 `time_period_changed(new_period)` 信号，时段切换时自动发射，方便其他节点监听。
+
+时段分布：
+- MORNING（早）：360~719（6:00~12:00）
+- NOON（中）：720~1079（12:00~18:00）
+- EVENING（晚）：1080~1439 + 0~359（18:00~6:00）
+
+### TimeTint 昼夜滤镜
+
+CanvasLayer 全屏 ColorRect，挂在场景中：
+- 早晨：暖黄薄纱 `(1, 0.85, 0.6, 0.15)`
+- 中午：完全透明
+- 夜晚：深蓝半透 `(0.15, 0.15, 0.4, 0.6)`
+- 2 秒 Tween 平滑过渡
+- 最终采用 CanvasLayer 方案（撤回了 Camera2D 子节点方案）
+
+### 踩坑
+
+- PointLight2D vs Sprite2D 来回切换多次，最终回到 PointLight2D
+- CanvasLayer 滤镜（layer=100）盖住灯 → 灯设更高 layer 无效（坐标空间不同）
+- 最终方案：PointLight2D + 纹理，脚本只管开关
+
+## 四十二、WindowLight 灯光系统
+
+PointLight2D 自动灯光，挂在场景中：
+- 晚 18:00~早 6:00 自动亮
+- `pulse = true`：呼吸式亮度变化 `energy * (1 + sin(time * 3) * 0.3)`
+- `cycle_colors = true`：RGB 循环变色 `Color.from_hsv(hue, 0.7, 1.0)`
+- `base_energy`：基础亮度，Inspector 可调
+
+### TimeSlider 测试工具
+
+CanvasLayer HSlider（layer=200），0~1439 分钟，拖滑条实时调时间，色调整体跟着变。
+
+## 四十三、车头灯
+
+Headlight.gd — Sprite2D 程序化光束纹理（256×64），锥形渐变：
+- 中心亮暖黄、边缘透明、远处平方衰减
+- 晚亮昼灭（跟 WindowLight 一样的时间范围）
+- TrafficCar.setup() 自动生成头灯子节点
+- 模板车可视调位置/缩放，TrafficManager._read_template() 读配置
+- 左行车 `scale.x` 自动翻转
+- 踩坑：头灯方向反转（`scale.x` 翻转逻辑跟图朝向不匹配）
+
+## 四十四、2.5D 场景构建实践
+
+### 瓦片地图尝试
+
+用户尝试了 Godot 4.6 TileMap/TileSet 搭建等距 2.5D 地图，结论：
+- Godot 4.6 TileSet UI 界面变化大，文档不匹配，入门成本高
+- AI 生图方案更高效，不需要格子拼接
+- 过程存档以备将来需要
+
+### 等距 TileSet 要点
+- Tile Shape = Isometric
+- Tile Size = 64×32
+- TileMapLayer 替代旧 TileMap 节点
+- y_sort_enabled 自动深度排序
+
+## 四十五、CLAUDE.md 持续迭代
+
+- 新增"不确定就问我，别瞎猜"铁律
+- 音效表补充 jam1/jam2/street
+- Autoload 列表：SoundManager/DamageManager/LootManager
+- 架构图加入车流系统/2.5D 场景/SoundManager
