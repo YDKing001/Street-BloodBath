@@ -1011,3 +1011,52 @@ Area2D + 透明（LampOcclusion.gd）：物件挂 Area2D，CollisionShape2D 从�
 - y_sort/z_index 反复试探两个下午无效
 - 脚本缺少 UID 导致 Godot 不加载
 - CollisionShape2D 位置差 7px 主角脚踩不进检测区
+
+## 四十七、时间系统视觉优化
+
+### 从三段式改为连续渐变
+
+旧版 TimeTint 只有早/中/晚三个硬切，新版按 `game_minute` 连续插值：
+- 8:00~17:00（480~1020）：全透明白天
+- 17:00~24:00（1020~1440）：天黑渐变，午夜最暗
+- 0:00~6:00（0~360）：深色，向晨光过渡
+- 6:00~8:00（360~480）：暖黄消退进白天
+- `_process` 里 `.lerp()` 平滑过渡
+
+### WindowLight 午夜开关
+
+新增 `close_at_midnight` 导出变量：店铺灯勾上，午夜 24:00 关。街灯不勾，照常到 6:00。
+
+## 四十八、警察战斗喊话
+
+### 问题演进
+
+- 初始：`combat_bark: String` 单句 → 不支持随机
+- 改为 `combat_barks: Array[String]` → 场景警察缓存旧版不加载
+- 默认值写 `_ready()` → 场景覆盖
+- 默认值写 `@export` → 场景缓存还是空的
+
+### 最终方案
+
+在 `ChaseEnemy._on_sound_heard` 里直接喊话，不依赖状态机切换：
+- 听到枪声 → 检查 `combat_barks` → 随机挑一句 → DialogueBubble
+- `_bark_cooldown` 3-7 秒冷却，战斗中循环喊
+- `_has_barked` 去掉，改成可重复触发
+
+## 四十九、敌人 AI 优化
+
+### 绕障独立冷却
+
+CHASE 状态下被车挡住时，绕障逻辑从共用 `_lock_move_frames` 改为独立 `_detour_frames`。不再和"看不到主角时的侧移"打架。
+
+### 斜向绕行
+
+`_blocked_ahead(dir)` 时尝试 `up_dir` 和 `down_dir`，斜向上/下绕过横车。
+
+## 五十、杂项修复
+
+- Shell 命令/ PowerShell 改代码多次破坏缩进和中文注释 → 严格 Write 全量重写
+- 路灯杆子碰撞体 12px 太窄，子弹 1500px/s 一帧跳过 → 加宽到 24px
+- 垃圾桶新增 BulletBody（layer 16）拦截高速子弹
+- GDScript `Integer Division` 警告 → `int(minute / 60.0)`
+- CLAUDE.md 规则补充：高物件遮挡方案、禁止 PowerShell 改代码
