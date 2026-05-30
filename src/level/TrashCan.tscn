@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://c4bmkxg412bax"]
+
+[ext_resource type="Texture2D" uid="uid://dc2aor2pn8bk2" path="res://assets/sprites/trashCan.png" id="1_tex"]
+
+[sub_resource type="RectangleShape2D" id="TrashShape"]
+size = Vector2(94, 34)
+
+[node name="TrashCan" type="StaticBody2D" unique_id=1309999573 groups=["cover"]]
+scale = Vector2(0.6, 0.6)
+collision_layer = 17
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2132738585]
+texture = ExtResource("1_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=815716841]
+position = Vector2(1, 32)
+shape = SubResource("TrashShape")

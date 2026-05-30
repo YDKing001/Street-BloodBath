@@ -165,6 +165,9 @@ Row 3: oil drum on side leaking dark (col 1), cardboard shelter lean-to (col 2),
 Row 4: scattered beer bottles on ground (col 1), dark stray dog sleeping curled (col 2), wooden vendor cart with umbrella (col 3), split black trash bags pile (col 4)
 ```
 
+**ZH:**
+> 256×260像素精灵表，斜45度顶视角，16个贫民窟物件，4×4排列，4px间隙，品红纯色背景(255,0,255)，NES红白机配色、偏脏偏暗色调，硬边缘。行1：生锈油桶烧着火冒烟（格1）、溢满绿色大垃圾箱挂垃圾袋（格2）、购物车侧翻倒地（格3）、肮脏旧床垫带污渍（格4）。行2：报废轿车架在煤渣砖上无轮子（格1-2宽）、塑料牛奶箱堆叠（格3）、破木托盘（格4）。行3：横倒油桶漏深色液体（格1）、纸板棚屋斜搭（格2）、旧轮胎堆（格3）、破自行车架（格4）。行4：地上散落啤酒瓶（格1）、黑色流浪狗蜷缩睡觉（格2）、木制小贩推车带遮阳伞（格3）、开裂黑色垃圾袋堆（格4）。
+
 ---
 
 ## 八、血池贴图
@@ -200,3 +203,46 @@ Row 2: pistol reload facing UP (rear view), 4 frames same sequence as row 1,
 Row 3: pistol reload facing LEFT (left profile), 4 frames same sequence as row 1,
 Row 4 (bottom): pistol reload facing RIGHT (right profile), 4 frames same sequence as row 1.
 ```
+
+## 十一、路灯（256×260，品红背景，城市物件）
+
+**EN:**
+```
+256x260 pixel art, single modern street lamp object,
+2.5D top-down oblique view, NES limited palette,
+solid magenta background (RGB 255,0,255), clean hard pixel edges, no gradient.
+
+Modern urban street lamp, dark grey aluminum pole,
+straight slim tapered cylinder widening slightly at base,
+flat rectangular LED panel head at top angled slightly downward,
+panel emits cool white-blue light,
+two thin horizontal arms extend from pole for mounting,
+small access panel with bolts near base,
+concrete anchor base with four visible bolt caps,
+pole height about 180px, LED panel about 35x15px.
+```
+
+**ZH:**
+> 256×260 像素，单个现代路灯物件，2.5D 斜顶视角，NES 红白机配色，品红纯色背景(255,0,255)，硬像素边缘无渐变。现代城市路灯，深灰色铝合金灯杆，细直微锥形杆身底部略粗，顶部扁平矩形 LED 灯头略微向下倾斜，发出冷白蓝光，灯杆两侧伸出两根细横臂安装灯头，底座附近有小检修面板带螺栓，混凝土锚固基座露出四颗螺栓帽，杆高约 180px，LED 灯面板约 35×15px。
+
+---
+
+## 十二、垃圾桶（256×260，品红背景）
+
+**EN:**
+```
+256x260 pixel art, single trash dumpster object,
+2.5D top-down oblique view, NES limited palette,
+solid magenta background (RGB 255,0,255), clean hard pixel edges, no gradient.
+
+Large green metal dumpster, rectangular body with slightly rounded top,
+two black rubber wheels on one side at bottom,
+metal bar handle on top edge for lifting,
+vertical reinforcing ribs along the sides,
+some rust spots and a small dent on front panel,
+dark grey trash bag visible peeking out from slightly open lid,
+about 120px tall and 90px wide, industrial waste management style.
+```
+
+**ZH:**
+> 256×260 像素，单个大垃圾桶物件，2.5D 斜顶视角，NES 红白机配色，品红纯色背景(255,0,255)，硬像素边缘无渐变。绿色金属大垃圾桶，长方体带微弧形顶，底部一侧两个黑色橡胶轮，顶部边缘有金属横杆把手，侧面竖向加强筋，正面有几处锈斑和一个小凹痕，盖子微开露出深灰色垃圾袋一角，约 120px 高 90px 宽，工业垃圾处理风格。

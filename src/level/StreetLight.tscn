@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://bwgirqvrusc2"]
+
+[ext_resource type="Texture2D" uid="uid://cada5nuh4cerp" path="res://assets/sprites/streetLight.png" id="1_tex"]
+[ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_lamp"]
+
+[sub_resource type="RectangleShape2D" id="BaseShape"]
+size = Vector2(38, 22)
+
+[sub_resource type="RectangleShape2D" id="PoleShape"]
+size = Vector2(12, 141)
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(24, 186)
+
+[node name="StreetLight" type="StaticBody2D" unique_id=1135266859 groups=["cover"]]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=242576464]
+texture = ExtResource("1_tex")
+
+[node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=440256030]
+position = Vector2(0, 100)
+shape = SubResource("BaseShape")
+
+[node name="PoleBody" type="StaticBody2D" parent="." unique_id=651314852]
+collision_layer = 16
+collision_mask = 0
+
+[node name="PoleCollision" type="CollisionShape2D" parent="PoleBody" unique_id=108767294]
+position = Vector2(0, 19.5)
+shape = SubResource("PoleShape")
+
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=33400719]
+script = ExtResource("2_lamp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=1963518001]
+position = Vector2(0, -7)
+shape = SubResource("OcclusionRect")

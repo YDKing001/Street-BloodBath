@@ -17,6 +17,8 @@
 [ext_resource type="Script" uid="uid://bk2swe3wy6o8d" path="res://src/level/WindowLight.gd" id="14_light"]
 [ext_resource type="Script" uid="uid://co6e41l8xka6j" path="res://src/level/TimeTint.gd" id="15_tint"]
 [ext_resource type="Script" uid="uid://dw3311ldnwif7" path="res://src/level/Headlight.gd" id="16_headlight"]
+[ext_resource type="PackedScene" uid="uid://c4bmkxg412bax" path="res://src/level/TrashCan.tscn" id="19_da7y7"]
+[ext_resource type="PackedScene" uid="uid://bwgirqvrusc2" path="res://src/level/StreetLight.tscn" id="19_u6v82"]
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
 size = Vector2(20, 800)
@@ -131,7 +133,7 @@ shape = SubResource("CarCollider")
 disabled = true
 
 [node name="Headlight" type="Sprite2D" parent="Traffic/TemplateCar" unique_id=979598083]
-modulate = Color(1, 1, 1, 0.59607846)
+modulate = Color(1, 1, 1, 0.4745098)
 position = Vector2(-216, 19)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("11_bkdun")
@@ -167,9 +169,12 @@ layer = 100
 script = ExtResource("15_tint")
 
 [node name="ColorRect" type="ColorRect" parent="TimeTint" unique_id=1000323267]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 0)
 
@@ -206,3 +211,9 @@ offset_top = -3.0
 offset_right = 315.0
 offset_bottom = 16.0
 text = "—"
+
+[node name="TrashCan" parent="." unique_id=1309999573 instance=ExtResource("19_da7y7")]
+position = Vector2(873.00006, 494.00003)
+
+[node name="StreetLight" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
+position = Vector2(149, 426)

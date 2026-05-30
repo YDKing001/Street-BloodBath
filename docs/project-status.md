@@ -990,3 +990,24 @@ Headlight.gd — Sprite2D 程序化光束纹理（256×64），锥形渐变：
 - 音效表补充 jam1/jam2/street
 - Autoload 列表：SoundManager/DamageManager/LootManager
 - 架构图加入车流系统/2.5D 场景/SoundManager
+
+## 四十六、高物件遮挡方案
+
+### 问题
+
+2.5D 场景下单张 Sprite2D 的 y_sort 只有一个排序点，路灯等高物件的上下半截无法分开分层。
+
+### 方案
+
+Area2D + 透明（LampOcclusion.gd）：物件挂 Area2D，CollisionShape2D 从顶部拉到墩子底部以下，踏进检测区就透明，离开就不透明。参考 CoverOcclusion.gd 去掉 Y 判断。
+
+### StreetLight.tscn
+
+- Sprite2D + BaseCollision(layer 17) + PoleCollision(layer 16) + OcclusionZone(LampOcclusion.gd)
+- 底座挡人+挡子弹，杆子只挡子弹
+
+### 踩坑
+
+- y_sort/z_index 反复试探两个下午无效
+- 脚本缺少 UID 导致 Godot 不加载
+- CollisionShape2D 位置差 7px 主角脚踩不进检测区
