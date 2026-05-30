@@ -10,7 +10,7 @@ enum State { PATROL, INVESTIGATE, CHASE, RETURN }
 @export var patrol_range: float = 100.0
 
 @export var patrol_barks: Array = []
-@export var combat_bark: String = ""
+@export var combat_barks: Array[String] = ["放下枪！", "放下武器！"]
 
 var _state: int = State.PATROL
 var _bark_timer: float = 0.0
@@ -19,6 +19,8 @@ var _investigate_pos: Vector2
 var _investigate_wait: float = 0.0
 var _patrol_dir: Vector2 = Vector2.RIGHT
 var _patrol_timer: float = 0.0
+var _detour_frames: int = 0
+var _bark_cooldown: float = 0.0
 
 
 func _ready() -> void:
@@ -34,6 +36,9 @@ func hear_gunshot(origin: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _bark_cooldown > 0.0:
+		_bark_cooldown -= delta
+
 	if is_dying or _rolling or _reloading:
 		return
 
@@ -59,12 +64,6 @@ func _patrol_update() -> void:
 		return
 	anim.sprite.flip_h = false
 
-	var to_origin: float = global_position.distance_to(_origin_pos)
-	_patrol_timer -= get_physics_process_delta_time()
-
-	if _patrol_timer <= 0.0 or _blocked_ahead(_patrol_dir) or to_origin > patrol_range:
-		_pick_patrol_dir(to_origin)
-
 	if not patrol_barks.is_empty() and not is_sentry:
 		_bark_timer -= get_physics_process_delta_time()
 		if _bark_timer <= 0.0 and _bubble == null:
@@ -77,6 +76,12 @@ func _patrol_update() -> void:
 			_bubble.start([d])
 			_bubble.dialogue_finished.connect(_on_dialogue_finished)
 			_bark_timer = randf_range(4.0, 10.0)
+
+	var to_origin: float = global_position.distance_to(_origin_pos)
+	_patrol_timer -= get_physics_process_delta_time()
+
+	if _patrol_timer <= 0.0 or _blocked_ahead(_patrol_dir) or to_origin > patrol_range:
+		_pick_patrol_dir(to_origin)
 
 	if _patrol_dir == Vector2.ZERO:
 		velocity = Vector2.ZERO
@@ -149,14 +154,17 @@ func _chase_update() -> void:
 
 	var can_see: bool = _can_see_player(target)
 
-	# 被车卡住时绕Y轴
-	if _blocked_ahead(dir) and not _lock_move_frames:
-		var up_dir := Vector2(dir.x, -abs(dir.x) - 0.5)
-		var down_dir := Vector2(dir.x, abs(dir.x) + 0.5)
-		if not _blocked_ahead(up_dir.normalized()):
-			dir = up_dir.normalized()
-		elif not _blocked_ahead(down_dir.normalized()):
-			dir = down_dir.normalized()
+	if _blocked_ahead(dir):
+		if _detour_frames <= 0:
+			var up_dir := Vector2(dir.x, -abs(dir.x) - 0.5)
+			var down_dir := Vector2(dir.x, abs(dir.x) + 0.5)
+			if not _blocked_ahead(up_dir.normalized()):
+				dir = up_dir.normalized()
+			elif not _blocked_ahead(down_dir.normalized()):
+				dir = down_dir.normalized()
+			_detour_frames = 30
+		else:
+			_detour_frames -= 1
 
 	if _charge_frames > 0:
 		_charge_frames -= 1
@@ -214,21 +222,10 @@ func _switch_state(new_state: int) -> void:
 	target = null
 	if new_state == State.INVESTIGATE:
 		_investigate_wait = 1.5
-	if new_state == State.CHASE:
-		is_hostile = true
-		if combat_bark != "":
-			var d: DialogueData = DialogueData.new()
-			d.speaker_name = npc_name
-			d.text = combat_bark
-			d.next_id = -1
-			if _bubble:
-				_bubble.queue_free()
-			_bubble = bubble_scene.instantiate()
-			add_child(_bubble)
-			_bubble.start([d])
-			_bubble.dialogue_finished.connect(_on_dialogue_finished)
-	else:
+	if new_state != State.CHASE:
 		is_hostile = false
+	else:
+		is_hostile = true
 
 
 func _on_sound_heard(sound_pos: Vector2, _sound_range: float) -> void:
@@ -237,6 +234,17 @@ func _on_sound_heard(sound_pos: Vector2, _sound_range: float) -> void:
 	var dist: float = global_position.distance_to(sound_pos)
 	if dist > hear_range:
 		return
+
+	if not combat_barks.is_empty() and _bubble == null and _bark_cooldown <= 0.0:
+		var d: DialogueData = DialogueData.new()
+		d.speaker_name = npc_name
+		d.text = combat_barks[randi() % combat_barks.size()]
+		d.next_id = -1
+		_bubble = bubble_scene.instantiate()
+		add_child(_bubble)
+		_bubble.start([d])
+		_bubble.dialogue_finished.connect(_on_dialogue_finished)
+		_bark_cooldown = randf_range(3.0, 7.0)
 
 	match _state:
 		State.PATROL, State.RETURN:

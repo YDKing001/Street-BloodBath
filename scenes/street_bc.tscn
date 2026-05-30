@@ -108,16 +108,15 @@ text = "← 旧街区 (按E)"
 [node name="Police01" parent="." unique_id=2026148464 instance=ExtResource("3_police")]
 position = Vector2(552, 403)
 
-[node name="Police02" parent="." unique_id=1497396986 instance=ExtResource("3_police")]
-position = Vector2(379, 502)
-
 [node name="Police03" parent="." unique_id=808094986 instance=ExtResource("3_police")]
 position = Vector2(1066, 433)
 
 [node name="Traffic" type="Node2D" parent="." unique_id=335898141]
 script = ExtResource("10_traffic")
 max_speed = 300.0
-knockback_per_speed = 0.3
+hard_brake = 150.0
+damage_per_speed = 0.6
+knockback_per_speed = 0.5
 
 [node name="TemplateCar" type="CharacterBody2D" parent="Traffic" unique_id=1942739214]
 position = Vector2(400, 625)
@@ -139,26 +138,29 @@ scale = Vector2(0.5, 0.5)
 texture = ExtResource("11_bkdun")
 script = ExtResource("16_headlight")
 
-[node name="WindowLightTest" type="PointLight2D" parent="." unique_id=1009526423]
+[node name="shopLight1" type="PointLight2D" parent="." unique_id=1009526423]
 position = Vector2(277, 359)
 scale = Vector2(3.52, 2.6400025)
 texture = ExtResource("11_qr8gm")
 script = ExtResource("14_light")
 pulse = true
+close_at_midnight = true
 
-[node name="WindowLightTest2" type="PointLight2D" parent="." unique_id=908607186]
+[node name="shopLight2" type="PointLight2D" parent="." unique_id=908607186]
 position = Vector2(619, 350)
 scale = Vector2(3.52, 2.6400025)
 texture = ExtResource("11_qr8gm")
 script = ExtResource("14_light")
 pulse = true
+close_at_midnight = true
 
-[node name="WindowLightTest3" type="PointLight2D" parent="." unique_id=977884010]
+[node name="shopLight3" type="PointLight2D" parent="." unique_id=977884010]
 position = Vector2(812, 359)
 scale = Vector2(2.351765, 1.5535941)
 texture = ExtResource("11_qr8gm")
 script = ExtResource("14_light")
 cycle_colors = true
+close_at_midnight = true
 base_energy = 1.5
 
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
@@ -169,7 +171,6 @@ layer = 100
 script = ExtResource("15_tint")
 
 [node name="ColorRect" type="ColorRect" parent="TimeTint" unique_id=1000323267]
-visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -215,5 +216,29 @@ text = "—"
 [node name="TrashCan" parent="." unique_id=1309999573 instance=ExtResource("19_da7y7")]
 position = Vector2(873.00006, 494.00003)
 
-[node name="StreetLight" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
+[node name="StreetLight1" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
 position = Vector2(149, 426)
+
+[node name="WindowLightTest4" type="PointLight2D" parent="StreetLight1" unique_id=1239738108]
+position = Vector2(116, 107)
+rotation = -1.8767227
+scale = Vector2(2.5804791, 6.6028795)
+texture = ExtResource("11_bkdun")
+texture_scale = 0.3
+script = ExtResource("14_light")
+pulse = true
+
+[node name="StreetLight2" parent="." unique_id=2016835238 instance=ExtResource("19_u6v82")]
+position = Vector2(1067, 427)
+
+[node name="WindowLightTest5" type="PointLight2D" parent="StreetLight2" unique_id=1391051588]
+position = Vector2(109, 105)
+rotation = -1.8767227
+scale = Vector2(2.5804791, 6.6028795)
+texture = ExtResource("11_bkdun")
+texture_scale = 0.3
+script = ExtResource("14_light")
+pulse = true
+
+[node name="Police04" parent="." unique_id=49744051 instance=ExtResource("3_police")]
+position = Vector2(388, 496)

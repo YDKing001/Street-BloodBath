@@ -1,47 +1,47 @@
-# src/level/TimeTint.gd — 时间色调叠加层
+# src/level/TimeTint.gd — 时间色调连续渐变
 extends CanvasLayer
 
-@export var morning_color: Color = Color(1.0, 0.85, 0.6, 0.15)
-@export var noon_color: Color = Color(1.0, 1.0, 1.0, 0.0)
-@export var evening_color: Color = Color(0.15, 0.15, 0.4, 0.6)
-@export var tween_duration: float = 2.0
-
-var _current_color: Color
+@export var day_color: Color = Color(1.0, 1.0, 1.0, 0.0)
+@export var night_color: Color = Color(0.15, 0.15, 0.4, 0.55)
+@export var morning_color: Color = Color(1.0, 0.85, 0.6, 0.12)
+@export var fade_speed: float = 0.5
 
 @onready var rect: ColorRect = $ColorRect
 
 
 func _ready() -> void:
 	layer = 100
-	_update_color(TimeManager.time_of_day)
-	if not TimeManager.time_period_changed.is_connected(_on_period_changed):
-		TimeManager.time_period_changed.connect(_on_period_changed)
+	if not TimeManager.time_changed.is_connected(_on_time_changed):
+		TimeManager.time_changed.connect(_on_time_changed)
+	_apply(TimeManager.game_minute)
 
 
-func _on_period_changed(new_period: int) -> void:
-	_tween_to(new_period)
+func _on_time_changed(_day: int, _tod: int, minute: int) -> void:
+	_apply(minute)
 
 
-func _update_color(period: int) -> void:
-	match period:
-		TimeManager.TimeOfDay.MORNING:
-			_current_color = morning_color
-		TimeManager.TimeOfDay.NOON:
-			_current_color = noon_color
-		TimeManager.TimeOfDay.EVENING:
-			_current_color = evening_color
-	rect.color = _current_color
+func _process(delta: float) -> void:
+	rect.color = rect.color.lerp(_target, fade_speed * delta)
 
 
-func _tween_to(period: int) -> void:
-	var target: Color
-	match period:
-		TimeManager.TimeOfDay.MORNING:
-			target = morning_color
-		TimeManager.TimeOfDay.NOON:
-			target = noon_color
-		TimeManager.TimeOfDay.EVENING:
-			target = evening_color
-	var t := create_tween()
-	t.tween_property(rect, "color", target, tween_duration)
-	_current_color = target
+var _target: Color = Color.WHITE
+
+
+func _apply(minute: int) -> void:
+	# 18:00(1080) -> 24:00(1440): 日→夜渐变，t从0到1
+	# 0:00(0) -> 6:00(360): 夜→晨渐变，t从1到0
+	# 6:00(360) -> 8:00(480): 晨→日渐变，t从0到1（暖黄消退）
+	# 8:00(480) -> 17:00(1020): 全日光
+	# 17:00(1020) -> 18:00(1080): 日→夜起始
+
+	if minute >= 480 and minute < 1020:
+		_target = day_color
+	elif minute >= 1020 and minute < 1440:
+		var t: float = (minute - 1020) / 420.0  # 0→1
+		_target = day_color.lerp(night_color, t)
+	elif minute >= 0 and minute < 360:
+		var t: float = (360 - minute) / 360.0   # 1→0
+		_target = morning_color.lerp(night_color, t)
+	elif minute >= 360 and minute < 480:
+		var t: float = (minute - 360) / 120.0   # 0→1
+		_target = morning_color.lerp(day_color, t)

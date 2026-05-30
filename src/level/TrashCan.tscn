@@ -5,14 +5,25 @@
 [sub_resource type="RectangleShape2D" id="TrashShape"]
 size = Vector2(94, 34)
 
-[node name="TrashCan" type="StaticBody2D" unique_id=1309999573 groups=["cover"]]
+[sub_resource type="RectangleShape2D" id="BulletShape"]
+size = Vector2(98.33333, 78.33333)
+
+[node name="TrashCan" type="StaticBody2D" unique_id=2054224213 groups=["cover"]]
 scale = Vector2(0.6, 0.6)
 collision_layer = 17
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2132738585]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=739244281]
 texture = ExtResource("1_tex")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=815716841]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=707880405]
 position = Vector2(1, 32)
 shape = SubResource("TrashShape")
+
+[node name="BulletBody" type="StaticBody2D" parent="." unique_id=628813423 groups=["cover"]]
+collision_layer = 16
+collision_mask = 0
+
+[node name="BulletCollision" type="CollisionShape2D" parent="BulletBody" unique_id=770163716]
+position = Vector2(0.833334, 9.166666)
+shape = SubResource("BulletShape")

@@ -7,7 +7,7 @@
 size = Vector2(38, 22)
 
 [sub_resource type="RectangleShape2D" id="PoleShape"]
-size = Vector2(12, 141)
+size = Vector2(24, 48)
 
 [sub_resource type="RectangleShape2D" id="OcclusionRect"]
 size = Vector2(24, 186)
@@ -23,12 +23,12 @@ texture = ExtResource("1_tex")
 position = Vector2(0, 100)
 shape = SubResource("BaseShape")
 
-[node name="PoleBody" type="StaticBody2D" parent="." unique_id=651314852]
+[node name="PoleBody" type="StaticBody2D" parent="." unique_id=651314852 groups=["cover"]]
 collision_layer = 16
 collision_mask = 0
 
 [node name="PoleCollision" type="CollisionShape2D" parent="PoleBody" unique_id=108767294]
-position = Vector2(0, 19.5)
+position = Vector2(0, 71)
 shape = SubResource("PoleShape")
 
 [node name="OcclusionZone" type="Area2D" parent="." unique_id=33400719]

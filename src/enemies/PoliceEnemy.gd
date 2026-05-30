@@ -26,5 +26,4 @@ func _ready() -> void:
 	d3.next_id = -1
 	dialogue_lines = [d1, d2, d3]
 	patrol_barks = ["今天真安静...", "腿都站麻了...", "什么时候下班啊...", "那家店的甜甜圈味道不错。"]
-	combat_bark = "放下枪！"
 	super._ready()

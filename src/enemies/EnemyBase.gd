@@ -30,6 +30,7 @@ var _lock_move_dir: Vector2 = Vector2.ZERO
 var _lock_move_frames: int = 0
 var _bubble: Node2D = null
 var _name_label: Label
+var _has_barked: bool = false
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -197,6 +198,19 @@ func _shoot() -> void:
 	AudioManager.play("pistol", muzzle_marker.global_position, 0.0, false)
 	_broadcast_gunshot(muzzle_marker.global_position)
 
+	if not _has_barked:
+		_has_barked = true
+		var barks: Array = get("combat_barks") if "combat_barks" in self else []
+		if not barks.is_empty() and _bubble == null:
+			var d: DialogueData = DialogueData.new()
+			d.speaker_name = npc_name
+			d.text = barks[randi() % barks.size()]
+			d.next_id = -1
+			_bubble = bubble_scene.instantiate()
+			add_child(_bubble)
+			_bubble.start([d])
+			_bubble.dialogue_finished.connect(_on_dialogue_finished)
+
 	if _ammo <= 0:
 		_start_reload()
 	else:
@@ -217,6 +231,18 @@ func hear_gunshot(_origin: Vector2) -> void:
 	if is_hostile or is_dying:
 		return
 	is_hostile = true
+	if not _has_barked:
+		_has_barked = true
+		var barks: Array = get("combat_barks") if "combat_barks" in self else []
+		if not barks.is_empty() and _bubble == null:
+			var d: DialogueData = DialogueData.new()
+			d.speaker_name = npc_name
+			d.text = barks[randi() % barks.size()]
+			d.next_id = -1
+			_bubble = bubble_scene.instantiate()
+			add_child(_bubble)
+			_bubble.start([d])
+			_bubble.dialogue_finished.connect(_on_dialogue_finished)
 	if _bubble:
 		_bubble.queue_free()
 		_bubble = null

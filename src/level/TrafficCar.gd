@@ -61,7 +61,6 @@ func _physics_process(delta: float) -> void:
 			if _park_timer <= 0.0:
 				_start_pulling_out()
 		else:
-			# 检查所有警察是否都死了
 			var all_dead: bool = true
 			for cop in _spawned_cops:
 				if is_instance_valid(cop) and not cop.is_queued_for_deletion() and not cop.get("is_dying"):
@@ -133,8 +132,8 @@ func _spawn_police() -> void:
 		cop.set("is_hostile", true)
 		get_tree().current_scene.add_child(cop)
 		cop.hear_gunshot(global_position)
-		# 直接弹出战斗喊话
-		var cb: String = cop.get("combat_bark") if "combat_bark" in cop else ""
+		var barks: Array = cop.get("combat_barks") if "combat_barks" in cop else []
+		var cb: String = barks[randi() % barks.size()] if not barks.is_empty() else ""
 		if cb != "":
 			var bubble: Node2D = load("res://src/dialogue/DialogueBubble.tscn").instantiate()
 			var d: DialogueData = DialogueData.new()

@@ -3,6 +3,7 @@ extends PointLight2D
 
 @export var pulse: bool = false
 @export var cycle_colors: bool = false
+@export var close_at_midnight: bool = false
 @export var base_energy: float = 1.0
 
 var _time: float = 0.0
@@ -34,4 +35,7 @@ func _on_time_changed(_day: int, _tod: int, minute: int) -> void:
 
 
 func _update_light(minute: int) -> void:
-	enabled = (minute >= 1080 or minute < 360)
+	if close_at_midnight:
+		enabled = (minute >= 1080 and minute < 1440)
+	else:
+		enabled = (minute >= 1080 or minute < 360)

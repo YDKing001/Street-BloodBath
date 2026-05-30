@@ -36,7 +36,7 @@ func _on_slider_changed(value: float) -> void:
 
 
 func _update_label(minute: int) -> void:
-	var h: int = minute / 60
+	var h: int = int(minute / 60.0)
 	var m: int = minute % 60
 	var tod: String = "晚"
 	if minute >= 360 and minute < 720:
