@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://c8okdncsew44g"]
+
+[ext_resource type="Script" uid="uid://l23labpymt1u" path="res://src/effects/DropShadow.gd" id="1_script"]
+
+[node name="DropShadow" type="Sprite2D" unique_id=46838824]
+script = ExtResource("1_script")
+y_offset = 40.0

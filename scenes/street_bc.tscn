@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dkdnd3ptej1kv" path="res://pixel sprite/all map/street_bc.png" id="7_bg"]
 [ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="8_switch"]
 [ext_resource type="Texture2D" uid="uid://b6o086fkgid5g" path="res://assets/sprites/arrow_marker.png" id="9_arrow"]
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="10_da7y7"]
 [ext_resource type="Script" uid="uid://f0ibj30u1736" path="res://src/level/TrafficManager.gd" id="10_traffic"]
 [ext_resource type="PackedScene" uid="uid://dtib6853bu48b" path="res://src/level/Cover_police.tscn" id="11_2wk35"]
 [ext_resource type="Texture2D" uid="uid://lttndo23yvhh" path="res://assets/sprites/lightCar_UI.png" id="11_bkdun"]
@@ -19,6 +20,9 @@
 [ext_resource type="Script" uid="uid://dw3311ldnwif7" path="res://src/level/Headlight.gd" id="16_headlight"]
 [ext_resource type="PackedScene" uid="uid://c4bmkxg412bax" path="res://src/level/TrashCan.tscn" id="19_da7y7"]
 [ext_resource type="PackedScene" uid="uid://bwgirqvrusc2" path="res://src/level/StreetLight.tscn" id="19_u6v82"]
+[ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon.tscn" id="21_5h8n5"]
+[ext_resource type="Resource" uid="uid://dvh37x2gxt2he" path="res://resources/weapon_ak.tres" id="22_kfd00"]
+[ext_resource type="Resource" uid="uid://cpcr48qwuvoee" path="res://resources/weapon_pistol.tres" id="23_kfd00"]
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
 size = Vector2(20, 800)
@@ -113,6 +117,7 @@ position = Vector2(1066, 433)
 
 [node name="Traffic" type="Node2D" parent="." unique_id=335898141]
 script = ExtResource("10_traffic")
+lane_y = Array[float]([570.0, 640.0, 720.0])
 max_speed = 300.0
 hard_brake = 150.0
 damage_per_speed = 0.6
@@ -121,6 +126,8 @@ knockback_per_speed = 0.5
 [node name="TemplateCar" type="CharacterBody2D" parent="Traffic" unique_id=1942739214]
 position = Vector2(400, 625)
 collision_mask = 0
+
+[node name="DropShadow" parent="Traffic/TemplateCar" unique_id=46838824 instance=ExtResource("10_da7y7")]
 
 [node name="Sprite2D" type="Sprite2D" parent="Traffic/TemplateCar" unique_id=464578324]
 scale = Vector2(1.25, 1.25)
@@ -139,6 +146,7 @@ texture = ExtResource("11_bkdun")
 script = ExtResource("16_headlight")
 
 [node name="shopLight1" type="PointLight2D" parent="." unique_id=1009526423]
+visible = false
 position = Vector2(277, 359)
 scale = Vector2(3.52, 2.6400025)
 texture = ExtResource("11_qr8gm")
@@ -147,6 +155,7 @@ pulse = true
 close_at_midnight = true
 
 [node name="shopLight2" type="PointLight2D" parent="." unique_id=908607186]
+visible = false
 position = Vector2(619, 350)
 scale = Vector2(3.52, 2.6400025)
 texture = ExtResource("11_qr8gm")
@@ -217,9 +226,10 @@ text = "—"
 position = Vector2(873.00006, 494.00003)
 
 [node name="StreetLight1" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
-position = Vector2(149, 426)
+position = Vector2(149, 412)
 
 [node name="WindowLightTest4" type="PointLight2D" parent="StreetLight1" unique_id=1239738108]
+visible = false
 position = Vector2(116, 107)
 rotation = -1.8767227
 scale = Vector2(2.5804791, 6.6028795)
@@ -229,9 +239,10 @@ script = ExtResource("14_light")
 pulse = true
 
 [node name="StreetLight2" parent="." unique_id=2016835238 instance=ExtResource("19_u6v82")]
-position = Vector2(1067, 427)
+position = Vector2(1068, 416)
 
 [node name="WindowLightTest5" type="PointLight2D" parent="StreetLight2" unique_id=1391051588]
+visible = false
 position = Vector2(109, 105)
 rotation = -1.8767227
 scale = Vector2(2.5804791, 6.6028795)
@@ -242,3 +253,11 @@ pulse = true
 
 [node name="Police04" parent="." unique_id=49744051 instance=ExtResource("3_police")]
 position = Vector2(388, 496)
+
+[node name="WorldWeapon" parent="." unique_id=1459379158 instance=ExtResource("21_5h8n5")]
+position = Vector2(631, 537)
+weapon_resource = ExtResource("22_kfd00")
+
+[node name="WorldWeapon2" parent="." unique_id=520561851 instance=ExtResource("21_5h8n5")]
+position = Vector2(84, 434)
+weapon_resource = ExtResource("23_kfd00")

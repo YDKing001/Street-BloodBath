@@ -8,6 +8,13 @@ const SOUNDS: Dictionary = {
 	jam1 = preload("res://assets/sound_effect/jam01_sound.mp3"),
 	jam2 = preload("res://assets/sound_effect/jam02_sound.mp3"),
 	street = preload("res://assets/sound_effect/streetBgm_sound.mp3"),
+	AK_fire = preload("res://assets/sound_effect/AK_fire.mp3"),
+	AK_reload = preload("res://assets/sound_effect/AK_reload.mp3"),
+	enemy_hit1 = preload("res://assets/sound_effect/bulletIHit01.mp3"),
+	enemy_hit2 = preload("res://assets/sound_effect/bulletHit02.mp3"),
+	enemy_death = preload("res://assets/sound_effect/enemyDeath.mp3"),
+	player_death = preload("res://assets/sound_effect/playerDeath.mp3"),
+	dollor_earn = preload("res://assets/sound_effect/dollorEarn.mp3"),
 }
 
 var _ui_player: AudioStreamPlayer

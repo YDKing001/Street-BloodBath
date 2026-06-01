@@ -6,8 +6,8 @@ var _slot_panels: Array = []
 var _db_slot: int = -1
 var _db_timer: float = 0.0
 var _db_pos: Vector2 = Vector2.ZERO
+var _drag_slot: int = -1
 
-# 战利品模式
 var _loot_mode: bool = false
 var _loot_items: Array[Dictionary] = []
 
@@ -40,7 +40,7 @@ func _ready() -> void:
 		$MainPanel/LeftPanel/WeaponSlot.gui_input.connect(_on_weapon_slot_input)
 
 	_hide_crosshair()
-	get_tree().paused = true
+	# paused removed for HUD animations
 
 
 func _process(delta: float) -> void:
@@ -67,7 +67,7 @@ func open_as_loot(items: Array) -> void:
 	_refresh_all()
 
 	_hide_crosshair()
-	get_tree().paused = true
+	# paused removed for HUD animations
 
 
 # ========== 网格构建 ==========
@@ -228,10 +228,18 @@ func _on_player_equipment_changed(_slot_type: String) -> void:
 
 
 func _on_slot_input(event: InputEvent, slot_index: int) -> void:
-	if not (event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT):
+	if not (event is InputEventMouseButton and event.pressed):
 		return
 	if not _player:
+		return
+
+	# 右键丢弃
+	if event.button_index == MOUSE_BUTTON_RIGHT and not _loot_mode:
+		_drop_slot_to_world(slot_index)
+		_refresh_grid()
+		return
+
+	if event.button_index != MOUSE_BUTTON_LEFT:
 		return
 
 	if _loot_mode:
@@ -261,6 +269,7 @@ func _on_slot_input(event: InputEvent, slot_index: int) -> void:
 	if _db_slot == -1:
 		_db_slot = slot_index
 		_db_timer = 0.3
+		_drag_slot = slot_index
 		_db_pos = (event as InputEventMouseButton).position
 		return
 	if _db_timer > 0.0 and _db_slot == slot_index:
@@ -273,6 +282,49 @@ func _on_slot_input(event: InputEvent, slot_index: int) -> void:
 			return
 	_db_slot = -1
 	_db_timer = 0.0
+
+
+func _drop_slot_to_world(slot_index: int) -> void:
+	var slot = _player.get_item(slot_index)
+	if slot == null:
+		return
+	var item: ItemData = slot.item as ItemData
+	if item == null:
+		return
+	var drop_pos: Vector2 = _player.global_position + Vector2(randf_range(20, 60), randf_range(-20, 20))
+	if item.item_type == ItemData.ItemType.WEAPON and item.weapon_data:
+		var ww_scene := load("res://src/weapons/WorldWeapon.tscn") as PackedScene
+		var ww: Area2D = ww_scene.instantiate()
+		ww.weapon_resource = item.weapon_data
+		ww.global_position = drop_pos
+		_player.get_tree().current_scene.add_child(ww)
+	elif item.icon:
+		var pickup := Area2D.new()
+		pickup.set_script(load("res://src/level/WorldItem.gd"))
+		pickup.item_data = item
+		pickup.item_qty = 1
+		pickup.collision_layer = 64
+		pickup.collision_mask = 2
+		var col := CollisionShape2D.new()
+		col.shape = CircleShape2D.new()
+		col.shape.radius = 20.0
+		pickup.add_child(col)
+		var sprite := Sprite2D.new()
+		sprite.texture = item.icon
+		sprite.scale = Vector2(0.3, 0.3)
+		sprite.centered = true
+		pickup.add_child(sprite)
+		pickup.global_position = drop_pos
+		pickup.set_meta("bob_base_y", drop_pos.y)
+		pickup.set_meta("bob_time", randf() * TAU)
+		_player.get_tree().current_scene.add_child(pickup)
+	_player._remove_item(slot_index, 1)
+
+
+func _is_mouse_over_grid() -> bool:
+	var mouse_pos := get_viewport().get_mouse_position()
+	var grid_rect := grid_container.get_global_rect()
+	return grid_rect.has_point(mouse_pos)
 
 
 func _on_helmet_slot_input(event: InputEvent) -> void:
@@ -296,6 +348,13 @@ func _on_weapon_slot_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and not event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT and _drag_slot != -1:
+		if not _is_mouse_over_grid():
+			_drop_slot_to_world(_drag_slot)
+			_refresh_grid()
+		_drag_slot = -1
+
 	if event.is_action_pressed("ui_cancel"):
 		close_inventory()
 
@@ -308,8 +367,7 @@ func close_inventory() -> void:
 			_player.equipment_changed.disconnect(_on_player_equipment_changed)
 	_show_crosshair()
 	if not get_tree().get_first_node_in_group("container_ui"):
-		get_tree().paused = false
-	queue_free()
+		queue_free()
 
 
 func _hide_crosshair() -> void:

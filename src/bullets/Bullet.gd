@@ -6,6 +6,7 @@ var direction: Vector2 = Vector2.RIGHT
 var damage: int = 1
 var shooter_faction: String = ""
 var shooter: Node2D
+var knockback: float = 5.0
 
 var _trail_points: Array[Vector2] = []
 var _bounced: bool = false
@@ -46,7 +47,8 @@ func _hit_character(body: Node2D, dmg: int) -> bool:
 	if body.get("collision_layer") == 0:
 		return false
 	if body.get("faction") != shooter_faction:
-		body.take_damage(dmg)
+		var atk_pos: Vector2 = shooter.global_position if shooter else global_position
+		body.take_damage(dmg, atk_pos, knockback)
 		return true
 	return false
 

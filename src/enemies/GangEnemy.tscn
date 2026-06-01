@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cm6bufrepw05c" path="res://src/enemies/GangEnemy.gd" id="1_7y80f"]
 [ext_resource type="Texture2D" uid="uid://303yx7lh00ii" path="res://pixel sprite/actor/bang_allSprite/bang3.png" id="2_p0u62"]
+[ext_resource type="PackedScene" path="res://src/effects/DropShadow.tscn" id="2_ufm4h"]
 [ext_resource type="Texture2D" uid="uid://cp7so7ajcxjpx" path="res://pixel sprite/actor/bang_allSprite/bang.png" id="3_p0u62"]
 [ext_resource type="Texture2D" uid="uid://cbucvd00g7bye" path="res://pixel sprite/actor/bang_allSprite/bang_hdfg2.png" id="4_ncgqo"]
 [ext_resource type="Texture2D" uid="uid://dpa360nn4jbgt" path="res://pixel sprite/actor/bang_allSprite/bang2.png" id="4_nhydw"]
@@ -532,6 +533,8 @@ radius = 8.0
 [node name="GangEnemy" type="CharacterBody2D" unique_id=1035255562]
 collision_layer = 4
 script = ExtResource("1_7y80f")
+
+[node name="DropShadow" parent="." unique_id=532171637 instance=ExtResource("2_ufm4h")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717473378]
 position = Vector2(0, 30)

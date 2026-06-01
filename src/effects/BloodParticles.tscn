@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dm1hnabajmixb"]
+
+[ext_resource type="Script" uid="uid://duf2avxodr6sx" path="res://src/effects/BloodParticles.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dqk23c7sbt2c0" path="res://assets/sprites/bloodDrop.png" id="2_tex"]
+
+[node name="BloodParticles" type="GPUParticles2D" unique_id=1285686341]
+texture = ExtResource("2_tex")
+script = ExtResource("1_script")
+bp_scale_min = 0.5
+bp_scale_max = 1.0
+bp_color = Color(0.9960591, 0.3637352, 0.30165118, 1)

@@ -15,11 +15,15 @@ extends CharacterBody2D
 @export var hear_range: float = 800.0
 @export var dialogue_lines: Array = []
 @export var npc_name: String = ""
+@export var knockback_distance: float = 25.0
+@export var hit_stun_duration: float = 0.15
+@export var hit_sounds: Array[AudioStream] = []
 
 var health: int = max_health
 var can_shoot: bool = true
 var target: Node2D = null
 var is_dying: bool = false
+var is_stunned: bool = false
 var _rolling: bool = false
 var _invincible: bool = false
 var _ammo: int = 7
@@ -31,6 +35,10 @@ var _lock_move_frames: int = 0
 var _bubble: Node2D = null
 var _name_label: Label
 var _has_barked: bool = false
+var _mflash: GPUParticles2D
+var _mlight: PointLight2D
+var _hit_player: AudioStreamPlayer2D
+var _stun_timer: Timer
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -40,6 +48,7 @@ var bullet_scene: PackedScene = preload("res://src/bullets/Bullet.tscn")
 var shell_scene: PackedScene = preload("res://src/weapons/Shell.tscn")
 var loot_bag_scene: PackedScene = preload("res://src/level/EnemyLootBag.tscn")
 var blood_scene: PackedScene = preload("res://src/level/BloodDecal.tscn")
+var blood_particles_scene: PackedScene = preload("res://src/effects/BloodParticles.tscn")
 var bubble_scene: PackedScene = preload("res://src/dialogue/DialogueBubble.tscn")
 
 signal enemy_died()
@@ -47,7 +56,69 @@ signal enemy_died()
 func _ready() -> void:
 	add_to_group(faction)
 	add_to_group("enemies")
+	collision_mask = 1 | 4
+	LockOnManager.register_enemy(self)
 	shoot_timer.wait_time = shoot_interval
+
+	var bp: GPUParticles2D = blood_particles_scene.instantiate()
+	bp.name = "BloodParticles"
+	add_child(bp)
+
+	_mflash = GPUParticles2D.new()
+	_mflash.name = "MuzzleFlash"
+	_mflash.amount = 8
+	_mflash.lifetime = 0.1
+	_mflash.one_shot = true
+	_mflash.explosiveness = 1.0
+	_mflash.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_mflash.emitting = false
+	var ftex := load("res://assets/sprites/pistolFlash.png")
+	if ftex:
+		_mflash.texture = ftex
+	var fmat := ParticleProcessMaterial.new()
+	fmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINT
+	fmat.direction = Vector3(1, 0, 0)
+	fmat.spread = 60.0
+	fmat.initial_velocity_min = 40.0
+	fmat.initial_velocity_max = 120.0
+	fmat.scale_min = 0.2
+	fmat.scale_max = 0.6
+	fmat.color = Color(1, 0.85, 0.1, 1)
+	_mflash.process_material = fmat
+	add_child(_mflash)
+
+	_mlight = PointLight2D.new()
+	_mlight.name = "MuzzleLight"
+	_mlight.enabled = false
+	_mlight.energy = 0.0
+	var limg := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	limg.fill(Color(0, 0, 0, 0))
+	var lc := Color(1, 0.9, 0.4, 1)
+	for y in 64:
+		for x in 64:
+			var dx: float = (float(x) - 32.0) / 32.0
+			var dy: float = (float(y) - 32.0) / 32.0
+			var d: float = dx * dx + dy * dy
+			if d < 1.0:
+				var a: float = (1.0 - d) * (1.0 - d)
+				limg.set_pixel(x, y, Color(lc.r, lc.g, lc.b, a))
+	_mlight.texture = ImageTexture.create_from_image(limg)
+	_mlight.texture_scale = 2.0
+	_mlight.color = Color(1, 0.85, 0.2)
+	_mlight.z_index = 100
+	add_child(_mlight)
+
+	_stun_timer = Timer.new()
+	_stun_timer.one_shot = true
+	_stun_timer.wait_time = hit_stun_duration
+	_stun_timer.timeout.connect(_on_stun_end)
+	add_child(_stun_timer)
+
+	_hit_player = AudioStreamPlayer2D.new()
+	_hit_player.name = "HitSound"
+	_hit_player.max_distance = 1000
+	_hit_player.volume_db = -5.0
+	add_child(_hit_player)
 
 	if npc_name != "":
 		_name_label = Label.new()
@@ -59,13 +130,13 @@ func _ready() -> void:
 		call_deferred("add_child", _name_label)
 		_name_label.hide()
 
+func _on_stun_end() -> void:
+	is_stunned = false
+
 func _process(_delta: float) -> void:
 	if is_dying or is_hostile:
 		if _name_label:
 			_name_label.hide()
-		if _bubble:
-			_bubble.queue_free()
-			_bubble = null
 		return
 
 	var player: Node = get_tree().get_first_node_in_group("player")
@@ -82,7 +153,7 @@ func _process(_delta: float) -> void:
 			_name_label.hide()
 
 func _physics_process(_delta: float) -> void:
-	if is_dying or _rolling or _reloading:
+	if is_dying or _rolling or _reloading or is_stunned:
 		return
 
 	if not is_hostile:
@@ -195,6 +266,17 @@ func _shoot() -> void:
 	bullet.shooter = self
 	get_tree().current_scene.add_child(bullet)
 	_eject_shell()
+
+	_mflash.global_position = muzzle_marker.global_position
+	_mflash.rotation = bullet.direction.angle()
+	_mflash.restart()
+	_mlight.global_position = muzzle_marker.global_position
+	_mlight.enabled = true
+	_mlight.energy = 0.2
+	var ltw := create_tween()
+	ltw.tween_property(_mlight, "energy", 0.0, 0.1)
+	ltw.tween_callback(func(): _mlight.enabled = false)
+
 	AudioManager.play("pistol", muzzle_marker.global_position, 0.0, false)
 	_broadcast_gunshot(muzzle_marker.global_position)
 
@@ -303,14 +385,27 @@ func interact() -> void:
 func _on_dialogue_finished() -> void:
 	_bubble = null
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	if is_dying or _invincible:
 		return
 	if not is_hostile:
 		hear_gunshot(global_position)
 	DamageManager.spawn(amount, global_position)
 	health -= amount
-	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
+
+	AudioManager.play("enemy_hit1" if randf() < 0.5 else "enemy_hit2", global_position, 0.0, false)
+
+	var kb_dir: Vector2 = Vector2.ZERO
+	if attacker_pos != Vector2.ZERO:
+		kb_dir = (global_position - attacker_pos).normalized()
+
+	if kb_dir != Vector2.ZERO:
+		position += kb_dir * knockback_force
+		velocity = Vector2.ZERO
+		is_stunned = true
+		_stun_timer.start(hit_stun_duration)
+
+	$BloodParticles.spray(kb_dir if kb_dir != Vector2.ZERO else Vector2(1, 0))
 
 	if health <= 0:
 		die()
@@ -319,7 +414,7 @@ func take_damage(amount: int) -> void:
 	anim.play_hit()
 	_flash_red()
 	if randf() < 0.6 and anim.sprite.sprite_frames.has_animation("fangun_right"):
-		_do_roll(dir)
+		_do_roll(kb_dir if kb_dir != Vector2.ZERO else Vector2(1, 0))
 
 
 func _flash_red() -> void:
@@ -344,6 +439,8 @@ func _do_roll(dir: Vector2) -> void:
 
 func die() -> void:
 	is_dying = true
+	AudioManager.play("enemy_death", global_position, 0.0, false)
+	LockOnManager.unregister_enemy(self)
 	collision_layer = 0
 	collision_mask = 0
 	$HurtBox.set_deferred("monitoring", false)

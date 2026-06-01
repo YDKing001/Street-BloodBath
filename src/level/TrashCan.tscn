@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c4bmkxg412bax"]
 
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="1_7s617"]
 [ext_resource type="Texture2D" uid="uid://dc2aor2pn8bk2" path="res://assets/sprites/trashCan.png" id="1_tex"]
 
 [sub_resource type="RectangleShape2D" id="TrashShape"]
@@ -12,6 +13,11 @@ size = Vector2(98.33333, 78.33333)
 scale = Vector2(0.6, 0.6)
 collision_layer = 17
 collision_mask = 0
+
+[node name="DropShadow" parent="." unique_id=46838824 instance=ExtResource("1_7s617")]
+shadow_width = 180
+shadow_height = 50
+y_offset = 45.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=739244281]
 texture = ExtResource("1_tex")

@@ -68,7 +68,7 @@ func interact() -> void:
 	panel.set_meta("loot_source", self)
 	if panel.has_method("open_loot"):
 		panel.open_loot(loot_items.duplicate(true))
-	get_tree().paused = true
+	# paused removed
 
 func mark_empty() -> void:
 	_empty = true

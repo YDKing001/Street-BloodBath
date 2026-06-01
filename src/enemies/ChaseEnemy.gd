@@ -19,13 +19,32 @@ var _investigate_pos: Vector2
 var _investigate_wait: float = 0.0
 var _patrol_dir: Vector2 = Vector2.RIGHT
 var _patrol_timer: float = 0.0
-var _detour_frames: int = 0
 var _bark_cooldown: float = 0.0
+
+var _stuck_timer: float = 0.0
+var _stuck_pos: Vector2 = Vector2.ZERO
+var _stuck_cooldown: float = 0.0
+var _push_timer: float = 0.0
+var _push_dir: Vector2 = Vector2.ZERO
+var _is_pushing: bool = false
+var _debug_repl: Vector2 = Vector2.ZERO
+var _debug_origin: Vector2 = Vector2.ZERO
+var _squeeze_timer: float = 0.0
+const STUCK_WINDOW: float = 0.8
+const STUCK_THRESHOLD: float = 8.0
+const PUSH_COOLDOWN: float = 10.0
+const PUSH_TIME: float = 0.4
+const PUSH_SPEED: float = 1.8
+const FALLBACK_TIME: float = 0.5
+const SQUEEZE_THRESHOLD: float = 1.0
+const SCAN_RANGE: float = 30.0
+const SCAN_STEP: float = 10.0
 
 
 func _ready() -> void:
 	super._ready()
 	_origin_pos = global_position
+	_stuck_pos = global_position
 
 	if not SoundManager.sound_heard.is_connected(_on_sound_heard):
 		SoundManager.sound_heard.connect(_on_sound_heard)
@@ -38,8 +57,10 @@ func hear_gunshot(origin: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	if _bark_cooldown > 0.0:
 		_bark_cooldown -= delta
+	if _stuck_cooldown > 0.0:
+		_stuck_cooldown -= delta
 
-	if is_dying or _rolling or _reloading:
+	if is_dying or _rolling or _reloading or is_stunned:
 		return
 
 	match _state:
@@ -48,10 +69,22 @@ func _physics_process(delta: float) -> void:
 		State.INVESTIGATE:
 			_investigate_update(delta)
 		State.CHASE:
-			_chase_update()
+			_chase_update(delta)
 		State.RETURN:
 			_return_update()
 
+	_check_squeeze(delta)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _debug_origin == Vector2.ZERO:
+		return
+	var ol := to_local(_debug_origin)
+	draw_line(ol, ol + _debug_repl * 60.0, Color.RED, 2.0)
+
+
+# ========== 巡逻 ==========
 
 func _patrol_update() -> void:
 	if is_sentry or _bubble:
@@ -115,7 +148,12 @@ func _pick_patrol_dir(to_origin: float) -> void:
 		_patrol_timer = randf_range(1.5, 3.5)
 
 
+# ========== 调查 ==========
+
 func _investigate_update(delta: float) -> void:
+	if _handle_push(delta):
+		return
+
 	var to_target: float = global_position.distance_to(_investigate_pos)
 	if to_target < 16.0:
 		_investigate_wait -= delta
@@ -135,9 +173,15 @@ func _investigate_update(delta: float) -> void:
 	anim.update_facing(velocity, dir)
 	anim.play_walk(dir)
 	move_and_slide()
+	_check_stuck(delta, dir)
 
 
-func _chase_update() -> void:
+# ========== 追击 ==========
+
+func _chase_update(delta: float) -> void:
+	if _handle_push(delta):
+		return
+
 	target = get_tree().get_first_node_in_group("player")
 	if target == null:
 		_switch_state(State.RETURN)
@@ -148,23 +192,13 @@ func _chase_update() -> void:
 		_switch_state(State.RETURN)
 		return
 
+	_try_combat_bark()
+
 	var dir: Vector2 = (target.global_position - global_position).normalized()
 	anim.update_facing(Vector2.ZERO, dir)
 	muzzle_marker.position = dir * muzzle_distance
 
 	var can_see: bool = _can_see_player(target)
-
-	if _blocked_ahead(dir):
-		if _detour_frames <= 0:
-			var up_dir := Vector2(dir.x, -abs(dir.x) - 0.5)
-			var down_dir := Vector2(dir.x, abs(dir.x) + 0.5)
-			if not _blocked_ahead(up_dir.normalized()):
-				dir = up_dir.normalized()
-			elif not _blocked_ahead(down_dir.normalized()):
-				dir = down_dir.normalized()
-			_detour_frames = 30
-		else:
-			_detour_frames -= 1
 
 	if _charge_frames > 0:
 		_charge_frames -= 1
@@ -203,8 +237,15 @@ func _chase_update() -> void:
 		move_and_slide()
 		anim.play_idle()
 
+	_check_stuck(delta, dir)
+
+
+# ========== 返回 ==========
 
 func _return_update() -> void:
+	if _handle_push(0.0):
+		return
+
 	var to_origin: float = global_position.distance_to(_origin_pos)
 	if to_origin < 16.0:
 		_switch_state(State.PATROL)
@@ -217,15 +258,127 @@ func _return_update() -> void:
 	move_and_slide()
 
 
+# ========== 斥力推离 ==========
+
+func _handle_push(delta: float) -> bool:
+	if not _is_pushing:
+		return false
+
+	_push_timer -= delta
+	if _push_timer <= 0.0:
+		_is_pushing = false
+		return false
+
+	velocity = _push_dir * move_speed * PUSH_SPEED
+	anim.update_facing(velocity, _push_dir)
+	anim.play_walk(_push_dir)
+	move_and_slide()
+	return true
+
+
+func _check_stuck(delta: float, dir: Vector2) -> void:
+	if _stuck_cooldown > 0.0:
+		_stuck_timer = 0.0
+		return
+
+	var moved: float = global_position.distance_to(_stuck_pos)
+	if moved < STUCK_THRESHOLD:
+		_stuck_timer += delta
+		if _stuck_timer >= STUCK_WINDOW:
+			_trigger_push(dir)
+	else:
+		_stuck_timer = 0.0
+	_stuck_pos = global_position
+
+
+func _trigger_push(cur_dir: Vector2) -> void:
+	_stuck_cooldown = PUSH_COOLDOWN
+	_stuck_timer = 0.0
+	_debug_origin = global_position
+
+	var blocked_sum := Vector2.ZERO
+	var blocked_count := 0
+	var space := get_world_2d().direct_space_state
+	for deg in range(0, 360, int(SCAN_STEP)):
+		var rad := deg_to_rad(float(deg))
+		var scan_dir := Vector2.RIGHT.rotated(rad)
+		var query := PhysicsRayQueryParameters2D.create(global_position, global_position + scan_dir * SCAN_RANGE, 1)
+		query.exclude = [self]
+		if not space.intersect_ray(query).is_empty():
+			blocked_sum += scan_dir
+			blocked_count += 1
+
+	if blocked_count > 0:
+		_push_dir = -(blocked_sum.normalized())
+		_push_dir += Vector2(randf_range(-0.2, 0.2), randf_range(-0.2, 0.2))
+		_push_dir = _push_dir.normalized()
+		_debug_repl = _push_dir
+		_push_timer = PUSH_TIME
+	else:
+		_push_dir = -cur_dir.normalized()
+		_push_timer = FALLBACK_TIME
+
+	_is_pushing = true
+
+
+# ========== 挤压脱困 ==========
+
+func _check_squeeze(delta: float) -> void:
+	var count := get_slide_collision_count()
+	if count >= 2:
+		_squeeze_timer += delta
+		if _squeeze_timer >= SQUEEZE_THRESHOLD:
+			_squeeze_timer = 0.0
+			var sp := get_world_2d().direct_space_state
+			var found := false
+			for _i in range(10):
+				var offset := Vector2(randf_range(-40, 40), randf_range(-40, 40))
+				var test_pos := global_position + offset
+				var query := PhysicsRayQueryParameters2D.create(global_position, test_pos, 1)
+				query.exclude = [self]
+				if sp.intersect_ray(query).is_empty():
+					global_position = test_pos
+					found = true
+					break
+			if not found:
+				global_position += Vector2(0, -50)
+	else:
+		_squeeze_timer -= delta * 2.0
+		if _squeeze_timer < 0.0:
+			_squeeze_timer = 0.0
+
+
+# ========== 状态切换 ==========
+
 func _switch_state(new_state: int) -> void:
 	_state = new_state
-	target = null
+	if new_state != State.CHASE:
+		target = null
 	if new_state == State.INVESTIGATE:
 		_investigate_wait = 1.5
 	if new_state != State.CHASE:
 		is_hostile = false
 	else:
 		is_hostile = true
+	_stuck_timer = 0.0
+	_is_pushing = false
+	_push_timer = 0.0
+
+
+# ========== 其余 ==========
+
+func _try_combat_bark() -> void:
+	if combat_barks.is_empty() or _bubble != null or _bark_cooldown > 0.0:
+		return
+	var d: DialogueData = DialogueData.new()
+	d.speaker_name = npc_name
+	d.text = combat_barks[randi() % combat_barks.size()]
+	d.next_id = -1
+	_bubble = bubble_scene.instantiate()
+	add_child(_bubble)
+	_bubble.start([d])
+	_bubble.dialogue_finished.connect(_on_dialogue_finished)
+	_bark_cooldown = randf_range(3.0, 7.0)
 
 
 func _on_sound_heard(sound_pos: Vector2, _sound_range: float) -> void:
@@ -234,18 +387,7 @@ func _on_sound_heard(sound_pos: Vector2, _sound_range: float) -> void:
 	var dist: float = global_position.distance_to(sound_pos)
 	if dist > hear_range:
 		return
-
-	if not combat_barks.is_empty() and _bubble == null and _bark_cooldown <= 0.0:
-		var d: DialogueData = DialogueData.new()
-		d.speaker_name = npc_name
-		d.text = combat_barks[randi() % combat_barks.size()]
-		d.next_id = -1
-		_bubble = bubble_scene.instantiate()
-		add_child(_bubble)
-		_bubble.start([d])
-		_bubble.dialogue_finished.connect(_on_dialogue_finished)
-		_bark_cooldown = randf_range(3.0, 7.0)
-
+	_try_combat_bark()
 	match _state:
 		State.PATROL, State.RETURN:
 			_investigate_pos = sound_pos
@@ -262,24 +404,11 @@ func _can_see_player(player: Node2D) -> bool:
 	return _has_line_of_sight(dir, dist)
 
 
-func take_damage(amount: int) -> void:
-	if is_dying or _invincible:
-		return
+func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	is_hostile = true
 	if _state != State.CHASE:
 		var p = get_tree().get_first_node_in_group("player")
 		if p:
 			_investigate_pos = p.global_position
 		_switch_state(State.CHASE)
-	DamageManager.spawn(amount, global_position)
-	health -= amount
-	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
-
-	if health <= 0:
-		die()
-		return
-
-	anim.play_hit()
-	_flash_red()
-	if randf() < 0.6 and anim.sprite.sprite_frames.has_animation("fangun_right"):
-		_do_roll(dir)
+	super.take_damage(amount, attacker_pos, knockback_force)

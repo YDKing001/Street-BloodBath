@@ -20,7 +20,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	spread = max(0.0, spread - spread_decay_per_second * delta)
 	sprite.scale = min_scale.lerp(max_scale, spread)
-	global_position = get_global_mouse_position()
+	if LockOnManager.locked_target:
+		global_position = LockOnManager.locked_target.global_position
+	else:
+		global_position = get_global_mouse_position()
 
 
 func add_spread(_muzzle_pos: Vector2 = Vector2.ZERO, _dir: Vector2 = Vector2.ZERO) -> void:

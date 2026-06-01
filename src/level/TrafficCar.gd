@@ -189,6 +189,14 @@ func setup(p_data: Dictionary) -> void:
 	shape.position = p_data.get("collider_offset", Vector2.ZERO)
 	add_child(shape)
 
+	var shadow_tscn: PackedScene = load("res://src/effects/DropShadow.tscn")
+	var shadow: Sprite2D = shadow_tscn.instantiate()
+	shadow.shadow_width = 240
+	shadow.shadow_height = 80
+	shadow.shadow_alpha = 0.6
+	shadow.y_offset = 30
+	add_child(shadow)
+
 	var headlight := Sprite2D.new()
 	var hl_script: Script = load("res://src/level/Headlight.gd")
 	headlight.set_script(hl_script)

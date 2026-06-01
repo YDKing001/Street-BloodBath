@@ -37,7 +37,7 @@ func open(container: Node) -> void:
 	_build_backpack_grid()
 	_build_item_list()
 	show()
-	get_tree().paused = true
+	# paused removed
 
 func _build_backpack_grid() -> void:
 	for c in backpack_grid.get_children():
@@ -212,6 +212,6 @@ func _on_close_pressed() -> void:
 
 func close_container() -> void:
 	hide()
-	get_tree().paused = false
+	# paused removed
 	container_closed.emit()
 	queue_free()

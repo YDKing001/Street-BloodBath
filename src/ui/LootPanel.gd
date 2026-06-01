@@ -23,7 +23,6 @@ func open_loot(loot_items: Array) -> void:
 	_build_loot_grid()
 	_hide_crosshair()
 	show()
-	get_tree().paused = true
 
 
 func _build_player_grid() -> void:
@@ -161,7 +160,6 @@ func _update_source() -> void:
 
 func close_panel() -> void:
 	_show_crosshair()
-	get_tree().paused = false
 	queue_free()
 
 

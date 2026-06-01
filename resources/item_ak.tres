@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bg1xgkcha0hlc"]
+
+[ext_resource type="Script" uid="uid://s70yj8x3jbkp" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bnmii6fsw0sxn" path="res://assets/sprites/AK.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1")
+item_name = "AK-47"
+icon = ExtResource("2_icon")
+item_type = 0
+description = "7.62×39mm突击步枪，30发弹匣"

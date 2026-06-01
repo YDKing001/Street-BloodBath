@@ -1,6 +1,6 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-05-30  
+> 更新日期：2026-06-01  
 > 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG
 
 ---
@@ -1060,3 +1060,50 @@ CHASE 状态下被车挡住时，绕障逻辑从共用 `_lock_move_frames` 改�
 - 垃圾桶新增 BulletBody（layer 16）拦截高速子弹
 - GDScript `Integer Division` 警告 → `int(minute / 60.0)`
 - CLAUDE.md 规则补充：高物件遮挡方案、禁止 PowerShell 改代码
+
+## 五十一、AK 武器系统（2026-06-01）
+
+- ✅ AK 持枪行走/开火/换弹/站立 精灵表（4行×5列，5方向手绘+3方向镜像）
+- ✅ 26+ 轮 AI 图片生成迭代——脚交替、枪口透视、Gemini 画布规则(1024×1040)
+- ✅ `AnimationController` 统一 8 方向镜像（flip_h）+ 近似回退（UP-RIGHT→UP）
+- ✅ `WeaponBase` 新增 `anim_prefix` / `is_two_handed` / `bullet_knockback` / `world_texture`
+- ✅ `WorldWeapon` 场景——浮动武器+E键拾取+交换+扔地
+- ✅ `Pistol.gd` 创建 Muzzle Marker2D + `update_muzzle(dir)` + `get_muzzle_pos()`
+- ✅ AK 音效 `AK_fire` / `AK_reload`，按 `anim_prefix` 自动选
+- ✅ AK UI 图标 + 弹药图标提示词
+- ✅ 所有枪统一世界掉落，按E交换（不直接进背包）
+
+## 五十二、枪口火焰与火光（2026-06-01）
+
+- ✅ `Pistol.gd` Muzzle 下挂 GPUParticles2D（粒子火焰）+ PointLight2D（照亮周围）
+- ✅ 火焰贴图按 weapon 类型自动选（pistolFlash / rifleFlash）
+- ✅ 参数 @export 化，Inspector 直接调
+- ✅ PointLight2D 用代码生成径向渐变贴图，不依赖外部文件
+- ✅ 敌人 `EnemyBase._ready()` 也创建火焰+火光，`_shoot()` 触发
+
+## 五十三、战斗反馈系统（2026-06-01）
+
+- ✅ 敌人受击音效 `enemy_hit1/2`，死亡音效 `enemy_death` → AudioManager
+- ✅ 主角受击音效 + 死亡音效 `player_death`
+- ✅ 主角受击屏幕闪红（DamageFlash ColorRect + Tween 淡出 0.15s）
+- ✅ 金钱变动浮动提示（`FloatLabel.gd` `_draw()` 方案）+ `dollorEarn` 音效
+- ✅ 数字滚动动画（tween_method 0.3s）
+- ✅ 血粒子 GPUParticles2D（`BloodParticles`），受击朝攻击者方向喷
+- ✅ 敌人 `take_damage` 重构：ChaseEnemy `super.take_damage()` 继承全部基类逻辑
+
+## 五十四、敌人 AI 优化（2026-06-01）
+
+- ✅ 移动时不能开枪（移动优先→只 walk，站立时才 shoot）
+- ✅ 敌人间碰撞 `collision_mask = 1 | 4`，不再叠罗汉
+- ✅ 绕障系统：斥力推离（360°扫描→冲出 0.4s）+ 挤压脱困（碰撞≥2→随机传送）
+- ✅ 击退+硬直（`knockback_force` 从武器→子弹→敌人）
+- ✅ 受击音效 + 击退 + 血雾同步触发
+- ✅ 目标锁定优化：`_switch_state(State.CHASE)` 不清空 target
+
+## 五十五、UI/交互（2026-06-01）
+
+- ✅ 背包右键丢弃 + 拖拽丢出→地面（武器 WorldWeapon，杂物 WorldItem）
+- ✅ E 键交互范围检测—靠近 NPC/战利品时不丢枪
+- ✅ 背包/战利品/容器全部去暂停（金钱浮动可正常动画）
+- ✅ 锁定系统 `LockOnManager`—中键锁定敌人，准心跟随
+- ✅ 通用掉落物 `WorldItem.gd`—浮动+E键拾回背包

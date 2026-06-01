@@ -20,3 +20,4 @@ enum ItemType {
 @export var restore_ammo: int = 0
 @export var armor_value: int = 0
 @export var durability: int = 0
+@export var weapon_data: WeaponBase

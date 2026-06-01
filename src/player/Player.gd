@@ -12,6 +12,7 @@ var faction: String = "faction_player"
 var health: int = max_health
 var is_invincible: bool = false
 var money: int = 0
+var _just_picked_up: bool = false
 var is_dead: bool = false
 var _walking: bool = false
 var _foot_timer: float = 0
@@ -77,8 +78,9 @@ func _physics_process(_delta: float) -> void:
 	var speed: float = move_speed
 	if Input.is_action_pressed("sprint"):
 		speed *= sprint_multiplier
-	velocity = input_dir.normalized() * speed
-	move_and_slide()
+	if not Input.is_action_pressed("shoot"):
+		velocity = input_dir.normalized() * speed
+		move_and_slide()
 
 	if input_dir.length() > 0.1:
 		if not _walking:
@@ -93,15 +95,21 @@ func _physics_process(_delta: float) -> void:
 			_walking = false
 			AudioManager.stop("footstep")
 
-	_aim_dir = (get_global_mouse_position() - global_position).normalized()
+	if LockOnManager.locked_target:
+		_aim_dir = (LockOnManager.locked_target.global_position - global_position).normalized()
+	else:
+		_aim_dir = (get_global_mouse_position() - global_position).normalized()
 	var aim_dir = _aim_dir
-	muzzle_marker.position = aim_dir * muzzle_distance
+
+	if weapon and weapon.has_method("update_muzzle"):
+		weapon.update_muzzle(aim_dir)
 
 	anim.update_facing(input_dir, aim_dir)
 
 	if Input.is_action_pressed("shoot") and weapon:
+		var mp: Vector2 = weapon.get_muzzle_pos() if weapon.has_method("get_muzzle_pos") else muzzle_marker.global_position
+		weapon.shoot(faction, mp, aim_dir)
 		anim.play_shoot(aim_dir)
-		weapon.shoot(faction, muzzle_marker.global_position, aim_dir)
 	elif input_dir.length() > 0.1:
 		anim.play_walk(input_dir)
 	else:
@@ -110,9 +118,46 @@ func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("reload") and weapon:
 		weapon.reload()
 
-func take_damage(amount: int) -> void:
+
+func _input(event: InputEvent) -> void:
+	if is_dead:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
+		LockOnManager.try_toggle_lock(get_global_mouse_position())
+
+	if event.is_action_pressed("interact") and weapon and weapon.weapon_data and not _near_interactable():
+		if _just_picked_up:
+			_just_picked_up = false
+			return
+		_drop_weapon(weapon.weapon_data, global_position)
+		weapon.queue_free()
+		weapon = null
+		anim.weapon_prefix = ""
+		equipment["weapon"] = null
+		equipment_changed.emit("weapon")
+
+
+func _near_interactable() -> bool:
+	for ww in get_tree().get_nodes_in_group("world_weapons"):
+		if ww is Area2D and global_position.distance_to(ww.global_position) < 60:
+			return true
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy is CharacterBody2D and not enemy.get("is_dying") and not enemy.get("is_hostile"):
+			if global_position.distance_to(enemy.global_position) < 60:
+				return true
+	for obj in get_tree().get_nodes_in_group("interactable"):
+		if obj is Node2D and global_position.distance_to(obj.global_position) < 60:
+			return true
+	return false
+
+
+func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, _knockback_force: float = 5.0) -> void:
 	if is_invincible or is_dead:
 		return
+	AudioManager.play("enemy_hit1" if randf() < 0.5 else "enemy_hit2", global_position, 0.0, false)
+	var hud: Node = get_tree().get_first_node_in_group("hud")
+	if hud and hud.has_method("flash_damage"):
+		hud.flash_damage()
 	var actual = amount
 	if player_armor > 0:
 		actual = int(ceil(amount * (1.0 - player_armor / 100.0)))
@@ -139,6 +184,7 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	AudioManager.play("player_death", global_position, 0.0, false)
 	collision_layer = 0
 	collision_mask = 0
 	$HurtBox.set_deferred("monitoring", false)
@@ -293,9 +339,39 @@ func _use_item_qty(slot_index: int, qty: int) -> void:
 				qty = ammo_used
 	_remove_item(slot_index, qty)
 
+func pickup_weapon(data: WeaponBase) -> void:
+	if data == null:
+		return
+	_just_picked_up = true
+	if weapon:
+		_drop_weapon(weapon.weapon_data, global_position + Vector2(30, 0))
+		weapon.queue_free()
+		weapon = null
+		anim.weapon_prefix = ""
+		equipment["weapon"] = null
+	# cleaned
+	var item := ItemData.new()
+	item.item_name = data.weapon_name
+	item.item_type = ItemData.ItemType.WEAPON
+	item.weapon_data = data
+	item.icon = data.world_texture
+	_equip_weapon(item)
+
+
+func _drop_weapon(data: WeaponBase, pos: Vector2) -> void:
+	var pickup_tscn: PackedScene = load("res://src/weapons/WorldWeapon.tscn")
+	var pickup: Area2D = pickup_tscn.instantiate()
+	pickup.weapon_resource = data
+	pickup.global_position = pos
+	get_tree().current_scene.add_child(pickup)
+
+
 func _equip_weapon(item: ItemData) -> void:
 	weapon = load("res://src/weapons/Pistol.gd").new()
-	weapon.weapon_data = load("res://resources/weapon_pistol.tres")
+	if item.weapon_data:
+		weapon.weapon_data = item.weapon_data
+	else:
+		weapon.weapon_data = load("res://resources/weapon_pistol.tres")
 	add_child(weapon)
 	weapon.position = Vector2.ZERO
 	weapon.ammo_supplier = self
@@ -304,9 +380,13 @@ func _equip_weapon(item: ItemData) -> void:
 	weapon.reload_finished.connect(_on_reload_finished)
 	weapon.shot_fired.connect(crosshair.add_spread)
 	weapon.shot_fired.connect(gun_fx.show_tracer)
+	weapon.shot_fired.connect(gun_fx.show_muzzle_flash)
 	weapon.current_ammo = 0
 	equipment["weapon"] = item
 	weapon.ammo_changed.emit(0, weapon.weapon_data.magazine_size)
+	if weapon.weapon_data:
+		anim.weapon_prefix = weapon.weapon_data.anim_prefix
+	equipment_changed.emit("weapon")
 
 func _take_ammo(count: int) -> int:
 	var remaining = count
@@ -333,8 +413,11 @@ func _unequip(slot_type: String) -> void:
 					weapon.shot_fired.disconnect(crosshair.add_spread)
 				if weapon.shot_fired.is_connected(gun_fx.show_tracer):
 					weapon.shot_fired.disconnect(gun_fx.show_tracer)
+			if weapon and weapon.shot_fired.is_connected(gun_fx.show_muzzle_flash):
+				weapon.shot_fired.disconnect(gun_fx.show_muzzle_flash)
 			weapon.queue_free()
 			weapon = null
+			anim.weapon_prefix = ""
 			equipment[slot_type] = null
 			equipment_changed.emit(slot_type)
 			if _try_add_item(item, 1):

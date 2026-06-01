@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cvhfrlciqhrdh"]
 
 [ext_resource type="Script" uid="uid://vnmkjtxx45qd" path="res://src/enemies/PoliceEnemy.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="2_2mpav"]
 [ext_resource type="Texture2D" uid="uid://cl21rp7xivvmn" path="res://pixel sprite/actor/police_allSprite/police3.png" id="2_gmc5x"]
 [ext_resource type="Texture2D" uid="uid://d0j6e7rii2x07" path="res://pixel sprite/actor/police_allSprite/police.png" id="3_gmc5x"]
 [ext_resource type="Texture2D" uid="uid://donsnpy81c7t4" path="res://pixel sprite/actor/police_allSprite/police2.png" id="4_7ah5g"]
@@ -8,8 +9,8 @@
 [ext_resource type="Script" uid="uid://ddxpgdnwqqfu5" path="res://src/animation/AnimationController.gd" id="5_7ah5g"]
 
 [sub_resource type="CapsuleShape2D" id="SubResource_1"]
-radius = 9.0
-height = 18.0
+radius = 8.0
+height = 16.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7ah5g"]
 atlas = ExtResource("2_gmc5x")
@@ -428,8 +429,10 @@ radius = 9.055386
 collision_layer = 4
 script = ExtResource("1_script")
 
+[node name="DropShadow" parent="." unique_id=709155334 instance=ExtResource("2_2mpav")]
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1435413311]
-position = Vector2(0, 35)
+position = Vector2(0, 37)
 shape = SubResource("SubResource_1")
 
 [node name="MuzzleMarker" type="Marker2D" parent="." unique_id=550157720]
@@ -462,5 +465,4 @@ shape = SubResource("CircleShape2D_head")
 
 [node name="AnimationController" type="Node" parent="." unique_id=1174285392]
 script = ExtResource("5_7ah5g")
-sprite_scale = null
 directional_idle = false

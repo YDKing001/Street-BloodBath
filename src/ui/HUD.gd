@@ -8,12 +8,16 @@ extends CanvasLayer
 @onready var time_label: Label = $Panel/TimeLabel
 @onready var money_label: Label = $Panel/MoneyLabel
 @onready var backpack_btn: Button = $BackpackBtn
+var damage_flash: ColorRect
 var armor_label: Label
+var _font: Font
 
+var _prev_money: int = 0
 var _player: Node
 
 func _ready() -> void:
 	add_to_group("hud")
+	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	reload_bar.hide()
 	backpack_btn.pressed.connect(_open_backpack)
@@ -23,6 +27,16 @@ func _ready() -> void:
 	armor_label.add_theme_color_override("font_color", Color.WHITE)
 	$Panel.add_child(armor_label)
 
+	damage_flash = ColorRect.new()
+	damage_flash.name = "DamageFlash"
+	damage_flash.size = DisplayServer.window_get_size()
+	damage_flash.color = Color(1, 0, 0, 0.5)
+	damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	damage_flash.visible = false
+	add_child(damage_flash)
+
+	_font = SystemFont.new()
+
 	_player = get_tree().get_first_node_in_group("player")
 	if _player:
 		_player.health_changed.connect(_on_health_changed)
@@ -31,6 +45,7 @@ func _ready() -> void:
 		_player.equipment_changed.connect(_on_equipment_changed)
 		_connect_weapon()
 		_on_health_changed(_player.health, _player.max_health)
+		_prev_money = _player.money
 		_on_money_changed(_player.money)
 		_on_equipment_changed("helmet")
 
@@ -79,11 +94,47 @@ func _on_reload_finished() -> void:
 	reload_bar.hide()
 	reload_timer.stop()
 
+func flash_damage() -> void:
+	damage_flash.visible = true
+	damage_flash.modulate = Color(1, 0, 0, 0.5)
+	var tw := create_tween()
+	tw.tween_property(damage_flash, "modulate:a", 0.0, 0.15)
+	tw.tween_callback(func(): damage_flash.visible = false)
+
+
 func _on_player_died() -> void:
 	health_label.text = "生命: 0 / 100——你死了"
 
 func _on_money_changed(amount: int) -> void:
-	money_label.text = "$%d" % amount
+	var prev := _prev_money
+	_prev_money = amount
+	var delta := amount - prev
+	if delta != 0:
+		_float_money_delta(delta)
+		if delta > 0:
+			AudioManager.play_ui("dollor_earn")
+		var tw := create_tween()
+		tw.tween_method(_set_money_display.bind(amount), float(prev), float(amount), 0.3)
+	else:
+		money_label.text = "$%d" % amount
+
+
+func _set_money_display(value: float, _final: int) -> void:
+	money_label.text = "$%d" % int(value)
+
+
+func _float_money_delta(delta: int) -> void:
+	var color := Color.GREEN if delta > 0 else Color.RED
+	var screen_pos := money_label.get_screen_position() + Vector2(60, 0)
+	var fl := preload("res://src/ui/FloatLabel.gd").new()
+	fl.setup(_font, "%+d$" % delta, color, screen_pos)
+	fl.offset_left = 0
+	fl.offset_top = 0
+	fl.offset_right = DisplayServer.window_get_size().x
+	fl.offset_bottom = DisplayServer.window_get_size().y
+	fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fl)
+
 
 func _open_backpack() -> void:
 	if get_tree().get_first_node_in_group("inventory_ui") or get_tree().get_first_node_in_group("container_ui"):
