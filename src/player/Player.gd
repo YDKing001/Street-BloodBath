@@ -106,7 +106,7 @@ func _physics_process(_delta: float) -> void:
 
 	anim.update_facing(input_dir, aim_dir)
 
-	if Input.is_action_pressed("shoot") and weapon:
+	if Input.is_action_pressed("shoot") and weapon and not _ui_open():
 		var mp: Vector2 = weapon.get_muzzle_pos() if weapon.has_method("get_muzzle_pos") else muzzle_marker.global_position
 		weapon.shoot(faction, mp, aim_dir)
 		anim.play_shoot(aim_dir)
@@ -117,6 +117,10 @@ func _physics_process(_delta: float) -> void:
 
 	if Input.is_action_just_pressed("reload") and weapon:
 		weapon.reload()
+
+
+func _ui_open() -> bool:
+	return get_tree().get_first_node_in_group("inventory_ui") != null or get_tree().get_first_node_in_group("container_ui") != null
 
 
 func _input(event: InputEvent) -> void:
