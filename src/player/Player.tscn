@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://dnyrtiglrlevc" path="res://src/ui/Crosshair.gd" id="4_crosshair"]
 [ext_resource type="Texture2D" uid="uid://cxg18bajcx4q6" path="res://assets/sprites/aim_cross.png" id="5_crosshair_tex"]
 [ext_resource type="Script" uid="uid://wleg7bbawl20" path="res://src/weapons/GunFX.gd" id="6_gunfx"]
+[ext_resource type="Script" uid="uid://da4i6we146glv" path="res://src/player/CameraShake.gd" id="7_camera_shake"]
 
 [sub_resource type="CapsuleShape2D" id="FeetShape"]
 radius = 11.0
@@ -30,7 +31,7 @@ shape = SubResource("FeetShape")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=840633451]
 scale = Vector2(0.35, 0.35)
 sprite_frames = ExtResource("2_frames")
-animation = &"AKreload_up"
+animation = &"SGreload_up"
 
 [node name="AnimationController" type="Node" parent="." unique_id=1911384978]
 script = ExtResource("3_anim")
@@ -40,6 +41,7 @@ drag_left_margin = 0.5
 drag_top_margin = 0.5
 drag_right_margin = 0.5
 drag_bottom_margin = 0.5
+script = ExtResource("7_camera_shake")
 
 [node name="GunFX" type="Node2D" parent="." unique_id=1243535598]
 script = ExtResource("6_gunfx")

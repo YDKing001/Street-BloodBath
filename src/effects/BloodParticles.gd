@@ -24,6 +24,10 @@ extends GPUParticles2D
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	emitting = false
+	# 确保 process_material 不为空，避免渲染器报 uniform_set is null
+	var default_mat := ParticleProcessMaterial.new()
+	default_mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINT
+	process_material = default_mat
 
 
 func spray(dir: Vector2) -> void:

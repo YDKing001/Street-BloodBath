@@ -30,20 +30,18 @@ func _process(_delta: float) -> void:
 
 
 func open_menu() -> void:
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	var ch = get_tree().get_first_node_in_group("crosshair")
-	if ch:
-		ch.hide()
+	if ch and ch.has_method("enter_ui_mode"):
+		ch.enter_ui_mode()
 	_refresh_save_list()
 	show()
 	get_tree().paused = true
 
 
 func close_menu() -> void:
-	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	var ch = get_tree().get_first_node_in_group("crosshair")
-	if ch:
-		ch.show()
+	if ch and ch.has_method("enter_game_mode"):
+		ch.enter_game_mode()
 	hide()
 	get_tree().paused = false
 
@@ -127,5 +125,7 @@ func _confirm_no() -> void:
 
 func _on_quit_pressed() -> void:
 	get_tree().paused = false
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	var ch = get_tree().get_first_node_in_group("crosshair")
+	if ch and ch.has_method("enter_ui_mode"):
+		ch.enter_ui_mode()
 	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")

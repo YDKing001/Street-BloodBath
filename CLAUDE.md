@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # 喋血街头 快速上手
 
-> Godot 4.6 | GDScript | 2D 俯视 + 2.5D 街景射击 RPG
+> Godot 4.6.2.stable.official.71f334935 | GDScript | 2D 俯视 + 2.5D 街景射击 RPG
 
 ## 项目概要
 
@@ -36,6 +36,8 @@ Player/Enemy CharacterBody2D 只与 world(1) 碰撞。Bullet mask=55 检测 worl
 - **初版视觉参数宁过勿欠**：新特效的宽度/颜色/持续时间/z_index/衰减速度，第一步先确保效果肉眼明显可见，确认功能正常后再微调数值。反面案例：枪线 1.5px 浅金线完全看不见、准心衰减 3.0 导致 0.08 秒归零看不出扩散
 - **Bug 修复用冷却/触发循环**：与其在旧代码上打一次性补丁（如 `_has_barked` 只喊一次），不如重构为可循环的冷却/触发系统。反面案例：警察战斗喊话只喊一次，应改成 `_bark_cooldown` 周期性触发
 - **修完检查冗余**：修完一个 bug 后，检查调用链上是否有其他函数做了同样的事（如 `_shoot()` 和 `_on_sound_heard()` 各自独立喊话），一并清理
+- **关键系统集中控制、状态切换原子化**：如果一个系统的状态被多个脚本分散控制（如多个文件都在调用 `Input.set_mouse_mode`），必须重构为集中控制。提供统一的入口方法（如 `enter_ui_mode()` / `enter_game_mode()`），禁止外部直接操作内部状态。状态切换函数必须一次性完成所有相关操作（如同时处理准心可见性、系统光标模式、计时器状态），不允许出现"A改了但 B 没改"的中间态。反面案例：准心显示/隐藏经历了 10+ 轮修补仍未解决，根因是 Crosshair/Player/InventoryUI/LootPanel/PauseMenu/DeathScreen 六个文件各自独立操作光标和准心状态。
+- **Bug 修复上限**：如果同一类 Bug 连续修复超过两次仍未解决，说明旧架构已无法支撑，应果断重写而非继续修补。反面案例：准心首次点击逻辑用补丁改了六轮，最终全量重写为 30 行极简状态机才解决。
 
 ## 全局缩进规则
 
@@ -148,6 +150,97 @@ scenes/street_day.tscn / street_bc.tscn / slums.tscn / MainMenu.tscn
 - 用户偏好 → `memory/MEMORY.md`
 - 补充内容 → `CLAUDE_supplement.md`
 
+## 步枪 / 自动武器开发规则（基于 AK / M4A1 开发经验）
+
+### 射击机制
+
+- 步枪是**自动武器**，按住鼠标左键应持续射击，而非单发点射。
+- 射速由 `fire_rate` 控制（如 AK 0.15秒/发，M4 0.13秒/发），用 `Timer` 或 `_process` 累加 `delta` 实现。
+- 散射率（`spread`）影响子弹散布：AK 散射 0.1，M4 散射 0.05，手枪散射 0。
+- 子弹速度：步枪 1500，手枪 1200。
+
+### 换弹机制（弹匣式）
+
+- 换弹是一次性动作：拔弹匣 → 插弹匣 → 拉枪机，整个动画播完才完成换弹。
+- 换弹动画**不循环**，播完停在最后一帧，等待下次换弹或开火。
+- 换弹期间禁止射击：`is_reloading = true` 时，`shoot()` 直接 `return`。
+- 换弹结束信号 `animation_finished` 触发：`is_reloading = false`，`current_ammo = max_ammo`，备弹扣减对应数量。
+- 弹匣容量：AK/M4 为 30 发，手枪 7 发，霰弹枪 6 发。
+
+### 弹药管理
+
+- 每种步枪使用**独立弹药类型**：
+  - AK：`AMMO_AK`（7.62×39），UI 图标 `AKbullt.png`，弹头 `AKbulletHead.png`
+  - M4A1：`AMMO_M4A1`（5.56×45），UI 图标 `M4bullt.png`，弹头 `M4bulletHead.png`
+  - 两种弹药**不共用**，背包各自独立存放，每组最多 30 发。
+- 弹药箱拾取补充对应弹药类型，不可跨类型补充。
+- 武器 UI 图标和弹药 UI 图标是**不同素材**，不要混淆。
+
+### 特效复用
+
+- 步枪之间的枪口火焰、屏幕震动、枪口火光、弹壳抛出逻辑**完全一致**，只在参数上有差异（如 M4 射速稍快、伤害稍低）。
+- 新步枪可以直接复制 AK 脚本，只替换资源路径和微调数值，不用重写特效系统。
+- 子弹反弹概率统一为 30%，反弹时火花粒子和音效正常播放（特效在概率判断之前执行）。
+
+### 动画方向
+
+- 手绘 4 方向：DOWN / UP / RIGHT / DOWN-RIGHT
+- 镜像得另外 4 方向：LEFT → 播 RIGHT 动画 + `flip_h = true`；DOWN-LEFT → 播 DOWN-RIGHT 动画 + `flip_h = true`；UP-LEFT → 播 UP-RIGHT 动画 + `flip_h = true`
+- 回退链：精确匹配 → 镜像(flip_h) → 近似(右上→上) → 左右回退
+- 换弹动画按 4 方向独立手绘，不走镜像。
+
+### 数值配置模板
+
+| 参数 | AK | M4A1 | 手枪 | 霰弹枪 |
+|:---|:---|:---|:---|:---|
+| 伤害 | 50 | 45 | 20 | 10×10 |
+| 射速 | 0.15 | 0.13 | 0.3 | 0.5 |
+| 散射率 | 0.1 | 0.05 | 0 | 0.15 |
+| 子弹速度 | 1500 | 1500 | 1200 | 1200 |
+| 弹容量 | 30 | 30 | 7 | 6 |
+
+## 霰弹枪 / 多弹丸武器开发规则（2026-06-06 踩坑总结）
+
+### 伤害判定
+
+- 使用 `intersect_ray` + `collide_with_areas = true` + `collision_mask = 32`（HurtBox/HeadBox 层）。
+- `collide_with_bodies = false`，不检测物理体。
+- 先循环累加命中次数，再一次性 `take_damage(hits × 单发伤害)`，避免第一发击杀后 `is_dying` 挡住后续伤害。
+- 射线排除玩家自身（`query.exclude = [player_node]`）。
+- 射线长度建议 200 像素。
+- 霰弹枪必须广播枪声（`_broadcast_gunshot()`），让周围敌人进入战斗。
+
+### 换弹状态机（逐发装填）
+
+- `SpriteFrames` 中**关闭循环**（loop = false），代码手动控制循环。
+- 每装填一发子弹：动画播完一个循环 → 弹仓+1，备弹-1 → 发射信号。
+- 换弹结束条件：弹仓满 或 备弹耗尽。
+- **中断换弹**：`stop_reload()` 后**不要 return**，直接进入射击逻辑，确保中断后能立即开火。
+- `shoot()` 入口顺序：
+  1. `is_reloading` → `stop_reload()`（不 return）
+  2. `can_shoot` → false 则 return
+  3. `current_ammo == 0` → `start_reload()`
+  4. 开火
+
+### GDScript 类型推断
+
+- Godot 4.x 要求变量类型可推断。如果编译报错 `Cannot infer the type`，显式声明类型：
+  - `var collider: Node2D = result.collider`
+  - `var enemy: Node2D` 然后分别赋值，避免三元表达式类型混合。
+- `:=` 可以用于简单推断，但复杂表达式推荐显式类型。
+
+### 文件修改范围
+
+新武器需要修改的文件：
+- `WeaponXXX.gd`（武器脚本）
+- `weapon_xxx.tres`（武器配置，含 script_path）
+- `xxx_ammo.tres`（弹药 ItemData）
+- `XxxAmmoCrate.tscn/.gd`（测试弹药箱）
+- `WorldWeapon_XXX.tscn`（场景悬浮武器）
+- `Player.gd`（`_equip_weapon` 按 script_path 加载）
+- `AudioManager.gd`（注册新音效）
+- `AnimationController.gd`（`anim.contains(“reload”)` 普适匹配）
+
 ## 注意事项
-每句话后面都要加一句“喵~”
+每句话后面都要加一句”喵~”
 例：好的 -> 好的喵~

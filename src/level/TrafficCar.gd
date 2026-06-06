@@ -30,9 +30,11 @@ var _orig_y: float = 0.0
 var _jam_timer: float = 0.0
 var _car_ahead: Node = null
 var _dist_ahead: float = 9999.0
+var _hit_cooldown: float = 0.0
 
 func _ready() -> void:
 	add_to_group("cars")
+	add_to_group("cover")
 
 
 func _on_gunshot(origin: Vector2, _range: float) -> void:
@@ -43,8 +45,16 @@ func _on_gunshot(origin: Vector2, _range: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _hit_cooldown > 0.0:
+		_hit_cooldown -= delta
+		if _hit_cooldown <= 0.0:
+			target_speed = cruise_speed
+
 	var accel: float = acceleration
-	if target_speed < current_speed:
+	if _hit_cooldown > 0.0:
+		accel = hard_brake
+		target_speed = 0.0
+	elif target_speed < current_speed:
 		accel = deceleration
 		if target_speed == 0.0:
 			accel = hard_brake
@@ -80,24 +90,20 @@ func _physics_process(delta: float) -> void:
 	if _target_y != 0.0 and abs(position.y - _target_y) > 2.0:
 		position.y = move_toward(position.y, _target_y, _lane_change_spd * delta)
 
-	var vel := Vector2(direction * current_speed, 0)
-	var col := move_and_collide(vel * delta)
-	if col:
-		var hit_body: Node2D = col.get_collider()
-		if hit_body.is_in_group("cars"):
-			if _jam_timer <= 0.0:
-				_honk()
-				_jam_timer = 3.0
-			current_speed = 0.0
-		elif hit_body.has_method("take_damage") and current_speed > 20.0:
-			var dmg: int = int(current_speed * damage_per_spd)
-			if dmg > 0:
-				hit_body.take_damage(dmg)
-			var knock: float = current_speed * knockback_per_spd
-			hit_body.global_position += Vector2(direction * knock, -knock * 0.3)
-			current_speed = 0.0
-		else:
-			current_speed = 0.0
+	if _hit_cooldown <= 0.0:
+		var vel := Vector2(direction * current_speed, 0)
+		var col := move_and_collide(vel * delta)
+		if col:
+			var hit_body: Node2D = col.get_collider()
+			if hit_body.is_in_group("cars"):
+				if _jam_timer <= 0.0:
+					_honk()
+					_jam_timer = 3.0
+				current_speed = 0.0
+			elif hit_body.has_method("take_damage") and current_speed > 20.0:
+				_apply_car_hit(hit_body)
+			else:
+				current_speed = 0.0
 
 	if state == CarState.PULLING_IN:
 		if abs(position.y - _park_y) < 5.0:
@@ -121,6 +127,17 @@ func _physics_process(delta: float) -> void:
 
 	if direction == -1 and position.x < -200 or direction == 1 and position.x > 1600:
 		queue_free()
+
+
+func _apply_car_hit(hit_body: Node2D) -> void:
+	var dmg: int = int(current_speed * damage_per_spd)
+	if dmg > 0:
+		hit_body.take_damage(dmg)
+	var knock: float = current_speed * knockback_per_spd
+	hit_body.global_position += Vector2(direction * knock, -knock * 0.3)
+	current_speed = 0.0
+	target_speed = 0.0
+	_hit_cooldown = 1.5
 
 
 func _spawn_police() -> void:
@@ -157,8 +174,10 @@ func setup(p_data: Dictionary) -> void:
 	cruise_speed = p_data.speed
 	target_speed = cruise_speed
 	current_speed = cruise_speed * 0.6
-	collision_layer = 1
-	collision_mask = 3
+	# 车辆同时存在于世界层(1)和覆盖层(16)，确保玩家(mask=1)能碰撞到车辆
+	collision_layer = 1 | 16
+	# 碰撞：玩家(2)、敌人(4)、其他车辆(16)
+	collision_mask = 2 | 4 | 16
 
 	acceleration = p_data.get("accel", 120.0)
 	deceleration = p_data.get("decel", 200.0)
@@ -184,7 +203,9 @@ func setup(p_data: Dictionary) -> void:
 
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = p_data.get("collider_size", Vector2(140, 60))
+	# 碰撞体尺寸跟随 Sprite2D 视觉大小，未指定 collider_size 时自动匹配
+	var visual_size := tex.get_size() * sc
+	rect.size = p_data.get("collider_size", visual_size)
 	shape.shape = rect
 	shape.position = p_data.get("collider_offset", Vector2.ZERO)
 	add_child(shape)

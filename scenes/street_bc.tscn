@@ -20,15 +20,19 @@
 [ext_resource type="Script" uid="uid://dw3311ldnwif7" path="res://src/level/Headlight.gd" id="16_headlight"]
 [ext_resource type="PackedScene" uid="uid://c4bmkxg412bax" path="res://src/level/TrashCan.tscn" id="19_da7y7"]
 [ext_resource type="PackedScene" uid="uid://bwgirqvrusc2" path="res://src/level/StreetLight.tscn" id="19_u6v82"]
-[ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon.tscn" id="21_5h8n5"]
-[ext_resource type="Resource" uid="uid://dvh37x2gxt2he" path="res://resources/weapon_ak.tres" id="22_kfd00"]
+[ext_resource type="PackedScene" uid="uid://cm8k38gc7l0ao" path="res://src/weapons/WorldWeapon.tscn" id="21_5h8n5"]
 [ext_resource type="Resource" uid="uid://cpcr48qwuvoee" path="res://resources/weapon_pistol.tres" id="23_kfd00"]
+[ext_resource type="PackedScene" uid="uid://nftbp85pdkhj" path="res://src/level/AmmoCrate.tscn" id="24_qg4qm"]
+[ext_resource type="PackedScene" path="res://src/level/M4AmmoCrate.tscn" id="25_c6ac8"]
+[ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon_M4A1.tscn" id="26_n1kll"]
+[ext_resource type="PackedScene" path="res://src/level/ShotgunAmmoCrate.tscn" id="26_ruhhy"]
+[ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon_Shotgun.tscn" id="27_ruhhy"]
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
-size = Vector2(20, 800)
+size = Vector2(40, 800)
 
 [sub_resource type="RectangleShape2D" id="WallShapeH"]
-size = Vector2(1400, 20)
+size = Vector2(1400, 151)
 
 [sub_resource type="RectangleShape2D" id="SwitchShape"]
 size = Vector2(100, 150)
@@ -60,7 +64,7 @@ collision_layer = 0
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryLeft" unique_id=165833859]
-position = Vector2(-20, 384)
+position = Vector2(-10, 384)
 shape = SubResource("WallShapeV")
 
 [node name="BoundaryRight" type="StaticBody2D" parent="." unique_id=1491223515 groups=["boundary"]]
@@ -83,7 +87,7 @@ shape = SubResource("WallShapeH")
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BuildingWall" unique_id=296901026]
-position = Vector2(686, 401)
+position = Vector2(686, 335.5)
 shape = SubResource("WallShapeH")
 
 [node name="ToStreetDay" type="Area2D" parent="." unique_id=2043763566]
@@ -119,8 +123,7 @@ position = Vector2(1066, 433)
 script = ExtResource("10_traffic")
 lane_y = Array[float]([570.0, 640.0, 720.0])
 max_speed = 300.0
-hard_brake = 150.0
-damage_per_speed = 0.6
+damage_per_speed = 0.5
 knockback_per_speed = 0.5
 
 [node name="TemplateCar" type="CharacterBody2D" parent="Traffic" unique_id=1942739214]
@@ -255,9 +258,26 @@ pulse = true
 position = Vector2(388, 496)
 
 [node name="WorldWeapon" parent="." unique_id=1459379158 instance=ExtResource("21_5h8n5")]
-position = Vector2(631, 537)
-weapon_resource = ExtResource("22_kfd00")
+position = Vector2(51, 432)
 
 [node name="WorldWeapon2" parent="." unique_id=520561851 instance=ExtResource("21_5h8n5")]
-position = Vector2(84, 434)
+position = Vector2(130, 422)
 weapon_resource = ExtResource("23_kfd00")
+
+[node name="AmmoCrate2" parent="." unique_id=256221781 instance=ExtResource("24_qg4qm")]
+position = Vector2(758, 506)
+
+[node name="AmmoCrate" parent="." unique_id=994818109 instance=ExtResource("24_qg4qm")]
+position = Vector2(226, 439)
+
+[node name="M4AmmoCrate" parent="." unique_id=1714817630 instance=ExtResource("25_c6ac8")]
+position = Vector2(310, 432)
+
+[node name="WorldWeapon_M4A1" parent="." unique_id=383646911 instance=ExtResource("26_n1kll")]
+position = Vector2(60, 557)
+
+[node name="ShotgunAmmoCrate" parent="." unique_id=1641175118 instance=ExtResource("26_ruhhy")]
+position = Vector2(387, 431)
+
+[node name="WorldWeapon_Shotgun" parent="." unique_id=238983616 instance=ExtResource("27_ruhhy")]
+position = Vector2(143, 557)

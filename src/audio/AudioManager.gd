@@ -10,11 +10,18 @@ const SOUNDS: Dictionary = {
 	street = preload("res://assets/sound_effect/streetBgm_sound.mp3"),
 	AK_fire = preload("res://assets/sound_effect/AK_fire.mp3"),
 	AK_reload = preload("res://assets/sound_effect/AK_reload.mp3"),
+	M4_fire = preload("res://assets/sound_effect/M4_fire.mp3"),
+	M4_reload = preload("res://assets/sound_effect/M4_reload.mp3"),
+	SG_fire = preload("res://assets/sound_effect/SG_fire.mp3"),
+	SG_reload = preload("res://assets/sound_effect/SG_reload.mp3"),
 	enemy_hit1 = preload("res://assets/sound_effect/bulletIHit01.mp3"),
 	enemy_hit2 = preload("res://assets/sound_effect/bulletHit02.mp3"),
 	enemy_death = preload("res://assets/sound_effect/enemyDeath.mp3"),
 	player_death = preload("res://assets/sound_effect/playerDeath.mp3"),
 	dollor_earn = preload("res://assets/sound_effect/dollorEarn.mp3"),
+	empty_magazine = preload("res://assets/sound_effect/emptyMagazine.mp3"),
+	hit_rock = preload("res://assets/sound_effect/hitRock.mp3"),
+	hit_metal = preload("res://assets/sound_effect/hitMetal.mp3"),
 }
 
 var _ui_player: AudioStreamPlayer
@@ -29,7 +36,7 @@ func _ready() -> void:
 
 var _last: Dictionary = {}
 
-func play(sfx: String, pos: Vector2 = Vector2.ZERO, vol: float = 0.0, cut: bool = true) -> void:
+func play(sfx: String, pos: Vector2 = Vector2.ZERO, vol: float = 0.0, cut: bool = true, pitch: float = 1.0) -> void:
 	var stream = SOUNDS.get(sfx)
 	if not stream:
 		push_warning("AudioManager: unknown sound '%s'" % sfx)
@@ -41,6 +48,7 @@ func play(sfx: String, pos: Vector2 = Vector2.ZERO, vol: float = 0.0, cut: bool 
 	p.stream = stream
 	p.global_position = pos
 	p.volume_db = vol
+	p.pitch_scale = pitch
 	p.finished.connect(p.queue_free)
 	get_tree().current_scene.add_child(p)
 	p.play()

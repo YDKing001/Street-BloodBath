@@ -918,6 +918,46 @@ Weapon fills the canvas, centered.
 
 ---
 
+## 二十四C、霰弹枪 UI 图标（单张，品红背景）
+
+**EN:**
+```
+1024x1024 pixel art, single pump-action shotgun icon, inventory item style,
+top-down 45-degree view, NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+Pump-action shotgun, thick dark metal barrel, dark walnut brown wooden pump forend with ribbed texture,
+dark blued metal receiver, matching dark walnut brown wooden stock,
+tubular magazine under barrel, brass bead front sight at muzzle tip.
+Weapon noticeably thicker and shorter overall silhouette than rifle.
+Weapon fills the canvas, centered.
+```
+
+**ZH:**
+> 1024×1024像素，泵动霰弹枪单张图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。泵动霰弹枪，粗黑金属枪管，深胡桃木色木质泵动前握把带防滑纹，深蓝钢金属机匣，同色深胡桃木枪托，枪管下方管状弹仓，枪口黄铜珠准星。整枪轮廓比步枪明显更粗更短。武器撑满画面居中。
+
+---
+
+## 二十四B、M4A1 步枪 UI 图标（单张，品红背景）
+
+**EN:**
+```
+1024x1024 pixel art, single M4A1 carbine icon, inventory item style,
+top-down 45-degree view, NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+M4A1 carbine, all-black metal receiver with flat top Picatinny rail,
+black polymer handguard with heat shield holes, collapsible black stock (metal arms + polymer buttpad),
+straight black STANAG magazine, black vertical foregrip under handguard,
+thin black barrel with A2 flash hider, triangular front sight with bayonet lug.
+Weapon fills the canvas, centered.
+```
+
+**ZH:**
+> 1024×1024像素，M4A1卡宾枪单张图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。M4A1卡宾枪，全黑金属机匣平顶皮卡汀尼导轨，黑色聚合物护木带散热孔，可折叠黑色枪托（金属臂+聚合物底板），直形黑色STANAG弹匣，护木下方黑色垂直前握把，细黑枪管配A2鸟笼消焰器，三角准星座带刺刀挂耳。武器撑满画面居中。
+
+---
+
 ## 二十五、AK 子弹图标（单张，品红背景）
 
 **EN:**
@@ -936,6 +976,66 @@ Fills the canvas, centered.
 > 128×128像素，AK-47弹药单张图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。小型纸弹药盒侧面隐约标"7.62×39"，军绿色，盒盖微开可见黄铜步枪弹，旁边散落几发子弹。撑满画面居中。
 
 ---
+
+## 二十五B、M4A1 弹药图标（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single M4A1 5.56 ammo box icon, inventory item style,
+top-down 45-degree view, NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A dark olive green metal ammo can (USGI style) with "5.56×45" white stencil text on side,
+metal latch on front, slightly open lid showing brass rifle cartridges inside in rows,
+a few loose 5.56 rounds scattered beside the can (visibly smaller and thinner than 7.62,
+shorter bottleneck case shape, brighter golden-brass color),
+metal carry handle folded flat on top.
+Fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，M4A1 5.56弹药单张图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。深橄榄绿金属弹药箱（USGI军标）侧面白字喷涂"5.56×45"，正面金属卡扣，箱盖微开可见黄铜步枪弹成排排列，旁边散落几发5.56弹（比7.62明显更小更短，瓶颈弹壳形状，亮金色黄铜光泽），顶部金属提把平折。撑满画面居中。
+
+---
+
+## 二十五C、霰弹枪弹药图标（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single shotgun shell box icon, inventory item style,
+top-down 45-degree view, NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A red cardboard box of 12-gauge shotgun shells with "12 GAUGE" text on side,
+box lid torn open showing rows of red plastic shotgun shells with brass bases inside,
+a few loose red shells scattered beside the box (noticeably thicker and longer than rifle rounds,
+bright red hull, brass base, round nose),
+classic hunting ammunition packaging style.
+Fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，霰弹枪弹药单张图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。红色纸盒12号口径霰弹，侧面标"12 GAUGE"，盒盖撕开可见成排红色塑料弹壳黄铜底火，旁边散落几发红色霰弹（比步枪弹明显更粗更长，红色弹体、黄铜底座、圆形弹头），经典狩猎弹药包装风格。撑满画面居中。
+
+---
+
+## 二十五D、霰弹枪弹壳纹理（单张，品红背景）
+
+**EN:**
+```
+32x48 pixel art, single 12-gauge shotgun shell casing,
+top-down 45-degree oblique view, NES limited palette, clean hard pixel edges,
+no anti-aliasing, solid magenta background (RGB 255,0,255), no gradient.
+
+A spent 12-gauge shotgun shell, red plastic hull body with slight ribbed texture,
+brass base visible at the bottom end, slightly flared open mouth at top (just fired),
+overall short thick cylindrical shape, noticeably wider and shorter than a rifle casing,
+seen from a 45-degree angle so both the red hull side and brass base are partially visible.
+Designed for Sprite2D as ejected shell in top-down 2D shooting game.
+```
+
+**ZH:**
+> 32×48像素，单颗12号口径霰弹弹壳，斜45度视角，NES红白机配色，硬像素边缘无抗锯齿，品红纯色背景(255,0,255)，无渐变。已击发的霰弹弹壳，红色塑料弹体带微肋纹，底部黄铜底座可见，顶部微张开口（刚击发），短粗圆柱形，比步枪弹壳明显更宽更短，45度角可见红色弹体和黄铜底座各一部分。用于Sprite2D俯视2D射击游戏弹壳抛出。
 
 ## 二十六、血滴粒子纹理（单张，品红背景）
 
@@ -974,3 +1074,123 @@ Designed for GPUParticles2D, visible size scales with particle life.
 
 **ZH:**
 > 64×64像素，单个枪口火焰粒子纹理，NES红白机配色，硬像素边缘无抗锯齿，品红纯色背景(255,0,255)，无渐变。明亮星爆状枪口火焰，不规则星形/锯齿形从中心辐射，核心纯白(#FFFFFF)，中环亮黄(#FFFF00)，外缘渐橙(#FF8800)再透明，锯齿射线朝4-6方向延伸长短不一，最宽处约40-50像素。用于GPUParticles2D，可视大小随粒子寿命缩放。
+
+---
+
+# 🎯 M4A1
+
+## 二十八、主角持 M4A1 站立射击（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down 45-degree view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+young athletic Caucasian male, short neat brown hair, determined expression,
+dark grey tactical jacket, white crew neck t-shirt, dark blue slim jeans,
+pure black sneakers (#1a1a1a, no green tint), black gun holster on right hip.
+
+both hands holding M4A1 carbine shouldered,
+all-black metal receiver and barrel, black polymer handguard with heat shield,
+collapsible black stock, straight black magazine, vertical foregrip under handguard,
+muzzle flash at barrel tip.
+
+Row 1 (top): shoot facing STRAIGHT UP (rear view, barrel points directly upward, both hands holding carbine, only the muzzle tip visible just above the head — rifle is heavily foreshortened from this angle, keep the overall character height compact so feet fit in frame, muzzle flash at barrel tip), 4 recoil frames,
+Row 2: shoot facing DOWN (front view, both hands holding carbine shouldered, barrel points down toward viewer — rifle foreshortened, muzzle opening visible facing camera, muzzle flash at barrel tip), 4 recoil frames,
+Row 3: shoot facing RIGHT (right profile, both hands holding carbine shouldered pointing right, muzzle flash at barrel tip — mirror to LEFT), 4 recoil frames,
+Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, both hands holding carbine shouldered, barrel points diagonally down-right, muzzle flash at barrel tip — mirror to DOWN-LEFT), 4 recoil frames.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持M4A1卡宾枪抵肩，全黑金属机匣和枪管，黑色聚合物护木带散热孔，可折叠黑色枪托，直形黑色弹匣，护木下方垂直前握把，枪口有火光。行1（顶行）向上射击（背面，枪管指正上方，双手持卡宾枪，仅见枪口在头顶上方——步枪大幅透视缩短，保持整体高度紧凑确保脚不被裁，枪口火光），4帧后座；行2向下射击（正面，双手持卡宾枪抵肩，枪管指向下方朝向镜头——步枪透视缩短，枪口正对镜头可见，枪口火光），4帧后座；行3向右射击（右侧影，双手持卡宾枪抵肩指向右，枪口火光——镜像得左），4帧后座；行4（底行）向右下射击（斜向右下，双手持卡宾枪抵肩，枪管斜指右下，枪口火光——镜像得左下），4帧后座。
+
+---
+
+## 二十九、主角持 M4A1 行走（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down 45-degree view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+young athletic Caucasian male, short neat brown hair, determined expression,
+dark grey tactical jacket, white crew neck t-shirt, dark blue slim jeans,
+pure black sneakers (#1a1a1a, no green tint), black gun holster on right hip.
+
+both hands holding M4A1 carbine at low-ready,
+all-black metal receiver and barrel, black polymer handguard with heat shield,
+collapsible black stock, straight black magazine, vertical foregrip under handguard.
+Carbine held diagonally across body like "/" from right shoulder to left hip.
+
+Row 1 (top): walk facing UP (rear view, carbine held low-ready, barrel points up and away, only muzzle tip and stock visible — body blocks middle of rifle), 4 walk frames,
+Row 2: walk facing DOWN (front view, carbine held low-ready horizontal across waist, magazine centered), 4 walk frames,
+Row 3: walk facing RIGHT (right profile, carbine held low-ready pointing forward-right, full rifle visible in side view — mirror to LEFT), 4 walk frames,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, carbine held low-ready at 45° angle across body — mirror to DOWN-LEFT), 4 walk frames.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持M4A1卡宾枪低姿戒备，全黑金属机匣和枪管，黑色聚合物护木带散热孔，可折叠黑色枪托，直形黑色弹匣，护木下方垂直前握把。卡宾枪斜挎身体如"/"从右肩到左腰。行1（顶行）向上行走（背面，卡宾枪低姿戒备，枪管指向上方远离身体，仅见枪口和枪托——身体遮挡枪身中部），4帧行走；行2向下行走（正面，卡宾枪低姿戒备横于腰间，弹匣居中），4帧行走；行3向右行走（右侧影，卡宾枪低姿戒备指向前右方，侧面可见完整枪身——镜像得左），4帧行走；行4（底行）向右下行走（斜向右下，卡宾枪低姿戒备45°横跨身体——镜像得左下），4帧行走。
+
+---
+
+# 🔫 霰弹枪
+
+## 三十、主角持霰弹枪站立射击（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down 45-degree view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+young athletic Caucasian male, short neat brown hair, determined expression,
+dark grey tactical jacket, white crew neck t-shirt, dark blue slim jeans,
+pure black sneakers (#1a1a1a, no green tint), black gun holster on right hip.
+
+both hands holding a pump-action shotgun shouldered,
+thick dark metal barrel, black polymer pump forend with ribbed texture,
+dark metal receiver, wooden stock, tubular magazine under barrel,
+muzzle flash at barrel tip, wider and more explosive than rifle flash.
+
+Row 1 (top): shoot facing STRAIGHT UP (rear view, barrel points directly upward, both hands holding shotgun, pump forend visible, only the muzzle tip and stock visible — shotgun is heavily foreshortened, keep overall character height compact so feet fit in frame, wide muzzle flash at barrel tip), 4 recoil frames,
+Row 2: shoot facing DOWN (front view, both hands holding shotgun shouldered, barrel points down toward viewer — shotgun foreshortened, muzzle opening visible facing camera, wide muzzle flash at barrel tip), 4 recoil frames,
+Row 3: shoot facing RIGHT (right profile, both hands holding shotgun shouldered pointing right, full shotgun visible in side view, pump forend and stock clearly visible, wide muzzle flash at barrel tip — mirror to LEFT), 4 recoil frames,
+Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, both hands holding shotgun shouldered, barrel points diagonally down-right, wide muzzle flash at barrel tip — mirror to DOWN-LEFT), 4 recoil frames.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持泵动霰弹枪抵肩，粗黑金属枪管，黑色聚合物泵动前握把带防滑纹，深色金属机匣，木质枪托，枪管下方管状弹仓，枪口有宽大火光（比步枪枪火更爆裂）。行1（顶行）向上射击（背面，枪管指正上方，双手持霰弹枪，泵动前握把可见，仅见枪口和枪托——霰弹枪大幅透视缩短，保持整体高度紧凑确保脚不被裁，宽大火光），4帧后座；行2向下射击（正面，双手持霰弹枪抵肩，枪管指向下方朝向镜头——霰弹枪透视缩短，枪口正对镜头可见，宽大火光），4帧后座；行3向右射击（右侧影，双手持霰弹枪抵肩指向右，侧面可见完整枪身，泵动前握把和枪托清晰可见，宽大火光——镜像得左），4帧后座；行4（底行）向右下射击（斜向右下，双手持霰弹枪抵肩，枪管斜指右下，宽大火光——镜像得左下），4帧后座。
+
+---
+
+## 三十一、主角持霰弹枪行走（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down 45-degree view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+young athletic Caucasian male, short neat brown hair, determined expression,
+dark grey tactical jacket, white crew neck t-shirt, dark blue slim jeans,
+pure black sneakers (#1a1a1a, no green tint), black gun holster on right hip.
+
+both hands holding a pump-action shotgun at low-ready,
+thick dark metal barrel, black polymer pump forend with ribbed texture,
+dark metal receiver, wooden stock, tubular magazine under barrel.
+Shotgun held diagonally across body like "/" from right shoulder to left hip.
+
+Row 1 (top): walk facing UP (rear view, shotgun held low-ready, barrel points up and away, only muzzle tip and stock visible — body blocks middle of shotgun), 4 walk frames,
+Row 2: walk facing DOWN (front view, shotgun held low-ready horizontal across waist, receiver centered), 4 walk frames,
+Row 3: walk facing RIGHT (right profile, shotgun held low-ready pointing forward-right, full shotgun visible in side view, pump forend and wooden stock clearly visible — mirror to LEFT), 4 walk frames,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, shotgun held low-ready at 45-degree angle across body — mirror to DOWN-LEFT), 4 walk frames.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持泵动霰弹枪低姿戒备，粗黑金属枪管，黑色聚合物泵动前握把带防滑纹，深色金属机匣，木质枪托，枪管下方管状弹仓。霰弹枪斜挎身体如"/"从右肩到左腰。行1（顶行）向上行走（背面，霰弹枪低姿戒备，枪管指向上方远离身体，仅见枪口和枪托——身体遮挡枪身中部），4帧行走；行2向下行走（正面，霰弹枪低姿戒备横于腰间，机匣居中），4帧行走；行3向右行走（右侧影，霰弹枪低姿戒备指向前右方，侧面可见完整枪身，泵动前握把和木质枪托清晰可见——镜像得左），4帧行走；行4（底行）向右下行走（斜向右下，霰弹枪低姿戒备45°横跨身体——镜像得左下），4帧行走。

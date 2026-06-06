@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dme10jt5xphp6" path="res://src/weapons/WeaponBase.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bnmii6fsw0sxn" path="res://assets/sprites/AK.png" id="2_c77mo"]
+[ext_resource type="Resource" uid="uid://c2328kdx52rws" path="res://resources/items/ak_ammo.tres" id="3_ammo"]
+[ext_resource type="Texture2D" uid="uid://v80luejobbts" path="res://assets/sprites/AKbulletHead.png" id="4_bullet_tex"]
 
 [resource]
 script = ExtResource("1")
@@ -10,8 +12,12 @@ damage = 50
 fire_rate = 0.15
 magazine_size = 30
 reload_time = 2.0
-bullet_spread = 0.05
+bullet_spread = 0.1
 anim_prefix = "AK"
 is_two_handed = true
 bullet_knockback = 10.0
+shake_intensity = 1.5
+shake_duration = 0.06
+ammo_item = ExtResource("3_ammo")
+bullet_texture = ExtResource("4_bullet_tex")
 world_texture = ExtResource("2_c77mo")

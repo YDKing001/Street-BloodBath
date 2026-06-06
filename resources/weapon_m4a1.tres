@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponBase" format=3 uid="uid://1hv4124h64g6"]
+
+[ext_resource type="Script" uid="uid://dme10jt5xphp6" path="res://src/weapons/WeaponBase.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://ddhqa8lw1ms44" path="res://assets/sprites/M4.png" id="2_icon"]
+[ext_resource type="Resource" path="res://resources/items/m4a1_ammo.tres" id="3_ammo"]
+[ext_resource type="Texture2D" uid="uid://c3yov8ugmndnr" path="res://assets/sprites/M4bulletHead.png" id="4_bullet_tex"]
+
+[resource]
+script = ExtResource("1")
+weapon_name = "M4A1"
+damage = 45
+fire_rate = 0.13
+magazine_size = 30
+reload_time = 2.0
+bullet_spread = 0.05
+anim_prefix = "M4"
+is_two_handed = true
+bullet_knockback = 10.0
+shake_intensity = 1.5
+shake_duration = 0.06
+ammo_item = ExtResource("3_ammo")
+bullet_texture = ExtResource("4_bullet_tex")
+world_texture = ExtResource("2_icon")

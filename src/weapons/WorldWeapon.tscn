@@ -1,20 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cm8k38gc7l0ao"]
 
-[ext_resource type="Script" path="res://src/weapons/WorldWeapon.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://qaovo2pd0l0k" path="res://src/weapons/WorldWeapon.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://dvh37x2gxt2he" path="res://resources/weapon_ak.tres" id="2_k1fr8"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
 radius = 40.0
 
-[node name="WorldWeapon" type="Area2D"]
+[node name="WorldWeapon" type="Area2D" unique_id=999682082]
 collision_layer = 64
 collision_mask = 2
 script = ExtResource("1_script")
+weapon_resource = ExtResource("2_k1fr8")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1772243802]
 shape = SubResource("CircleShape2D_pickup")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-centered = true
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1597602901]
 
-[node name="Label" type="Label" parent="."]
-position = Vector2(0, -50)
+[node name="Label" type="Label" parent="." unique_id=714491682]
+offset_top = -50.0
+offset_bottom = -50.0

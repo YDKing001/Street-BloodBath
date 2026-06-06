@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponBase" format=3]
+
+[ext_resource type="Script" uid="uid://dme10jt5xphp6" path="res://src/weapons/WeaponBase.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/SG.png" id="2_icon"]
+[ext_resource type="Resource" path="res://resources/items/shotgun_ammo.tres" id="3_ammo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/SGbulletHead.png" id="4_bullet_tex"]
+
+[resource]
+script = ExtResource("1")
+script_path = "res://src/weapons/WeaponShotgun.gd"
+weapon_name = "霰弹枪"
+damage = 10
+fire_rate = 0.5
+magazine_size = 6
+reload_time = 0.7
+bullet_speed = 1200.0
+bullet_spread = 0.15
+anim_prefix = "SG"
+is_two_handed = true
+bullet_knockback = 20.0
+shake_intensity = 3.0
+shake_duration = 0.08
+ammo_item = ExtResource("3_ammo")
+bullet_texture = ExtResource("4_bullet_tex")
+world_texture = ExtResource("2_icon")

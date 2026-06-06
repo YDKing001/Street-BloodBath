@@ -17,6 +17,7 @@ var is_dead: bool = false
 var _walking: bool = false
 var _foot_timer: float = 0
 var _aim_dir: Vector2 = Vector2(1, 0)
+var _shoot_triggered: bool = false
 const FOOTSTEP_INTERVAL: float = 0.35
 
 var backpack: Array = []
@@ -108,12 +109,16 @@ func _physics_process(_delta: float) -> void:
 
 	if Input.is_action_pressed("shoot") and weapon and not _ui_open():
 		var mp: Vector2 = weapon.get_muzzle_pos() if weapon.has_method("get_muzzle_pos") else muzzle_marker.global_position
-		weapon.shoot(faction, mp, aim_dir)
-		anim.play_shoot(aim_dir)
-	elif input_dir.length() > 0.1:
-		anim.play_walk(input_dir)
+		if _shoot_triggered:
+			weapon.shoot(faction, mp, aim_dir)
+			anim.play_shoot(aim_dir)
 	else:
-		anim.play_idle()
+		_shoot_triggered = false
+	if not Input.is_action_pressed("shoot"):
+		if input_dir.length() > 0.1:
+			anim.play_walk(input_dir)
+		else:
+			anim.play_idle()
 
 	if Input.is_action_just_pressed("reload") and weapon:
 		weapon.reload()
@@ -128,6 +133,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
 		LockOnManager.try_toggle_lock(get_global_mouse_position())
+
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if _ui_open():
+			return
+		if crosshair.try_show_aim():
+			_shoot_triggered = true
+		return
 
 	if event.is_action_pressed("interact") and weapon and weapon.weapon_data and not _near_interactable():
 		if _just_picked_up:
@@ -189,6 +201,8 @@ func die() -> void:
 		return
 	is_dead = true
 	AudioManager.play("player_death", global_position, 0.0, false)
+	if crosshair and crosshair.has_method("enter_ui_mode"):
+		crosshair.enter_ui_mode()
 	collision_layer = 0
 	collision_mask = 0
 	$HurtBox.set_deferred("monitoring", false)
@@ -301,6 +315,7 @@ func _use_item(slot_index: int) -> void:
 				if current < capacity:
 					var add = min(item.restore_ammo, capacity - current)
 					weapon.current_ammo += add
+					weapon.can_shoot = true
 					weapon.ammo_changed.emit(weapon.current_ammo, capacity)
 					_remove_item(slot_index, 1)
 		ItemData.ItemType.ARMOR:
@@ -339,11 +354,12 @@ func _use_item_qty(slot_index: int, qty: int) -> void:
 				var bullets_used = min(bullet_total, need)
 				var ammo_used = int(ceil(bullets_used / float(item.restore_ammo)))
 				weapon.current_ammo += bullets_used
+				weapon.can_shoot = true
 				weapon.ammo_changed.emit(weapon.current_ammo, capacity)
 				qty = ammo_used
 	_remove_item(slot_index, qty)
 
-func pickup_weapon(data: WeaponBase) -> void:
+func pickup_weapon(data: WeaponBase, saved_ammo: int = -1) -> void:
 	if data == null:
 		return
 	_just_picked_up = true
@@ -360,18 +376,24 @@ func pickup_weapon(data: WeaponBase) -> void:
 	item.weapon_data = data
 	item.icon = data.world_texture
 	_equip_weapon(item)
+	if saved_ammo >= 0 and weapon:
+		weapon.current_ammo = saved_ammo
+		weapon.can_shoot = saved_ammo > 0
+		weapon.ammo_changed.emit(weapon.current_ammo, weapon.weapon_data.magazine_size)
 
 
 func _drop_weapon(data: WeaponBase, pos: Vector2) -> void:
 	var pickup_tscn: PackedScene = load("res://src/weapons/WorldWeapon.tscn")
 	var pickup: Area2D = pickup_tscn.instantiate()
 	pickup.weapon_resource = data
+	pickup.saved_ammo = weapon.current_ammo if weapon else -1
 	pickup.global_position = pos
 	get_tree().current_scene.add_child(pickup)
 
 
 func _equip_weapon(item: ItemData) -> void:
-	weapon = load("res://src/weapons/Pistol.gd").new()
+	var script_path: String = item.weapon_data.script_path if item.weapon_data else ""
+	weapon = load(script_path if script_path else "res://src/weapons/Pistol.gd").new()
 	if item.weapon_data:
 		weapon.weapon_data = item.weapon_data
 	else:
@@ -385,24 +407,38 @@ func _equip_weapon(item: ItemData) -> void:
 	weapon.shot_fired.connect(crosshair.add_spread)
 	weapon.shot_fired.connect(gun_fx.show_tracer)
 	weapon.shot_fired.connect(gun_fx.show_muzzle_flash)
-	weapon.current_ammo = 0
+	weapon.shot_fired.connect(_on_shot_shake)
+	weapon.current_ammo = item.stored_ammo if item.stored_ammo >= 0 else 0
 	equipment["weapon"] = item
 	weapon.ammo_changed.emit(0, weapon.weapon_data.magazine_size)
 	if weapon.weapon_data:
 		anim.weapon_prefix = weapon.weapon_data.anim_prefix
 	equipment_changed.emit("weapon")
 
-func _take_ammo(count: int) -> int:
+func _take_ammo(count: int, ammo_item: ItemData = null) -> int:
 	var remaining = count
 	for i in range(backpack_size):
 		if remaining <= 0:
 			break
 		var slot = backpack[i]
 		if slot != null and slot.item is ItemData and slot.item.item_type == ItemData.ItemType.AMMO:
+			if ammo_item and slot.item != ammo_item:
+				continue
 			var take = min(slot.quantity, remaining)
 			_remove_item(i, take)
 			remaining -= take
 	return count - remaining
+
+
+func _has_reserve_ammo(ammo_item: ItemData = null) -> bool:
+	for i in range(backpack_size):
+		var slot = backpack[i]
+		if slot != null and slot.item is ItemData and slot.item.item_type == ItemData.ItemType.AMMO:
+			if ammo_item and slot.item != ammo_item:
+				continue
+			return true
+	return false
+
 
 func _unequip(slot_type: String) -> void:
 	if not equipment.has(slot_type):
@@ -417,8 +453,11 @@ func _unequip(slot_type: String) -> void:
 					weapon.shot_fired.disconnect(crosshair.add_spread)
 				if weapon.shot_fired.is_connected(gun_fx.show_tracer):
 					weapon.shot_fired.disconnect(gun_fx.show_tracer)
-			if weapon and weapon.shot_fired.is_connected(gun_fx.show_muzzle_flash):
-				weapon.shot_fired.disconnect(gun_fx.show_muzzle_flash)
+				if weapon.shot_fired.is_connected(gun_fx.show_muzzle_flash):
+					weapon.shot_fired.disconnect(gun_fx.show_muzzle_flash)
+				if weapon.shot_fired.is_connected(_on_shot_shake):
+					weapon.shot_fired.disconnect(_on_shot_shake)
+			item.stored_ammo = weapon.current_ammo
 			weapon.queue_free()
 			weapon = null
 			anim.weapon_prefix = ""
@@ -437,6 +476,13 @@ func _unequip(slot_type: String) -> void:
 
 func _restore_enemies() -> void:
 	GameState.apply_to_enemies()
+
+
+func _on_shot_shake(_muzzle_pos: Vector2, _dir: Vector2) -> void:
+	if weapon and weapon.weapon_data:
+		$Camera2D.apply_shake(weapon.weapon_data.shake_intensity, weapon.weapon_data.shake_duration)
+	else:
+		$Camera2D.apply_shake(1.0, 0.05)
 
 
 func _on_ammo_changed(_current: int, _max_ammo: int) -> void:

@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://nftbp85pdkhj"]
+
+[ext_resource type="Script" uid="uid://chjl7wvucdrxl" path="res://src/level/AmmoCrate.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dds0au2t8ruii" path="res://assets/sprites/AKbullet.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/items/ak_ammo.tres" id="3_ammo"]
+
+[sub_resource type="RectangleShape2D" id="RectShape"]
+size = Vector2(70, 57)
+
+[node name="AmmoCrate" type="Node2D" unique_id=1597207607]
+script = ExtResource("1_script")
+ammo_resource = ExtResource("3_ammo")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1556314847]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("2_tex")
+
+[node name="Label" type="Label" parent="." unique_id=233572718]
+self_modulate = Color(0.8291212, 0.27284625, 0.09987564, 1)
+offset_left = -30.0
+offset_top = -52.0
+offset_right = 30.0
+offset_bottom = -34.0
+theme_override_font_sizes/font_size = 20
+text = "E"
+horizontal_alignment = 1
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=146499038]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=1203170948]
+position = Vector2(0, -0.5)
+shape = SubResource("RectShape")
+
+[node name="InteractArea" type="Area2D" parent="." unique_id=327211614]
+collision_layer = 0
+collision_mask = 2

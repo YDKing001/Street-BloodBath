@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/level/M4AmmoCrate.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/M4bullet.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/items/m4a1_ammo.tres" id="3_ammo"]
+
+[sub_resource type="RectangleShape2D" id="RectShape"]
+size = Vector2(70, 57)
+
+[node name="M4AmmoCrate" type="Node2D"]
+script = ExtResource("1_script")
+ammo_resource = ExtResource("3_ammo")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("2_tex")
+
+[node name="Label" type="Label" parent="."]
+self_modulate = Color(0.83, 0.27, 0.1, 1)
+offset_left = -30.0
+offset_top = -52.0
+offset_right = 30.0
+offset_bottom = -34.0
+theme_override_font_sizes/font_size = 20
+text = "E"
+horizontal_alignment = 1
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -0.5)
+shape = SubResource("RectShape")
+
+[node name="InteractArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2

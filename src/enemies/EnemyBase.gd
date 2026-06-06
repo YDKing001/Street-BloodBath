@@ -39,6 +39,7 @@ var _mflash: GPUParticles2D
 var _mlight: PointLight2D
 var _hit_player: AudioStreamPlayer2D
 var _stun_timer: Timer
+var _last_attacker_pos: Vector2 = Vector2.ZERO
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -48,6 +49,8 @@ var bullet_scene: PackedScene = preload("res://src/bullets/Bullet.tscn")
 var shell_scene: PackedScene = preload("res://src/weapons/Shell.tscn")
 var loot_bag_scene: PackedScene = preload("res://src/level/EnemyLootBag.tscn")
 var blood_scene: PackedScene = preload("res://src/level/BloodDecal.tscn")
+const WALL_BLOOD_TEX := preload("res://assets/sprites/blood_splatter_wall.png")
+const DROP_BLOOD_TEX := preload("res://assets/sprites/bloodDrop.png")
 var blood_particles_scene: PackedScene = preload("res://src/effects/BloodParticles.tscn")
 var bubble_scene: PackedScene = preload("res://src/dialogue/DialogueBubble.tscn")
 
@@ -398,6 +401,7 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 	var kb_dir: Vector2 = Vector2.ZERO
 	if attacker_pos != Vector2.ZERO:
 		kb_dir = (global_position - attacker_pos).normalized()
+		_last_attacker_pos = attacker_pos
 
 	if kb_dir != Vector2.ZERO:
 		position += kb_dir * knockback_force
@@ -457,6 +461,8 @@ func _cleanup() -> void:
 	blood.global_position = global_position
 	get_tree().current_scene.add_child(blood)
 
+	_spawn_environment_blood()
+
 	var bag: Area2D = loot_bag_scene.instantiate()
 	bag.global_position = global_position
 	bag.money_amount = money_drop
@@ -473,3 +479,66 @@ func _cleanup() -> void:
 
 	await get_tree().create_timer(2.0).timeout
 	queue_free()
+
+
+# ========== 环境溅血 ==========
+
+func _spawn_environment_blood() -> void:
+	var dir := Vector2.RIGHT
+	if _last_attacker_pos != Vector2.ZERO:
+		dir = (global_position - _last_attacker_pos).normalized()
+	else:
+		dir = Vector2.RIGHT.rotated(randf() * TAU)
+
+	var base_angle := dir.angle()
+	var cone_half := deg_to_rad(60.0)
+	var space := get_world_2d().direct_space_state
+	var scene := get_tree().current_scene
+
+	# 墙壁血迹射线 12~16 条，长度 40~72
+	var wall_count := randi_range(12, 16)
+	for _i in range(wall_count):
+		var a := base_angle + randf_range(-cone_half, cone_half)
+		var ray_dir := Vector2.RIGHT.rotated(a)
+		var length := randf_range(40.0, 72.0)
+		var query := PhysicsRayQueryParameters2D.create(global_position, global_position + ray_dir * length, 1)
+		query.exclude = [self]
+		var result := space.intersect_ray(query)
+		if result.is_empty():
+			continue
+
+		var sprite := Sprite2D.new()
+		sprite.global_position = result.position
+		sprite.texture = WALL_BLOOD_TEX
+		sprite.scale = Vector2.ONE * randf_range(0.2, 0.5)
+		sprite.rotation = randf_range(0, TAU)
+		sprite.modulate.a = randf_range(0.7, 0.9)
+		sprite.z_index = 10
+		scene.add_child(sprite)
+
+		var tw := sprite.create_tween()
+		tw.tween_interval(randf_range(3.0, 6.0))
+		tw.tween_property(sprite, "modulate:a", 0.0, 2.0)
+		tw.tween_callback(sprite.queue_free)
+
+	# 地面小血点 10~16 个，散布 ±40
+	var drop_count := randi_range(10, 16)
+	for _i in range(drop_count):
+		var a := base_angle + randf_range(-cone_half, cone_half)
+		var ray_dir := Vector2.RIGHT.rotated(a)
+		var dist := randf_range(24.0, 48.0)
+		var pos := global_position + ray_dir * dist + Vector2(randf_range(-40, 40), randf_range(-40, 40))
+
+		var sprite := Sprite2D.new()
+		sprite.global_position = pos
+		sprite.texture = DROP_BLOOD_TEX
+		sprite.scale = Vector2.ONE * randf_range(0.15, 0.4)
+		sprite.rotation = randf_range(0, TAU)
+		sprite.modulate.a = randf_range(0.7, 0.9)
+		sprite.z_index = -1
+		scene.add_child(sprite)
+
+		var tw := sprite.create_tween()
+		tw.tween_interval(randf_range(3.0, 6.0))
+		tw.tween_property(sprite, "modulate:a", 0.0, 2.0)
+		tw.tween_callback(sprite.queue_free)

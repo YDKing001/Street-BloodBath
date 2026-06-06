@@ -43,7 +43,7 @@ func register_enemy(enemy: Node2D) -> void:
 func unregister_enemy(enemy: Node2D) -> void:
 	_enemies.erase(enemy)
 	if locked_target == enemy:
-		clear_lock()
+		_on_target_lost()
 
 
 func try_toggle_lock(mouse_pos: Vector2) -> void:
@@ -82,10 +82,21 @@ func get_aim_dir(from: Vector2) -> Vector2:
 	return Vector2.ZERO
 
 
+func _on_target_lost() -> void:
+	# 当前目标失效时，自动寻找准心附近的下一个敌人
+	var mouse_pos := get_viewport().get_mouse_position()
+	locked_target = find_best_target(mouse_pos)
+	if locked_target:
+		_marker.visible = true
+		_update_marker()
+	else:
+		clear_lock()
+
+
 func _process(_delta: float) -> void:
 	if locked_target:
 		if not is_instance_valid(locked_target) or locked_target.is_queued_for_deletion() or locked_target.get("is_dying") == true:
-			clear_lock()
+			_on_target_lost()
 			return
 		var dist := _marker.global_position.distance_to(locked_target.global_position)
 		if dist > 1200.0:

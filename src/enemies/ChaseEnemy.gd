@@ -34,7 +34,7 @@ const STUCK_WINDOW: float = 0.8
 const STUCK_THRESHOLD: float = 8.0
 const PUSH_COOLDOWN: float = 10.0
 const PUSH_TIME: float = 0.4
-const PUSH_SPEED: float = 1.8
+const PUSH_SPEED: float = 1.0
 const FALLBACK_TIME: float = 0.5
 const SQUEEZE_THRESHOLD: float = 1.0
 const SCAN_RANGE: float = 30.0
@@ -269,10 +269,22 @@ func _handle_push(delta: float) -> bool:
 		_is_pushing = false
 		return false
 
+	var last_safe := global_position
 	velocity = _push_dir * move_speed * PUSH_SPEED
 	anim.update_facing(velocity, _push_dir)
 	anim.play_walk(_push_dir)
 	move_and_slide()
+	# 穿透检测：推入墙体则回退到安全位置
+	var space := get_world_2d().direct_space_state
+	var sq := PhysicsShapeQueryParameters2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = 10.0
+	sq.shape = shape
+	sq.transform = Transform2D(0.0, global_position)
+	sq.collision_mask = 1
+	sq.exclude = [self]
+	if not space.intersect_shape(sq).is_empty():
+		global_position = last_safe
 	return true
 
 
@@ -321,7 +333,7 @@ func _trigger_push(cur_dir: Vector2) -> void:
 	_is_pushing = true
 
 
-# ========== 挤压脱困 ==========
+# ========== 挤压脱困（带墙体碰撞检测的传送） ==========
 
 func _check_squeeze(delta: float) -> void:
 	var count := get_slide_collision_count()
@@ -329,23 +341,78 @@ func _check_squeeze(delta: float) -> void:
 		_squeeze_timer += delta
 		if _squeeze_timer >= SQUEEZE_THRESHOLD:
 			_squeeze_timer = 0.0
-			var sp := get_world_2d().direct_space_state
-			var found := false
-			for _i in range(10):
-				var offset := Vector2(randf_range(-40, 40), randf_range(-40, 40))
-				var test_pos := global_position + offset
-				var query := PhysicsRayQueryParameters2D.create(global_position, test_pos, 1)
-				query.exclude = [self]
-				if sp.intersect_ray(query).is_empty():
-					global_position = test_pos
-					found = true
-					break
-			if not found:
-				global_position += Vector2(0, -50)
+			_try_squeeze_teleport()
 	else:
 		_squeeze_timer -= delta * 2.0
 		if _squeeze_timer < 0.0:
 			_squeeze_timer = 0.0
+
+
+func _try_squeeze_teleport() -> void:
+	var space := get_world_2d().direct_space_state
+	var shape := CircleShape2D.new()
+	shape.radius = 8.0
+
+	# 螺旋搜索：20px → 200px，步长 20px，每圈 8 次随机偏移
+	var radius := 20.0
+	while radius <= 200.0:
+		for _t in range(8):
+			if _try_teleport_pos(space, shape, radius):
+				return
+		radius += 20.0
+
+	# 保底：强制推离
+	_squeeze_force_push()
+
+	# 扩大搜索：220px → 300px，每圈 12 次
+	radius = 220.0
+	while radius <= 300.0:
+		for _t in range(12):
+			if _try_teleport_pos(space, shape, radius):
+				return
+		radius += 20.0
+
+
+func _try_teleport_pos(space: PhysicsDirectSpaceState2D, shape: CircleShape2D, radius: float) -> bool:
+	var angle := randf() * TAU
+	var test_pos := global_position + Vector2.RIGHT.rotated(angle) * radius
+
+	# 条件1：目标位置不与墙体层(1)重叠（ShapeQuery 检测）
+	var shape_query := PhysicsShapeQueryParameters2D.new()
+	shape_query.shape = shape
+	shape_query.transform = Transform2D(0.0, test_pos)
+	shape_query.collision_mask = 1
+	shape_query.exclude = [self]
+	if not space.intersect_shape(shape_query).is_empty():
+		return false
+
+	# 条件2：射线检测当前→目标路径无墙体阻挡
+	var ray_query := PhysicsRayQueryParameters2D.create(global_position, test_pos, 1)
+	ray_query.exclude = [self]
+	if not space.intersect_ray(ray_query).is_empty():
+		return false
+
+	global_position = test_pos
+	return true
+
+
+func _squeeze_force_push() -> void:
+	var blocked_sum := Vector2.ZERO
+	var blocked_count := 0
+	var space := get_world_2d().direct_space_state
+	for deg in range(0, 360, int(SCAN_STEP)):
+		var rad := deg_to_rad(float(deg))
+		var scan_dir := Vector2.RIGHT.rotated(rad)
+		var query := PhysicsRayQueryParameters2D.create(global_position, global_position + scan_dir * SCAN_RANGE, 1)
+		query.exclude = [self]
+		if not space.intersect_ray(query).is_empty():
+			blocked_sum += scan_dir
+			blocked_count += 1
+
+	if blocked_count > 0:
+		global_position += -(blocked_sum.normalized()) * 30.0
+	else:
+		global_position += Vector2(0, -50)
 
 
 # ========== 状态切换 ==========

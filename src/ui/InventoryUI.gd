@@ -371,15 +371,12 @@ func close_inventory() -> void:
 
 
 func _hide_crosshair() -> void:
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	var ch = get_tree().get_first_node_in_group("crosshair")
-	if ch:
-		ch.hide()
+	if ch and ch.has_method("enter_ui_mode"):
+		ch.enter_ui_mode()
 
 
 func _show_crosshair() -> void:
-	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 	var ch = get_tree().get_first_node_in_group("crosshair")
-	if ch:
-		ch.show()
+	if ch and ch.has_method("enter_game_mode"):
+		ch.enter_game_mode()

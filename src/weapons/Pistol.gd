@@ -23,6 +23,7 @@ var ammo_supplier: Node2D
 var muzzle: Marker2D
 var _muzzle_flash: GPUParticles2D
 var _muzzle_light: PointLight2D
+var _empty_cooldown: float = 0.0
 const SHELL_SCENE = preload("res://src/weapons/Shell.tscn")
 
 signal ammo_changed(current: int, max_ammo: int)
@@ -95,6 +96,11 @@ func _ready() -> void:
 	muzzle.add_child(_muzzle_light)
 
 
+func _process(delta: float) -> void:
+	if _empty_cooldown > 0.0:
+		_empty_cooldown -= delta
+
+
 func update_muzzle(dir: Vector2) -> void:
 	if muzzle:
 		muzzle.position = dir * 28.0
@@ -130,6 +136,9 @@ func shoot(faction: String, _muzzle_pos: Vector2, dir: Vector2) -> void:
 	bullet.shooter_faction = faction
 	bullet.shooter = get_parent()
 	bullet.knockback = weapon_data.bullet_knockback
+	if weapon_data.bullet_texture:
+		bullet.get_node("Sprite2D").texture = weapon_data.bullet_texture
+	bullet.get_node("Sprite2D").rotation = dir.angle()
 
 	if weapon_data.bullet_spread > 0:
 		var spread_rad: float = deg_to_rad(weapon_data.bullet_spread)
@@ -180,12 +189,20 @@ func _eject_shell(muzzle_pos: Vector2, dir: Vector2) -> void:
 
 
 func reload() -> void:
-	if is_reloading or current_ammo == weapon_data.magazine_size:
-		return
 	_start_reload()
 
 
 func _start_reload() -> void:
+	if is_reloading or current_ammo == weapon_data.magazine_size:
+		return
+	var ammo_item: ItemData = weapon_data.ammo_item if weapon_data else null
+	# 无后备弹药：播放空仓音效（有冷却），不锁死 can_shoot
+	if ammo_supplier and ammo_supplier.has_method("_has_reserve_ammo"):
+		if not ammo_supplier._has_reserve_ammo(ammo_item):
+			if _empty_cooldown <= 0.0:
+				AudioManager.play("empty_magazine", global_position, 0.0, false)
+				_empty_cooldown = 0.5
+			return
 	is_reloading = true
 	can_shoot = false
 	var reload_sfx: String = "reload"
@@ -198,9 +215,9 @@ func _start_reload() -> void:
 	var needed = capacity - current_ammo
 	var got = 0
 	if ammo_supplier and ammo_supplier.has_method("_take_ammo"):
-		got = ammo_supplier._take_ammo(needed)
+		got = ammo_supplier._take_ammo(needed, ammo_item)
 	current_ammo += got
 	is_reloading = false
-	can_shoot = true
+	can_shoot = current_ammo > 0
 	ammo_changed.emit(current_ammo, capacity)
 	reload_finished.emit()

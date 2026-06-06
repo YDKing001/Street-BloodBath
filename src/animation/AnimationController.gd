@@ -49,15 +49,12 @@ func dir8_from_vec(d: Vector2) -> String:
 		7: return "rightup"
 	return "down"
 
-func update_facing(move_dir: Vector2, aim_dir: Vector2) -> void:
+func update_facing(move_dir: Vector2, _aim_dir: Vector2) -> void:
 	if move_dir.length() > 0.1:
 		_facing = lr_from_vec(move_dir)
 		_facing_4dir = dir4_from_vec(move_dir)
 		_facing_8dir = dir8_from_vec(move_dir)
-	elif aim_dir.length() > 0:
-		_facing = lr_from_vec(aim_dir)
-		_facing_4dir = dir4_from_vec(aim_dir)
-		_facing_8dir = dir8_from_vec(aim_dir)
+	# 静止时保持最后移动方向，不跟随准心/鼠标
 
 
 # ========== 镜像/回退工具 ==========
@@ -291,6 +288,6 @@ func facing() -> String:
 
 func _on_finished() -> void:
 	var anim = sprite.animation
-	if anim.begins_with("be_shot") or anim.begins_with("huandan") or anim.begins_with("fangun") or anim.begins_with("AKreload"):
+	if anim.begins_with("be_shot") or anim.begins_with("huandan") or anim.begins_with("fangun") or anim.contains("reload"):
 		_locked = false
 		unlocked.emit()

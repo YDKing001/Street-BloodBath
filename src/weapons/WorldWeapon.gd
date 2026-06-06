@@ -6,6 +6,7 @@ extends Area2D
 @export var bob_speed: float = 2.0
 @export var sprite_scale: float = 0.3
 
+var saved_ammo: int = -1
 var _near: bool = false
 var _player: Node2D = null
 var _base_y: float
@@ -46,5 +47,5 @@ func _on_exit(body: Node2D) -> void:
 
 func _input(event: InputEvent) -> void:
 	if _near and event.is_action_pressed("interact") and _player:
-		_player.pickup_weapon(weapon_resource)
+		_player.pickup_weapon(weapon_resource, saved_ammo)
 		queue_free()

@@ -1,7 +1,7 @@
 # src/level/TimeSlider.gd — 时间滑动条（测试用）
 extends CanvasLayer
 
-var _dragging: bool = false
+# _dragging removed — unused
 
 @onready var slider: HSlider = $Panel/Slider
 @onready var label: Label = $Panel/Label
@@ -22,7 +22,7 @@ func _ready() -> void:
 func _on_slider_changed(value: float) -> void:
 	var m: int = int(value)
 	TimeManager.game_minute = m
-	var tod: int = TimeManager.TimeOfDay.NOON
+	var tod: TimeManager.TimeOfDay = TimeManager.TimeOfDay.NOON
 	if m >= 360 and m < 720:
 		tod = TimeManager.TimeOfDay.MORNING
 	elif m >= 720 and m < 1080:
