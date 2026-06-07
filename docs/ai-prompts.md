@@ -4,21 +4,53 @@
 
 ---
 
-## 一、主角（白人男性，年轻矫健）
+## 一、主角空手站立（4行×4列，4方向）
 
 **EN:**
 ```
-192x196 pixel art sprite sheet, top-down 45-degree view,
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down 45-degree view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
 young athletic Caucasian male, short neat brown hair, determined expression,
 dark grey tactical jacket, white crew neck t-shirt, dark blue slim jeans,
-pure black sneakers (#1a1a1a, no green tint), black gun holster on right hip,
-2-heads-tall, NES limited palette, clean hard pixel edges,
-solid magenta background (RGB 255,0,255), no gradient,
-4px magenta gap between frames, all frames same character.
+pure black sneakers (#1a1a1a, no green tint), black gun holster on right hip.
+Unarmed, hands at sides, neutral standing pose.
+
+Row 1 (top): stand facing UP (rear view, back of jacket visible, holster on right hip, short legs, body taller than legs), 1 idle frame,
+Row 2: stand facing DOWN (front view, face and chest fully visible, hands at sides, short legs, body taller than legs), 1 idle frame,
+Row 3: stand facing RIGHT (right profile, side view, holster clearly visible on right hip, short legs, body taller than legs — mirror to LEFT), 1 idle frame,
+Row 4 (bottom): stand facing DOWN-RIGHT (diagonal toward bottom-right, body at 45° angle, short legs, body taller than legs — mirror to DOWN-LEFT), 1 idle frame.
 ```
 
 **ZH:**
-> 192×196像素精灵序列帧表，斜45度顶视角，年轻矫健白人男性，棕色短发利落神情坚毅，深灰色战术夹克，内搭白色圆领T恤，深蓝色修身牛仔裤，黑色运动鞋，右腰黑色枪套，二头身比例，NES红白机配色，硬像素边缘，品红纯色背景（RGB 255,0,255），帧间4px品红间隔，全帧同一角色。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。徒手无武器，双手自然垂于两侧，中立站立姿态。行1（顶行）向上站立（背面，夹克背面可见，枪套在右腰，短腿，身体比腿长），1帧待机；行2向下站立（正面，面部和胸部完全可见，双手垂于两侧，短腿，身体比腿长），1帧待机；行3向右站立（右侧影，侧面可见，枪套清晰可见于右腰，短腿，身体比腿长——镜像得左），1帧待机；行4（底行）向右下站立（斜向右下，身体呈45°，短腿，身体比腿长——镜像得左下），1帧待机。
+
+---
+
+## 二、主角空手行走（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), EXACTLY 4 frames per row, same character throughout,
+top-down 45-degree view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+young athletic Caucasian male, short neat brown hair, determined expression,
+dark grey tactical jacket, white crew neck t-shirt, dark blue slim jeans,
+pure black sneakers (#1a1a1a, no green tint), black gun holster on right hip.
+Unarmed, hands swinging naturally at sides, body slightly leaned forward in walking motion.
+
+Row 1 (top): walk facing UP (rear view, keep overall character height compact so feet fit in frame), 4 frame walk cycle: frame1 - left foot forward, frame2 - feet together, frame3 - right foot forward, frame4 - feet together.
+Row 2: walk facing DOWN (front view), 4 frame walk cycle: frame1 - right foot forward, frame2 - feet together, frame3 - left foot forward, frame4 - feet together.
+Row 3: walk facing RIGHT (right profile, holster visible — mirror to LEFT), 4 frame walk cycle: frame1 - right foot forward legs apart, frame2 - feet together, frame3 - left foot forward legs apart, frame4 - feet together.
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal — mirror to DOWN-LEFT), 4 frame walk cycle: frame1 - right foot diagonally forward legs apart, frame2 - feet together, frame3 - left foot diagonally forward legs apart, frame4 - feet together.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），每行严格4帧，全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。徒手无武器，双手自然摆动，身体微前倾呈行走动态。行1（顶行）向上行走（背面，保持整体高度紧凑确保脚不被裁），4帧行走循环：帧1左脚前迈，帧2双脚并拢，帧3右脚前迈，帧4双脚并拢。行2向下行走（正面），4帧行走循环：帧1右脚前迈，帧2双脚并拢，帧3左脚前迈，帧4双脚并拢。行3向右行走（右侧影，枪套可见——镜像得左），4帧行走循环：帧1右脚前迈双腿分开，帧2双脚并拢，帧3左脚前迈双腿分开，帧4双脚并拢。行4（底行）向右下行走（斜向——镜像得左下），4帧行走循环：帧1右脚斜向前迈双腿分开，帧2双脚并拢，帧3左脚斜向前迈双腿分开，帧4双脚并拢。
 
 ---
 
@@ -1126,10 +1158,10 @@ all-black metal receiver and barrel, black polymer handguard with heat shield,
 collapsible black stock, straight black magazine, vertical foregrip under handguard.
 Carbine held diagonally across body like "/" from right shoulder to left hip.
 
-Row 1 (top): walk facing UP (rear view, carbine held low-ready, barrel points up and away, only muzzle tip and stock visible — body blocks middle of rifle), 4 walk frames,
-Row 2: walk facing DOWN (front view, carbine held low-ready horizontal across waist, magazine centered), 4 walk frames,
-Row 3: walk facing RIGHT (right profile, carbine held low-ready pointing forward-right, full rifle visible in side view — mirror to LEFT), 4 walk frames,
-Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, carbine held low-ready at 45° angle across body — mirror to DOWN-LEFT), 4 walk frames.
+Row 1 (top): walk facing UP (rear view, carbine held low-ready, barrel points up and away, only muzzle tip and stock visible — body blocks middle of rifle, keep the overall character height compact so feet fit in frame), 4 walk frames: frame1 - left foot steps forward, frame2 - feet together, frame3 - right foot steps forward, frame4 - feet together,
+Row 2: walk facing DOWN (front view, carbine held low-ready horizontal across waist, magazine centered), 4 walk frames: frame1 - right foot steps forward, frame2 - feet together, frame3 - left foot steps forward, frame4 - feet together,
+Row 3: walk facing RIGHT (right profile, carbine held low-ready pointing forward-right, full rifle visible in side view, legs foreshortened from top-down angle keeping thighs visible and upper body prominent, pronounced walk stride with feet clearly apart and alternating — mirror to LEFT), 4 walk frames: frame1 - right foot strides forward, legs wide apart, weight shifted, frame2 - left foot meets right, legs closer, frame3 - left foot strides forward, legs wide apart, frame4 - right foot meets left, legs closer,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, carbine held low-ready at 45° angle across body, legs foreshortened from top-down diagonal angle keeping thighs visible and upper body prominent, pronounced diagonal walk stride with feet clearly apart and alternating — mirror to DOWN-LEFT), 4 walk frames: frame1 - right foot strides forward diagonally, legs wide apart, frame2 - left foot meets right, legs closer, frame3 - left foot strides forward diagonally, legs wide apart, frame4 - right foot meets left, legs closer.
 ```
 
 **ZH:**

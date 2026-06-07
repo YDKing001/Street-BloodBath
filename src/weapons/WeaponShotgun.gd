@@ -29,6 +29,7 @@ var muzzle: Marker2D
 var _muzzle_flash: GPUParticles2D
 var _muzzle_light: PointLight2D
 var _empty_cooldown: float = 0.0
+var _reload_cycle: int = 0
 const SHELL_SCENE = preload("res://src/weapons/Shell.tscn")
 
 signal ammo_changed(current: int, max_ammo: int)
@@ -279,16 +280,21 @@ func start_reload() -> void:
 				_empty_cooldown = 0.5
 			return
 
+	_reload_cycle += 1
+	var my_cycle: int = _reload_cycle
 	is_reloading = true
 	can_shoot = false
 	AudioManager.play("SG_reload", global_position, 0.0, false)
 	reload_started.emit(weapon_data.reload_time)
-	_load_shells()
+	_load_shells(my_cycle)
 
 
-func _load_shells() -> void:
+func _load_shells(my_cycle: int) -> void:
 	var ammo_item: ItemData = weapon_data.ammo_item if weapon_data else null
 	while current_ammo < weapon_data.magazine_size and is_reloading:
+		if my_cycle != _reload_cycle:
+			return
+
 		var has_reserve := false
 		if ammo_supplier and ammo_supplier.has_method("_has_reserve_ammo"):
 			has_reserve = ammo_supplier._has_reserve_ammo(ammo_item)
@@ -296,6 +302,8 @@ func _load_shells() -> void:
 			break
 
 		await get_tree().create_timer(weapon_data.reload_time).timeout
+		if my_cycle != _reload_cycle:
+			return
 		if not is_reloading:
 			return
 
@@ -311,7 +319,8 @@ func _load_shells() -> void:
 		if current_ammo < weapon_data.magazine_size and is_reloading:
 			reload_started.emit(weapon_data.reload_time)
 
-	stop_reload()
+	if my_cycle == _reload_cycle:
+		stop_reload()
 
 
 func stop_reload() -> void:

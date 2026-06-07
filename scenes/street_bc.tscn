@@ -226,10 +226,10 @@ offset_bottom = 16.0
 text = "—"
 
 [node name="TrashCan" parent="." unique_id=1309999573 instance=ExtResource("19_da7y7")]
-position = Vector2(873.00006, 494.00003)
+position = Vector2(908.00006, 463)
 
 [node name="StreetLight1" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
-position = Vector2(149, 412)
+position = Vector2(180, 404)
 
 [node name="WindowLightTest4" type="PointLight2D" parent="StreetLight1" unique_id=1239738108]
 visible = false
@@ -242,7 +242,7 @@ script = ExtResource("14_light")
 pulse = true
 
 [node name="StreetLight2" parent="." unique_id=2016835238 instance=ExtResource("19_u6v82")]
-position = Vector2(1068, 416)
+position = Vector2(1163, 388)
 
 [node name="WindowLightTest5" type="PointLight2D" parent="StreetLight2" unique_id=1391051588]
 visible = false
@@ -258,7 +258,7 @@ pulse = true
 position = Vector2(388, 496)
 
 [node name="WorldWeapon" parent="." unique_id=1459379158 instance=ExtResource("21_5h8n5")]
-position = Vector2(51, 432)
+position = Vector2(52, 420)
 
 [node name="WorldWeapon2" parent="." unique_id=520561851 instance=ExtResource("21_5h8n5")]
 position = Vector2(130, 422)

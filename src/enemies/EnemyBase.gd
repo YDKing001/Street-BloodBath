@@ -17,6 +17,7 @@ extends CharacterBody2D
 @export var npc_name: String = ""
 @export var knockback_distance: float = 25.0
 @export var hit_stun_duration: float = 0.15
+@export var attack_windup: float = 0.25
 @export var hit_sounds: Array[AudioStream] = []
 
 var health: int = max_health
@@ -40,6 +41,8 @@ var _mlight: PointLight2D
 var _hit_player: AudioStreamPlayer2D
 var _stun_timer: Timer
 var _last_attacker_pos: Vector2 = Vector2.ZERO
+var _windup_remaining: float = 0.0
+var _windup_active: bool = false
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -194,8 +197,16 @@ func _physics_process(_delta: float) -> void:
 	elif dist <= shoot_range and can_shoot and can_see:
 		velocity = Vector2.ZERO
 		move_and_slide()
-		anim.play_shoot(dir)
-		_shoot()
+		if not _windup_active:
+			_windup_active = true
+			_windup_remaining = attack_windup
+		if _windup_remaining > 0.0:
+			_windup_remaining -= get_physics_process_delta_time()
+			anim.play_idle()
+		else:
+			_windup_active = false
+			anim.play_shoot(dir)
+			_shoot()
 	elif dist <= shoot_range and not can_see:
 		if _lock_move_frames <= 0:
 			var flank = Vector2(-dir.y, dir.x) * _strafe_dir
@@ -316,18 +327,6 @@ func hear_gunshot(_origin: Vector2) -> void:
 	if is_hostile or is_dying:
 		return
 	is_hostile = true
-	if not _has_barked:
-		_has_barked = true
-		var barks: Array = get("combat_barks") if "combat_barks" in self else []
-		if not barks.is_empty() and _bubble == null:
-			var d: DialogueData = DialogueData.new()
-			d.speaker_name = npc_name
-			d.text = barks[randi() % barks.size()]
-			d.next_id = -1
-			_bubble = bubble_scene.instantiate()
-			add_child(_bubble)
-			_bubble.start([d])
-			_bubble.dialogue_finished.connect(_on_dialogue_finished)
 	if _bubble:
 		_bubble.queue_free()
 		_bubble = null
@@ -407,6 +406,8 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 		position += kb_dir * knockback_force
 		velocity = Vector2.ZERO
 		is_stunned = true
+		_windup_active = false
+		_windup_remaining = 0.0
 		_stun_timer.start(hit_stun_duration)
 
 	$BloodParticles.spray(kb_dir if kb_dir != Vector2.ZERO else Vector2(1, 0))

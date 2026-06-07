@@ -24,6 +24,7 @@ var muzzle: Marker2D
 var _muzzle_flash: GPUParticles2D
 var _muzzle_light: PointLight2D
 var _empty_cooldown: float = 0.0
+var _reload_cycle: int = 0
 const SHELL_SCENE = preload("res://src/weapons/Shell.tscn")
 
 signal ammo_changed(current: int, max_ammo: int)
@@ -147,7 +148,7 @@ func shoot(faction: String, _muzzle_pos: Vector2, dir: Vector2) -> void:
 	get_tree().current_scene.add_child(bullet)
 	_eject_shell(mpos, dir)
 	var fire_sfx: String = "pistol"
-	if weapon_data.anim_prefix != "":
+	if weapon_data.anim_prefix != "" and weapon_data.anim_prefix != "PS":
 		fire_sfx = weapon_data.anim_prefix + "_fire"
 	AudioManager.play(fire_sfx, mpos, 0.0, false)
 	shot_fired.emit(mpos, dir)
@@ -192,6 +193,15 @@ func reload() -> void:
 	_start_reload()
 
 
+func stop_reload() -> void:
+	if not is_reloading:
+		return
+	_reload_cycle += 1
+	is_reloading = false
+	can_shoot = current_ammo > 0
+	reload_finished.emit()
+
+
 func _start_reload() -> void:
 	if is_reloading or current_ammo == weapon_data.magazine_size:
 		return
@@ -203,14 +213,18 @@ func _start_reload() -> void:
 				AudioManager.play("empty_magazine", global_position, 0.0, false)
 				_empty_cooldown = 0.5
 			return
+	_reload_cycle += 1
+	var my_cycle: int = _reload_cycle
 	is_reloading = true
 	can_shoot = false
 	var reload_sfx: String = "reload"
-	if weapon_data.anim_prefix != "":
+	if weapon_data.anim_prefix != "" and weapon_data.anim_prefix != "PS":
 		reload_sfx = weapon_data.anim_prefix + "_reload"
 	AudioManager.play(reload_sfx, global_position, 0.0, false)
 	reload_started.emit(weapon_data.reload_time)
 	await get_tree().create_timer(weapon_data.reload_time).timeout
+	if my_cycle != _reload_cycle:
+		return
 	var capacity = weapon_data.magazine_size
 	var needed = capacity - current_ammo
 	var got = 0

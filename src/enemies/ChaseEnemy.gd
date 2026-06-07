@@ -8,6 +8,7 @@ enum State { PATROL, INVESTIGATE, CHASE, RETURN }
 @export var is_sentry: bool = false
 @export var horizontal_only: bool = false
 @export var patrol_range: float = 100.0
+@export var warning_duration: float = 5.0
 
 @export var patrol_barks: Array = []
 @export var combat_barks: Array[String] = ["放下枪！", "放下武器！"]
@@ -20,6 +21,9 @@ var _investigate_wait: float = 0.0
 var _patrol_dir: Vector2 = Vector2.RIGHT
 var _patrol_timer: float = 0.0
 var _bark_cooldown: float = 0.0
+var _skip_combat_bark: bool = false
+var _warning_timer: float = 0.0
+var _warning_active: bool = false
 
 var _stuck_timer: float = 0.0
 var _stuck_pos: Vector2 = Vector2.ZERO
@@ -87,6 +91,19 @@ func _draw() -> void:
 # ========== 巡逻 ==========
 
 func _patrol_update() -> void:
+	# 视觉检测：看到主角持非手枪武器 → 直接进入攻击
+	if not is_sentry:
+		var player = get_tree().get_first_node_in_group("player")
+		if player:
+			var to_player: float = global_position.distance_to(player.global_position)
+			if to_player < detect_range and _can_see_player(player):
+				var pw = player.get("weapon")
+				if pw and pw.weapon_data and pw.weapon_data.weapon_name != "":
+					_warning_active = true
+					_warning_timer = warning_duration
+					_switch_state(State.CHASE)
+					return
+
 	if is_sentry or _bubble:
 		var player = get_tree().get_first_node_in_group("player")
 		if player:
@@ -192,11 +209,29 @@ func _chase_update(delta: float) -> void:
 		_switch_state(State.RETURN)
 		return
 
-	_try_combat_bark()
+	if not _skip_combat_bark:
+		_try_combat_bark()
+	_skip_combat_bark = false
 
 	var dir: Vector2 = (target.global_position - global_position).normalized()
 	anim.update_facing(Vector2.ZERO, dir)
 	muzzle_marker.position = dir * muzzle_distance
+
+	# 警告阶段：给玩家5秒切换武器
+	if _warning_active:
+		var pw = target.get("weapon")
+		if not pw or not pw.weapon_data or pw.weapon_data.weapon_name == "手枪":
+			_warning_active = false
+			_switch_state(State.PATROL)
+			return
+		_warning_timer -= delta
+		if _warning_timer <= 0.0:
+			_warning_active = false
+		else:
+			velocity = Vector2.ZERO
+			move_and_slide()
+			anim.play_idle()
+			return
 
 	var can_see: bool = _can_see_player(target)
 
@@ -212,8 +247,16 @@ func _chase_update(delta: float) -> void:
 	elif to_player <= shoot_range and can_shoot and can_see:
 		velocity = Vector2.ZERO
 		move_and_slide()
-		anim.play_shoot(dir)
-		_shoot()
+		if not _windup_active:
+			_windup_active = true
+			_windup_remaining = attack_windup
+		if _windup_remaining > 0.0:
+			_windup_remaining -= delta
+			anim.play_idle()
+		else:
+			_windup_active = false
+			anim.play_shoot(dir)
+			_shoot()
 	elif to_player <= shoot_range and not can_see:
 		if _lock_move_frames <= 0:
 			var flank = Vector2(-dir.y, dir.x) * _strafe_dir
@@ -421,6 +464,7 @@ func _switch_state(new_state: int) -> void:
 	_state = new_state
 	if new_state != State.CHASE:
 		target = null
+		_warning_active = false
 	if new_state == State.INVESTIGATE:
 		_investigate_wait = 1.5
 	if new_state != State.CHASE:
@@ -435,6 +479,8 @@ func _switch_state(new_state: int) -> void:
 # ========== 其余 ==========
 
 func _try_combat_bark() -> void:
+	if _skip_combat_bark:
+		return
 	if combat_barks.is_empty() or _bubble != null or _bark_cooldown > 0.0:
 		return
 	var d: DialogueData = DialogueData.new()
@@ -454,15 +500,11 @@ func _on_sound_heard(sound_pos: Vector2, _sound_range: float) -> void:
 	var dist: float = global_position.distance_to(sound_pos)
 	if dist > hear_range:
 		return
-	_try_combat_bark()
-	match _state:
-		State.PATROL, State.RETURN:
-			_investigate_pos = sound_pos
-			_switch_state(State.INVESTIGATE)
-		State.INVESTIGATE:
-			if dist < global_position.distance_to(_investigate_pos):
-				_investigate_pos = sound_pos
-				_investigate_wait = 1.5
+	# 听到枪声 → 跳过喊话，直接进入攻击状态
+	_skip_combat_bark = true
+	_investigate_pos = sound_pos
+	if _state != State.CHASE:
+		_switch_state(State.CHASE)
 
 
 func _can_see_player(player: Node2D) -> bool:

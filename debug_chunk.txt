@@ -1,0 +1,12 @@
+Designed for GPUParticles2D, visible size scales with particle life.
+
+---
+
+
+# ========== 🎯 M4A1 武器动画 ==========
+
+## 二十八、主角持 M4A1 站立射击（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid

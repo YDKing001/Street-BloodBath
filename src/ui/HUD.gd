@@ -3,8 +3,6 @@ extends CanvasLayer
 
 @onready var health_label: Label = $Panel/HealthLabel
 @onready var ammo_label: Label = $Panel/AmmoLabel
-@onready var reload_bar: ProgressBar = $Panel/ReloadBar
-@onready var reload_timer: Timer = $ReloadTimer
 @onready var time_label: Label = $Panel/TimeLabel
 @onready var money_label: Label = $Panel/MoneyLabel
 @onready var backpack_btn: Button = $BackpackBtn
@@ -19,7 +17,6 @@ func _ready() -> void:
 	add_to_group("hud")
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	reload_bar.hide()
 	backpack_btn.pressed.connect(_open_backpack)
 
 	armor_label = Label.new()
@@ -59,8 +56,6 @@ func _connect_weapon() -> void:
 	if _player.weapon:
 		if not _player.weapon.ammo_changed.is_connected(_on_ammo_changed):
 			_player.weapon.ammo_changed.connect(_on_ammo_changed)
-			_player.weapon.reload_started.connect(_on_reload_started)
-			_player.weapon.reload_finished.connect(_on_reload_finished)
 		_on_ammo_changed(_player.weapon.current_ammo, _player.weapon.weapon_data.magazine_size)
 	else:
 		ammo_label.text = "弹药: -- / --"
@@ -82,17 +77,6 @@ func _on_health_changed(current: int, max_hp: int) -> void:
 
 func _on_ammo_changed(current: int, max_ammo: int) -> void:
 	ammo_label.text = "弹药: %d / %d" % [current, max_ammo]
-
-func _on_reload_started(reload_time: float) -> void:
-	reload_bar.show()
-	reload_bar.max_value = reload_time
-	reload_bar.value = 0
-	reload_timer.wait_time = reload_time
-	reload_timer.start()
-
-func _on_reload_finished() -> void:
-	reload_bar.hide()
-	reload_timer.stop()
 
 func flash_damage() -> void:
 	damage_flash.visible = true
@@ -158,7 +142,3 @@ func _toggle_backpack() -> void:
 			con.close_panel()
 	else:
 		_open_backpack()
-
-func _process(_delta: float) -> void:
-	if reload_timer.time_left > 0:
-		reload_bar.value = reload_bar.max_value - reload_timer.time_left

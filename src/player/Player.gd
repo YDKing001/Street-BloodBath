@@ -4,7 +4,7 @@ extends CharacterBody2D
 var faction: String = "faction_player"
 
 @export var move_speed: float = 200.0
-@export var sprint_multiplier: float = 2.0
+@export var sprint_multiplier: float = 1.5
 @export var max_health: int = 100
 @export var invincible_time: float = 0.5
 @export var muzzle_distance: float = 28.0
@@ -27,6 +27,14 @@ var helmet_durability: int = 0
 @export var backpack_size: int = 25
 
 var weapon: Node2D
+
+# 换弹进度条
+@export var reload_bar_size: Vector2 = Vector2(28, 28)
+@export var reload_bar_offset: Vector2 = Vector2(10, -50)
+@export var reload_bar_thickness: float = 0.2
+var reload_elapsed: float = 0.0
+var reload_duration: float = 0.0
+var reload_progress: TextureProgressBar
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -59,6 +67,7 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 	money_changed.emit(money)
 	_setup_camera_limits()
+	_setup_reload_progress()
 
 func _setup_camera_limits() -> void:
 	var bg = get_tree().current_scene.get_node_or_null("Bg") as Sprite2D
@@ -71,6 +80,58 @@ func _setup_camera_limits() -> void:
 	cam.limit_top = bg.global_position.y - half.y
 	cam.limit_bottom = bg.global_position.y + half.y
 
+
+func _make_ring_tex(size: int, thickness: int) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var cx: float = float(size) / 2.0
+	var cy: float = float(size) / 2.0
+	var outer_r: float = cx - 1.0
+	var inner_r: float = outer_r - float(thickness)
+	for y in size:
+		for x in size:
+			var dx: float = float(x) - cx
+			var dy: float = float(y) - cy
+			var d: float = sqrt(dx * dx + dy * dy)
+			if d <= outer_r and d >= inner_r:
+				img.set_pixel(x, y, Color(1, 1, 1, 1))
+	return ImageTexture.create_from_image(img)
+
+
+func _setup_reload_progress() -> void:
+	var tex_size: int = max(int(reload_bar_size.x), int(reload_bar_size.y))
+	var thickness: int = max(2, int(tex_size * reload_bar_thickness))
+	var ring_tex: ImageTexture = _make_ring_tex(tex_size, thickness)
+	var rp := TextureProgressBar.new()
+	rp.name = "ReloadProgress"
+	rp.texture_under = ring_tex
+	rp.texture_progress = ring_tex
+	rp.tint_under = Color(1, 1, 1, 0.2)
+	rp.tint_progress = Color(1, 1, 1, 0.9)
+	rp.fill_mode = 4
+	rp.radial_initial_angle = 90.0
+	rp.nine_patch_stretch = false
+	rp.min_value = 0.0
+	rp.max_value = 100.0
+	rp.value = 0.0
+	rp.size = reload_bar_size
+	rp.position = reload_bar_offset
+	rp.visible = false
+	rp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rp.z_index = 50
+	add_child(rp)
+	reload_progress = rp
+
+
+func _process(delta: float) -> void:
+	if is_dead:
+		return
+	if reload_progress and reload_progress.visible:
+		reload_elapsed += delta
+		var p: float = min(reload_elapsed / reload_duration, 1.0)
+		reload_progress.value = p * 100.0
+
+
 func _physics_process(_delta: float) -> void:
 	if is_dead:
 		return
@@ -79,6 +140,9 @@ func _physics_process(_delta: float) -> void:
 	var speed: float = move_speed
 	if Input.is_action_pressed("sprint"):
 		speed *= sprint_multiplier
+		anim.sprite.speed_scale = 1.5
+	else:
+		anim.sprite.speed_scale = 1.0
 	if not Input.is_action_pressed("shoot"):
 		velocity = input_dir.normalized() * speed
 		move_and_slide()
@@ -115,6 +179,10 @@ func _physics_process(_delta: float) -> void:
 	else:
 		_shoot_triggered = false
 	if not Input.is_action_pressed("shoot"):
+		if weapon and weapon.is_reloading and input_dir.length() > 0.1:
+			if weapon.has_method("stop_reload"):
+				weapon.stop_reload()
+			anim.cancel_action()
 		if input_dir.length() > 0.1:
 			anim.play_walk(input_dir)
 		else:
@@ -207,6 +275,10 @@ func die() -> void:
 	collision_mask = 0
 	$HurtBox.set_deferred("monitoring", false)
 	$CollisionShape2D.set_deferred("disabled", true)
+	if reload_progress:
+		reload_progress.visible = false
+		reload_progress.value = 0.0
+		reload_elapsed = 0.0
 	player_died.emit()
 	anim.play_dead()
 	call_deferred("_player_cleanup")
@@ -313,8 +385,7 @@ func _use_item(slot_index: int) -> void:
 				var capacity = weapon.weapon_data.magazine_size
 				var current = weapon.current_ammo
 				if current < capacity:
-					var add = min(item.restore_ammo, capacity - current)
-					weapon.current_ammo += add
+					weapon.current_ammo += 1
 					weapon.can_shoot = true
 					weapon.ammo_changed.emit(weapon.current_ammo, capacity)
 					_remove_item(slot_index, 1)
@@ -488,9 +559,17 @@ func _on_shot_shake(_muzzle_pos: Vector2, _dir: Vector2) -> void:
 func _on_ammo_changed(_current: int, _max_ammo: int) -> void:
 	pass
 
-func _on_reload_started(_reload_time: float) -> void:
+func _on_reload_started(reload_time: float) -> void:
 	AudioManager.play("reload", global_position)
-	anim.play_reload(_aim_dir)
+	anim.play_reload(anim.facing_vec())
+	reload_duration = reload_time
+	reload_elapsed = 0.0
+	if reload_progress:
+		reload_progress.value = 0.0
+		reload_progress.visible = true
 
 func _on_reload_finished() -> void:
-	pass
+	if reload_progress:
+		reload_progress.value = 0.0
+		reload_progress.visible = false
+	reload_elapsed = 0.0

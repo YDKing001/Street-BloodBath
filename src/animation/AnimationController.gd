@@ -1,6 +1,6 @@
 # AnimationController.gd — 动作管理系统
 # 挂到任意角色节点上，统一管理动画播放/锁定/方向
-# weapon_prefix: ""=手枪动画(shoot_/walk_/huandan_), "AK"=步枪动画(AKshoot_/AKwalk_/AKreload_)
+# weapon_prefix: ""=空手(idle_/walk_), "PS"=手枪(PSshoot_/PSwalk_/PSreload_), "AK"=步枪(AKshoot_/AKwalk_/AKreload_), "M4"=M4A1, "SG"=霰弹枪
 
 extends Node
 class_name AnimationController
@@ -89,6 +89,7 @@ func _play_action(action: String, dir: Vector2) -> bool:
 	if sf.has_animation(exact):
 		sprite.flip_h = false
 		sprite.play(exact)
+		print("[AnimationController] play: ", exact)
 		return true
 
 	# 2. 镜像回退 (left → right + flip_h)
@@ -98,6 +99,7 @@ func _play_action(action: String, dir: Vector2) -> bool:
 		if sf.has_animation(mirror_name):
 			sprite.flip_h = true
 			sprite.play(mirror_name)
+			print("[AnimationController] play: ", mirror_name, " (flip)")
 			return true
 
 	# 3. 近似回退 (rightup → up, leftup → up + flip_h)
@@ -107,6 +109,7 @@ func _play_action(action: String, dir: Vector2) -> bool:
 		if sf.has_animation(approx_name):
 			sprite.flip_h = _is_left(dir8)
 			sprite.play(approx_name)
+			print("[AnimationController] play: ", approx_name, " (approx)")
 			return true
 
 	# 4. lr 回退
@@ -115,6 +118,7 @@ func _play_action(action: String, dir: Vector2) -> bool:
 	if sf.has_animation(lr_name):
 		sprite.flip_h = lr == "left"
 		sprite.play(lr_name)
+		print("[AnimationController] play: ", lr_name, " (lr fallback)")
 		return true
 
 	return false
@@ -125,8 +129,12 @@ func _play_action(action: String, dir: Vector2) -> bool:
 func play_shoot(dir: Vector2) -> void:
 	if _locked:
 		return
+	# 开枪时更新站立朝向为开枪方向
+	_facing = lr_from_vec(dir)
+	_facing_4dir = dir4_from_vec(dir)
+	_facing_8dir = dir8_from_vec(dir)
 	var sf = sprite.sprite_frames
-	var dir8 = dir8_from_vec(dir)
+	var dir8 = _facing_8dir
 	var full_prefix = weapon_prefix + "shoot_"
 
 	var final_name = full_prefix + dir8
@@ -175,13 +183,13 @@ func _try_play(prefix: String, dir: Vector2) -> void:
 func play_idle() -> void:
 	if _locked:
 		return
-	var now = Time.get_ticks_msec() / 1000.0
-	if now - _last_shot_time < IDLE_HOLD and weapon_prefix == "":
-		sprite.play("idle_shoot_" + _facing)
-		return
 
 	if not directional_idle:
-		sprite.play("idle")
+		if sprite.sprite_frames.has_animation("idle_right"):
+			sprite.flip_h = _is_left(_facing_8dir)
+			sprite.play("idle_right")
+		else:
+			sprite.play("idle")
 		return
 
 	if weapon_prefix != "":
@@ -189,15 +197,47 @@ func play_idle() -> void:
 			return
 
 	var sf = sprite.sprite_frames
-	var name8 = "idle_" + _facing_8dir
+	var dir8 = _facing_8dir
+
+	# 1. 精确匹配
+	var name8 = "idle_" + dir8
 	if sf.has_animation(name8):
+		sprite.flip_h = false
 		sprite.play(name8)
+		return
+
+	# 2. 镜像回退
+	var mirror = _mirror_dir(dir8)
+	if mirror != dir8:
+		var mirror_name = "idle_" + mirror
+		if sf.has_animation(mirror_name):
+			sprite.flip_h = true
+			sprite.play(mirror_name)
+			return
+
+	# 3. 4方向回退
+	var dir4 = _facing_4dir
+	var name4 = "idle_" + dir4
+	if sf.has_animation(name4):
+		sprite.flip_h = false
+		sprite.play(name4)
+		return
+
+	# 4. 4方向镜像回退
+	var mirror4 = _mirror_dir(dir4)
+	if mirror4 != dir4:
+		var mirror4_name = "idle_" + mirror4
+		if sf.has_animation(mirror4_name):
+			sprite.flip_h = true
+			sprite.play(mirror4_name)
+			return
+
+	# 5. 终极回退
+	if sf.has_animation("idle_right"):
+		sprite.flip_h = _is_left(dir8)
+		sprite.play("idle_right")
 	else:
-		var name4 = "idle_" + _facing_4dir
-		if sf.has_animation(name4):
-			sprite.play(name4)
-		else:
-			sprite.play("idle")
+		sprite.play("idle")
 
 
 func _play_idle_with_prefix(prefix: String) -> bool:
@@ -278,6 +318,25 @@ func play_roll(dir: Vector2) -> void:
 
 func stop() -> void:
 	sprite.stop()
+
+
+func cancel_action() -> void:
+	sprite.stop()
+	_locked = false
+	unlocked.emit()
+
+
+func facing_vec() -> Vector2:
+	match _facing_8dir:
+		"right": return Vector2(1, 0)
+		"left": return Vector2(-1, 0)
+		"up": return Vector2(0, -1)
+		"down": return Vector2(0, 1)
+		"rightup": return Vector2(1, -1)
+		"leftup": return Vector2(-1, -1)
+		"rightdown": return Vector2(1, 1)
+		"leftdown": return Vector2(-1, 1)
+	return Vector2(1, 0)
 
 
 func is_locked() -> bool:

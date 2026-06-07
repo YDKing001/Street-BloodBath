@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="WeaponBase" format=3 uid="uid://dvh37x2gxt2he"]
 
 [ext_resource type="Script" uid="uid://dme10jt5xphp6" path="res://src/weapons/WeaponBase.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://bnmii6fsw0sxn" path="res://assets/sprites/AK.png" id="2_c77mo"]
-[ext_resource type="Resource" uid="uid://c2328kdx52rws" path="res://resources/items/ak_ammo.tres" id="3_ammo"]
-[ext_resource type="Texture2D" uid="uid://v80luejobbts" path="res://assets/sprites/AKbulletHead.png" id="4_bullet_tex"]
+[ext_resource type="Texture2D" uid="uid://bnmii6fsw0sxn" path="res://assets/sound_effect/sprites/AK.png" id="2_c77mo"]
+[ext_resource type="Resource" uid="uid://cighdknes0wik" path="res://resources/items/ak_ammo.tres" id="3_ammo"]
+[ext_resource type="Texture2D" uid="uid://v80luejobbts" path="res://assets/sound_effect/sprites/AKbulletHead.png" id="4_bullet_tex"]
 
 [resource]
 script = ExtResource("1")

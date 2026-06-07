@@ -31,7 +31,7 @@ shape = SubResource("FeetShape")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=840633451]
 scale = Vector2(0.35, 0.35)
 sprite_frames = ExtResource("2_frames")
-animation = &"SGreload_up"
+animation = &"idle_right"
 
 [node name="AnimationController" type="Node" parent="." unique_id=1911384978]
 script = ExtResource("3_anim")

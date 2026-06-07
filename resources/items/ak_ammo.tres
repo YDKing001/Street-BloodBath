@@ -1,14 +1,12 @@
-[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c2328kdx52rws"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cighdknes0wik"]
 
 [ext_resource type="Script" uid="uid://s70yj8x3jbkp" path="res://src/inventory/ItemData.gd" id="1"]
-
-[sub_resource type="Resource" id="Resource_1ir8x"]
-metadata/__load_path__ = "res://assets/sprites/AKbullt.png"
+[ext_resource type="Texture2D" uid="uid://dds0au2t8ruii" path="res://assets/sprites/AKbullet.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 item_name = "AK弹药"
-icon = SubResource("Resource_1ir8x")
+icon = ExtResource("2")
 item_type = 1
 description = "30发7.62mm步枪弹，AK-47专用。"
 stackable = true
