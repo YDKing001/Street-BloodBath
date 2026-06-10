@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://s70yj8x3jbkp" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/waterBottle.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1")
+item_name = "Empty Water Bottle"
+icon = ExtResource("2_icon")
+item_type = 2
+stackable = true
+max_stack = 10

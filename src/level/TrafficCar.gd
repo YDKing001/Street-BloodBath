@@ -125,8 +125,13 @@ func _physics_process(delta: float) -> void:
 			_target_y = 0.0
 			target_speed = cruise_speed
 
-	if direction == -1 and position.x < -200 or direction == 1 and position.x > 1600:
-		queue_free()
+		var cam: Camera2D = get_viewport().get_camera_2d()
+		if cam:
+			var limit_left: float = cam.global_position.x - 1000.0
+			var limit_right: float = cam.global_position.x + 1000.0
+			if position.x < limit_left or position.x > limit_right:
+				queue_free()
+				return
 
 
 func _apply_car_hit(hit_body: Node2D) -> void:
@@ -230,7 +235,7 @@ func setup(p_data: Dictionary) -> void:
 	add_child(headlight)
 
 	z_index = 0
-	global_position.x = -200.0 if direction == 1 else 1580.0
+	global_position.x = p_data.get("spawn_x", -200.0 if direction == 1 else 1580.0)
 	global_position.y = p_data.y
 
 	if lane == 1 and randf() < 0.3:

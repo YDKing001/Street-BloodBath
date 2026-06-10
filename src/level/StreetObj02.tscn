@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://fffxsppbmw8x"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/objects/oj02_M.png" id="1_tex"]
+[ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_lamp"]
+[ext_resource type="Script" path="res://src/level/StreetObj.gd" id="3_script"]
+
+[sub_resource type="RectangleShape2D" id="BaseShape"]
+size = Vector2(9, 8)
+
+[sub_resource type="RectangleShape2D" id="MidShape"]
+size = Vector2(10, 39)
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(20.5, 71)
+
+[sub_resource type="CircleShape2D" id="HitShape"]
+radius = 50.0
+
+[sub_resource type="CircleShape2D" id="InteractShape"]
+radius = 50.0
+
+[node name="StreetObj02" type="StaticBody2D" unique_id=1799769767 groups=["cover"]]
+collision_layer = 17
+collision_mask = 0
+script = ExtResource("3_script")
+material_type = "M"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=260587457]
+texture = ExtResource("1_tex")
+
+[node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=323544094]
+position = Vector2(0.5, 29)
+shape = SubResource("BaseShape")
+
+[node name="MidBody" type="StaticBody2D" parent="." unique_id=1414213056 groups=["cover"]]
+collision_layer = 16
+collision_mask = 0
+
+[node name="MidCollision" type="CollisionShape2D" parent="MidBody" unique_id=1152922018]
+position = Vector2(0, 14.5)
+shape = SubResource("MidShape")
+
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=312307855]
+script = ExtResource("2_lamp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=1640205249]
+position = Vector2(-0.25, -0.5)
+shape = SubResource("OcclusionRect")
+
+[node name="HitArea" type="Area2D" parent="."]
+collision_layer = 1
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea"]
+shape = SubResource("HitShape")
+
+[node name="InteractArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea"]
+shape = SubResource("InteractShape")

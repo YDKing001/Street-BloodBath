@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/parkPieces/parkPiece04.png" id="1_tex"]
+[ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_lamp"]
+
+[sub_resource type="RectangleShape2D" id="BaseShape"]
+size = Vector2(48, 28)
+[sub_resource type="RectangleShape2D" id="MidShape"]
+size = Vector2(90, 58)
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(120, 175)
+
+[node name="ParkObj04" type="StaticBody2D" groups=["cover"]]
+collision_layer = 17
+collision_mask = 0
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tex")
+[node name="BaseCollision" type="CollisionShape2D" parent="."]
+position = Vector2(0, 68)
+shape = SubResource("BaseShape")
+[node name="MidBody" type="StaticBody2D" parent="." groups=["cover"]]
+collision_layer = 16
+collision_mask = 0
+[node name="MidCollision" type="CollisionShape2D" parent="MidBody"]
+position = Vector2(0, 28)
+shape = SubResource("MidShape")
+[node name="OcclusionZone" type="Area2D" parent="."]
+script = ExtResource("2_lamp")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone"]
+position = Vector2(0, -5)
+shape = SubResource("OcclusionRect")

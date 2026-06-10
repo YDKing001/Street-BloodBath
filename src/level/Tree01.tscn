@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://xxh0x118xni4"]
+
+[ext_resource type="Texture2D" uid="uid://bmpnxq3r360p8" path="res://assets/sprites/trees/tree01.png" id="1_tex"]
+[ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_lamp"]
+
+[sub_resource type="RectangleShape2D" id="BaseShape"]
+size = Vector2(82, 36)
+
+[sub_resource type="RectangleShape2D" id="MidShape"]
+size = Vector2(59, 82)
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(339, 330)
+
+[node name="Tree01" type="StaticBody2D" unique_id=1765899336 groups=["cover"]]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=901536042]
+texture = ExtResource("1_tex")
+
+[node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=1160412032]
+position = Vector2(-8, 148)
+shape = SubResource("BaseShape")
+
+[node name="MidBody" type="StaticBody2D" parent="." unique_id=1442258002 groups=["cover"]]
+collision_layer = 16
+collision_mask = 0
+
+[node name="MidCollision" type="CollisionShape2D" parent="MidBody" unique_id=1362871727]
+position = Vector2(-5.5, 122)
+shape = SubResource("MidShape")
+
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=241730998]
+script = ExtResource("2_lamp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=1513445691]
+position = Vector2(-4, -54)
+shape = SubResource("OcclusionRect")

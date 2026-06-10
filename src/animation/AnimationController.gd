@@ -89,7 +89,6 @@ func _play_action(action: String, dir: Vector2) -> bool:
 	if sf.has_animation(exact):
 		sprite.flip_h = false
 		sprite.play(exact)
-		print("[AnimationController] play: ", exact)
 		return true
 
 	# 2. 镜像回退 (left → right + flip_h)
@@ -99,7 +98,6 @@ func _play_action(action: String, dir: Vector2) -> bool:
 		if sf.has_animation(mirror_name):
 			sprite.flip_h = true
 			sprite.play(mirror_name)
-			print("[AnimationController] play: ", mirror_name, " (flip)")
 			return true
 
 	# 3. 近似回退 (rightup → up, leftup → up + flip_h)
@@ -109,7 +107,6 @@ func _play_action(action: String, dir: Vector2) -> bool:
 		if sf.has_animation(approx_name):
 			sprite.flip_h = _is_left(dir8)
 			sprite.play(approx_name)
-			print("[AnimationController] play: ", approx_name, " (approx)")
 			return true
 
 	# 4. lr 回退
@@ -118,7 +115,6 @@ func _play_action(action: String, dir: Vector2) -> bool:
 	if sf.has_animation(lr_name):
 		sprite.flip_h = lr == "left"
 		sprite.play(lr_name)
-		print("[AnimationController] play: ", lr_name, " (lr fallback)")
 		return true
 
 	return false

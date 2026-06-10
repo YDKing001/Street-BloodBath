@@ -94,41 +94,64 @@ black polished boots, stocky athletic build.
 
 ---
 
-## 四、街头场景背景（1920×1080）
+## 四、纯路面背景（无建筑，用于上覆独立建筑 Sprite）
 
 **EN:**
 ```
-1920x1080 pixel art, 2.5D street front view, no perspective equal scale flat,
-layout split 50/50 buildings top half road bottom half,
-road area split 1/3 sidewalk 2/3 asphalt,
-American city street, buildings fill top half edge to edge,
-no sky visible, all elements same proportional size no vanishing point,
+1376x768 pixel art, 2.5D street ground view, front view flat no perspective,
 NES limited palette, clean hard pixel edges, no anti-aliasing, no gradient.
 
-Top 50%: building facades floor to top edge, two to three story height,
-ground floor shopfronts and entrances all equal height side by side:
-- red brick apartment entrance with green door and fire escape zigzag,
-- convenience store glass window with drink fridge inside and neon OPEN sign,
-- pawn shop barred window with gold three-ball sign above,
-- chrome diner front with red booth seats visible through window,
-- liquor store brick wall with neon beer sign,
-- butcher shop closed metal shutter with faded pig silhouette,
-- laundromat large fogged windows with washing machines inside,
-- abandoned storefront with plywood boards and graffiti tags.
-Upper floors above shops: second and third floor apartment windows,
-brick walls, AC units in windows, faded billboard, flat roof edge at very top.
+Top 384 pixels (exactly the upper half): solid magenta background (RGB 255,0,255) only.
+Completely empty, no buildings, no sky, no clouds, no architecture of any kind.
+This magenta zone is reserved for placing separate building sprites later.
 
-Bottom 50%: road area, split horizontally into two:
-Lower 2/3 (road): dark grey asphalt road surface, white dashed center line,
-yellow curb line along sidewalk edge.
-Upper 1/3 (sidewalk): clean grey concrete sidewalk running whole width,
-smooth flat surface, curb edge separating from road below.
+Bottom 384 pixels (exactly the lower half): road and sidewalk area:
+- Upper 128 pixels of this bottom half (y=384 to y=512): clean grey concrete sidewalk,
+  flat smooth surface running entire width edge to edge,
+  small details: a red fire hydrant near curb, a green metal trash can,
+  a grey parking meter, subtle cracks and darker patches in the concrete.
+- Lower 256 pixels (y=512 to y=768): dark grey asphalt road surface,
+  white dashed center line running horizontally across the full width,
+  solid yellow curb line along the sidewalk edge boundary,
+  slight oil stains and tire marks on the asphalt.
 ```
 
 **ZH:**
-> 1920×1080像素，2.5D街景正面视角，无透视等大比例，画面上半建筑下半路边，路边部分上1/3人行道下2/3马路，美国城市街道，建筑撑满上半部，看不到天空，所有元素同等大小无灭点，NES红白机配色，硬像素边缘，无抗锯齿无渐变。上半50%：建筑立面二层三层等高，底层店面并排——红砖公寓入口绿门带之字形消防梯、便利店玻璃窗内可见饮料冰柜挂霓虹OPEN灯牌、当铺铁栅窗上方金色三球招牌、镀铬餐馆前窗可见红色卡座、酒品店砖墙挂霓虹啤酒灯牌、肉铺拉下金属卷帘门上褪色猪头剪影、洗衣店大面积雾窗内可见洗衣机、废弃店面木板封窗涂鸦。店面上方楼层：二楼三楼公寓平窗、砖墙、窗口空调外机、褪色广告牌、顶部边缘平直屋檐。下半50%：路边区域，上1/3干净灰色混凝土人行道整宽平滑，下2/3深灰柏油路面白色虚线车道线黄色路缘线。
+> 1376×768像素，2.5D街景地面视角，正面无透视等大比例，NES红白机配色，硬像素边缘，无抗锯齿无渐变。上半384像素：纯品红背景(255,0,255)，完全空白，无建筑无天空无云无任何建筑结构，品红区域预留给单独的建筑精灵。下半384像素：路边区域——此下半的上128像素(y=384至y=512)：干净灰色混凝土人行道，平坦整宽，小型细节包括路缘旁红色消防栓、绿色金属垃圾桶、灰色停车收费表、混凝土细微裂缝与深色修补痕迹；下256像素(y=512至y=768)：深灰柏油路面，全宽白色虚线车道中线，人行道边界实心黄色路缘线，路面细微油渍与轮胎痕迹。
 
 ---
+
+## 四B、T字三叉路口（1376×768，品红背景，用于拼接地图形路网）
+
+**EN:**
+```
+1376x768 pixel art, 2.5D T-junction street intersection, top-down view flat no perspective,
+NES limited palette, clean hard pixel edges, no anti-aliasing, no gradient,
+solid magenta background (RGB 255,0,255) only where there are no buildings,
+designed to tile seamlessly with 1376x768 horizontal street pieces.
+
+This is a T-shaped three-way intersection:
+- Bottom 256 pixels (y=512 to y=768): horizontal main road continues across full width,
+  dark grey asphalt, white dashed center line, yellow curb line on the near side,
+  this road is the through-road that connects to adjacent street pieces left and right.
+- Middle section (y=256 to y=512): the intersection zone —
+  the horizontal road continues across, AND a vertical road branches upward through the center,
+  crosswalk stripes painted across both roads at the intersection,
+  the upward road is about 1/3 the total width (centered), grey asphalt matching the main road,
+  buildings begin to appear on both left and right sides of the upward road,
+  traffic light poles at the intersection corners.
+- Upper section (y=0 to y=256): the vertical road continues upward to the top edge,
+  lined on both sides by 2-story building facades facing inward toward the road,
+  left side: exactly ONE building — a 50s Googie style chrome diner,
+  angled upswept roof, large plate glass windows, warm red neon sign,
+  right side: exactly ONE building — a 70s Brutalist concrete store,
+  narrow recessed windows, solid heavy presence, simple signage,
+  narrow sidewalks along both sides of the vertical road,
+  the vertical road exits cleanly at the top edge for tiling the next piece above.
+```
+
+**ZH:**
+> 1376×768像素，2.5D T字三叉路口，顶视角无透视等大比例，NES红白机配色，硬像素边缘，无抗锯齿无渐变，建筑外区域品红纯色背景(255,0,255)，设计为与1376×768水平街道块无缝拼接。T形三叉路口——底部256像素(y=512至y=768)：横向主路全宽继续延伸，深灰柏油路，白色虚线车道中线，近侧黄色路缘线，此路为主干道左右连通邻接街道块；中部(y=256至y=512)：交汇区域——横向道路继续横穿，同时竖向道路从中央向上分叉，交叉口斑马线横跨两路，向上道路约占1/3总宽居中，灰色柏油与主路一致，路口两侧建筑开始在竖向道路左右出现，交叉口四角红绿灯杆；上部(y=0至y=256)：竖向道路继续延伸至顶边，两侧排列二层建筑立面朝内面向道路，左侧仅一栋建筑——50年代Googie风格镀铬餐馆，上翘斜屋顶，大平板玻璃窗，暖红霓虹招牌；右侧仅一栋建筑——70年代粗野主义混凝土店铺，窄凹窗，敦实厚重，简洁招牌；竖向道路两侧窄人行道，道路在上部边缘干净断口以便上方继续拼接。
 
 ## 五、贫民窟场景背景（1920×1080）
 
@@ -143,14 +166,14 @@ NES limited palette, darker dirtier tones, clean hard pixels, no anti-aliasing.
 
 Top 50%: crumbling building facades floor to top edge, two story height,
 ground floor all equal height side by side:
-- brick tenement with broken windows and graffiti tags on wall,
-- corrugated metal shack patched with different colored sheets,
-- abandoned warehouse dented rolling door with large gang tag mural,
-- homeless tents with blue tarps and shopping cart beside,
-- cheap motel cracked stucco wall flickering VACANCY pink neon,
-- slum pawn shop triple-barred windows cash neon sign,
-- windowless cinderblock bar flickering BAR green neon missing letters,
-- chainlink fence section with barbed wire top NO TRESPASSING sign.
+- decayed 60s Googie diner with smashed angled roof and shattered plate glass,
+- crumbling 70s Brutalist concrete storefront covered in graffiti tags,
+- rotted 50s gas station with broken canopy, pumps removed, boarded kiosk,
+- squatter tents with blue tarps and shopping carts beside a graffitied wall,
+- cheap motel with cracked 60s turquoise stucco, flickering VACANCY pink neon,
+- 70s concrete pawn shop with triple-barred windows and cash neon sign,
+- windowless cinderblock bar, BAR green neon missing half its letters,
+- chainlink fence topped with barbed wire, bent NO TRESPASSING sign.
 Upper floors above: broken windows, peeling paint walls, boarded windows,
 exposed brick patches, broken gutters, flat roof edge at very top.
 
@@ -162,7 +185,7 @@ curb edge separating from road below.
 ```
 
 **ZH:**
-> 1920×1080像素，2.5D街景正面视角，无透视等大比例，画面上半建筑下半路边，路边部分上1/3人行道下2/3马路，美国贫民窟，建筑撑满上半部，看不到天空，所有元素同等大小无灭点，NES红白机配色，更深脏色调，硬像素边缘，无抗锯齿。上半50%：破建筑立面二层等高，底层并排——砖楼外墙脱落破窗涂鸦、彩色铁皮棚屋多色板材拼接、废弃仓库锈卷帘门帮派大字涂鸦、蓝橙帐篷流浪营地塑料布棚购物车、破汽车旅馆掉灰泥墙闪烁VACANCY粉霓虹、贫民窟当铺三重铁栅窗现金粉霓虹残字、无窗煤渣砖酒馆BAR绿霓虹缺字不全、铁链围栏倒刺铁丝网段歪挂NO TRESPASSING牌。上层：破窗、掉漆墙面、木板封窗、外露红砖、破落水管、顶部平直屋檐。下半50%：路边区域，上1/3灰色裂混凝土人行道整宽，下2/3龟裂深灰柏油路坑洞积水黄色路缘线。
+> 1920×1080像素，2.5D街景正面视角，无透视等大比例，画面上半建筑下半路边，路边部分上1/3人行道下2/3马路，美国贫民窟，建筑撑满上半部，看不到天空，所有元素同等大小无灭点，NES红白机配色，更深脏色调，硬像素边缘，无抗锯齿。上半50%：破建筑立面二层等高，底层并排——衰败60年代Googie餐馆斜顶破碎板玻璃尽碎、崩坏70年代粗野主义混凝土店面满墙涂鸦、废弃50年代加油站破顶棚油泵已拆板封收费亭、流浪帐篷蓝油布购物车靠涂鸦墙、破汽车旅馆60年代绿松石灰泥剥落VACANCY粉霓虹闪烁、70年代混凝土当铺三重铁栅窗现金霓虹残字、无窗煤渣砖酒馆BAR绿霓虹缺半不全、铁链围栏倒刺铁丝网段歪挂NO TRESPASSING牌。上层：破窗、掉漆墙面、木板封窗、外露红砖、破落水管、顶部平直屋檐。下半50%：路边区域，上1/3灰色裂混凝土人行道整宽，下2/3龟裂深灰柏油路坑洞积水黄色路缘线。
 
 ---
 
@@ -201,6 +224,152 @@ Row 4: scattered beer bottles on ground (col 1), dark stray dog sleeping curled 
 
 **ZH:**
 > 256×260像素精灵表，斜45度顶视角，16个贫民窟物件，4×4排列，4px间隙，品红纯色背景(255,0,255)，NES红白机配色、偏脏偏暗色调，硬边缘。行1：生锈油桶烧着火冒烟（格1）、溢满绿色大垃圾箱挂垃圾袋（格2）、购物车侧翻倒地（格3）、肮脏旧床垫带污渍（格4）。行2：报废轿车架在煤渣砖上无轮子（格1-2宽）、塑料牛奶箱堆叠（格3）、破木托盘（格4）。行3：横倒油桶漏深色液体（格1）、纸板棚屋斜搭（格2）、旧轮胎堆（格3）、破自行车架（格4）。行4：地上散落啤酒瓶（格1）、黑色流浪狗蜷缩睡觉（格2）、木制小贩推车带遮阳伞（格3）、开裂黑色垃圾袋堆（格4）。
+
+---
+
+## 七B、人行道地砖 — 干净款（512×512，无缝平铺，品红背景）
+
+**EN:**
+```
+512x512 pixel art, seamless tileable sidewalk texture set, top-down view,
+4x4 grid (each tile 128x128), 4px magenta gap between tiles,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, no gradient, no anti-aliasing.
+
+Clean urban concrete sidewalk tiles, 16 variations total:
+Row 1 (4 tiles): plain smooth grey concrete, subtle texture variation, small expansion joint lines
+Row 2 (4 tiles): same concrete with darker grout lines forming a subtle 2x2 grid pattern
+Row 3 (4 tiles): concrete tiles with faint darker patches and slight weathering
+Row 4 (4 tiles): border/edge tiles — top edge of each has a darker curb lip,
+  bottom edge tiles have a subtle shadow from the raised curb
+
+All tiles must tile seamlessly edge-to-edge horizontally and vertically
+when placed in a TileMap grid. No buildings, no props, just the ground surface.
+```
+
+**ZH:**
+> 512×512像素，无缝可平铺人行道纹理组，顶视角，4×4网格（每格128×128），格间4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘无渐变无抗锯齿。整洁城市混凝土人行道砖，16种变体：行1（4格）——平滑灰色混凝土带细微纹理变化和伸缩缝；行2（4格）——同款混凝土加深色砖缝线形成2×2砖格纹；行3（4格）——混凝土砖带淡化深色斑块与微风化感；行4（4格）——边界/路缘格——每格上部带深色路缘边线，底部格带凸起路缘微阴影。所有格放入TileMap后必须水平垂直无缝拼接，无建筑无道具仅地面。
+
+---
+
+## 七C、人行道地砖 — 旧化款（512×512，无缝平铺，品红背景）
+
+**EN:**
+```
+512x512 pixel art, seamless tileable sidewalk texture set, top-down view,
+4x4 grid (each tile 128x128), 4px magenta gap,
+solid magenta background (RGB 255,0,255), NES palette, darker tones, clean hard edges.
+
+Weathered urban concrete sidewalk, 16 variations:
+Row 1 (4 tiles): cracked grey concrete, spiderweb crack patterns, still flat
+Row 2 (4 tiles): concrete with dark stains, oil spots, a few weed tufts in cracks
+Row 3 (4 tiles): heavily cracked and patched — darker repair patches in slightly different grey
+Row 4 (4 tiles): edge/curb tiles — chipped curb lip, weeds growing at edge, concrete spalling
+
+All tiles seamless edge-to-edge for TileMap. Ground surface only, no props.
+```
+
+**ZH:**
+> 512×512像素，无缝可平铺风化人行道纹理组，顶视角，4×4网格（每格128×128），4px品红间隙，品红纯色背景(255,0,255)，NES调色盘偏深色调，硬边缘。风化城市混凝土人行道，16种变体：行1（4格）——龟裂灰色混凝土蛛网状裂纹但仍平坦；行2（4格）——混凝土带深色污渍油斑裂缝中少量杂草；行3（4格）——严重开裂修补过的混凝土——深色修补补丁与周围灰度略不同；行4（4格）——边界/路缘格——崩口路缘边缝中长草混凝土剥落。所有格用于TileMap水平垂直无缝拼接，仅地面无道具。
+
+---
+
+## 七D、草地纹理（512×512，无缝平铺，品红背景）
+
+**EN:**
+```
+512x512 pixel art, seamless tileable grass ground texture set, top-down view,
+4x4 grid (each tile 128x128), 4px magenta gap,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, no gradient, no anti-aliasing.
+
+Green lawn grass, 16 variations for natural-looking tiling:
+Row 1 (4 tiles): medium green mowed lawn, uniform short grass blades, subtle pixel noise
+Row 2 (4 tiles): slightly lighter green grass, small darker patches, a few tiny white daisy dots
+Row 3 (4 tiles): darker green longer grass, slightly tufted texture, uneven blade lengths
+Row 4 (4 tiles): grass-to-dirt transition — each tile has grass on top fading to bare dirt at bottom,
+  for blending grass edges into paths, gradual transition
+
+All tiles must tile seamlessly in all directions for TileMap.
+Natural organic variation, no obvious repeating grid pattern visible.
+```
+
+**ZH:**
+> 512×512像素，无缝可平铺草地纹理组，顶视角，4×4网格（每格128×128），4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘无渐变无抗锯齿。绿色草坪，16种变体自然平铺：行1（4格）——中绿修剪草坪均匀短草叶细微像素噪声；行2（4格）——略浅绿草带小深色斑块少量白色雏菊点；行3（4格）——深绿长草微丛质感叶片长短不一；行4（4格）——草地向裸土过渡——每格上部为草向下渐变为裸土用于边缘过渡。所有格必须四面无缝平铺，有机变化无可见重复网格纹。
+
+---
+
+## 七D2、泥路纹理（512×512，无缝平铺，品红背景）
+
+**EN:**
+```
+512x512 pixel art, seamless tileable dirt path texture set, top-down view,
+4x4 grid (each tile 128x128), 4px magenta gap,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, no gradient, no anti-aliasing.
+
+Well-trodden dirt footpath, 16 variations for natural winding paths:
+Row 1 (4 tiles): packed light brown dirt, even surface, small pebbles, light footprint marks
+Row 2 (4 tiles): slightly darker dirt, wheel ruts and deeper footprint depressions,
+  a few scattered fallen leaves
+Row 3 (4 tiles): dirt with scattered patches of short trampled grass at edges,
+  path center worn bare, transition zone tiles
+Row 4 (4 tiles): dirt-to-grass edge transition — top half packed dirt,
+  bottom half short green grass, gradual blend, for path borders meeting lawn
+
+All tiles seamless for TileMap in all directions.
+Designed for natural winding paths through grassy areas, not urban paved roads.
+```
+
+**ZH:**
+> 512×512像素，无缝可平铺泥路纹理组，顶视角，4×4网格（每格128×128），4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘无渐变无抗锯齿。踩实的泥土步道，16种变体用于自然弯曲小路：行1（4格）——压实浅棕色泥土表面均匀带小石子轻微脚印痕；行2（4格）——略深色泥土带车辙和较深脚印凹痕散落枯叶；行3（4格）——泥土边缘散布零星踩扁短草斑块路中央踩秃，过渡区域格；行4（4格）——泥路到草地边缘过渡——上半格压实泥土下半格短绿草渐变融合用于路径边界衔接草坪。所有格四面无缝平铺，设计用于草坪区域走出的弯曲自然小径而非城市铺装路面。
+
+---
+
+## 七E、行道树（256×520，4棵单独树，品红背景）
+
+**EN:**
+```
+256x520 pixel art sprite sheet, trees for street decoration, top-down 45-degree view,
+4 columns x 1 row, 4px magenta gap,
+solid magenta background (RGB 255,0,255), NES limited palette, clean hard edges.
+
+4 different street trees, each about 200px tall, planted in sidewalk:
+Col 1: mature oak tree — broad rounded dark green canopy, brown trunk, small shadow at base,
+  tree pit with dark soil visible at base
+Col 2: maple tree — slightly taller, orange-tinted dark green canopy (autumn hint),
+  narrow grey trunk, metal tree grate at base
+Col 3: young street tree — smaller, lighter green canopy, thin brown trunk,
+  supported by two wooden stakes and green ties, fresh soil mound at base
+Col 4: dead bare tree — twisted bare branches, no leaves, dark grey-brown trunk,
+  cracked sidewalk around the broken tree pit, spooky silhouette
+```
+
+**ZH:**
+> 256×520像素精灵表，行道树用于街景装饰，斜45度顶视角，4列×1行，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬边缘。4种不同行道树植于人行道，每棵约200px高：第1列——成熟橡树宽阔浑圆深绿树冠棕树干根部小阴影带树坑深色泥土；第2列——枫树略高橙色调深绿树冠（微秋意）窄灰树干根部金属树篦；第3列——幼年行道树较小淡绿树冠细棕树干两根木桩绿绳支撑根部新土堆；第4列——枯死秃树扭曲光秃枝条无叶深灰棕树干根部人行道龟裂围绕破裂树坑，阴森剪影。
+
+---
+
+## 七F、街边设施（256×260，16个物件，品红背景）
+
+**EN:**
+```
+256x260 pixel art sprite sheet, 16 street furniture objects, 2.5D top-down perspective, looking down from above — upper part appears larger (close to camera), lower part smaller (farther from camera), no side view, wide at top narrow at bottom,
+4x4 grid, 4px magenta gap, solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard edges.
+
+Row 1: wooden park bench (col 1), metal bus stop shelter with glass panels (col 2),
+  green public mailbox (col 3), blue newspaper vending machine (col 4)
+Row 2: red fire hydrant (col 1), grey parking meter on pole (col 2),
+  wooden picnic table (cols 3-4 wide, fills two cells)
+Row 3: green metal trash can with domed lid (col 1), orange traffic cone (col 2),
+  metal bike rack with two bikes locked (cols 3-4 wide)
+Row 4: square concrete planter with flowers (col 1), wooden telephone pole with wires (col 2),
+  white vending machine glowing (col 3), metal storm drain grate in ground (col 4)
+```
+
+**ZH:**
+> 256×260像素精灵表，16个街边设施物件，斜45度顶视角，4×4排列，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬边缘。行1：木制公园长椅（格1）、金属公交候车亭带玻璃面板（格2）、绿色公共邮筒（格3）、蓝色报纸自动售货机（格4）。行2：红色消防栓（格1）、灰色杆式停车收费表（格2）、木制野餐桌（格3-4宽占两格）。行3：绿色金属垃圾桶带圆顶盖（格1）、橙色交通锥（格2）、金属自行车架锁两辆自行车（格3-4宽）。行4：方形混凝土花槽栽花（格1）、木质电线杆带线（格2）、白色自动售货机发光（格3）、金属雨水井格栅镶地面（格4）。
 
 ---
 
@@ -1069,6 +1238,46 @@ Designed for Sprite2D as ejected shell in top-down 2D shooting game.
 **ZH:**
 > 32×48像素，单颗12号口径霰弹弹壳，斜45度视角，NES红白机配色，硬像素边缘无抗锯齿，品红纯色背景(255,0,255)，无渐变。已击发的霰弹弹壳，红色塑料弹体带微肋纹，底部黄铜底座可见，顶部微张开口（刚击发），短粗圆柱形，比步枪弹壳明显更宽更短，45度角可见红色弹体和黄铜底座各一部分。用于Sprite2D俯视2D射击游戏弹壳抛出。
 
+## 二十五E、空水瓶图标 — 整洁款（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single empty clear plastic water bottle icon,
+inventory item style, top-down 45-degree view,
+NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A clear transparent plastic water bottle, lying on its side at a slight angle,
+cylindrical body with ribbed texture on the sides, white plastic screw cap on top,
+empty inside with visible light refraction through the clear plastic,
+a subtle blue tint to the plastic, small "H2O" label strip on the side in faded blue,
+compact size fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，单个空塑料水瓶图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。透明塑料水瓶，侧躺微倾斜，圆柱形瓶身侧面带防滑肋纹，顶部白色螺旋瓶盖，瓶内为空可见透明塑料折光，塑料带淡蓝色调，侧面淡蓝色"H2O"标签条，小巧撑满画面居中。
+
+## 二十五F、空水瓶图标 — 皱褶款（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single empty plastic bottle icon, inventory item style,
+top-down 45-degree view, NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A crumpled empty clear plastic water bottle lying on its side,
+slightly crushed with wrinkles and creases visible on the plastic body,
+white plastic cap still attached, faint blue label partially torn off,
+transparent bottle with subtle light grey shading to show hollowness,
+a few small droplets of water inside indicating it was recently emptied.
+Fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，单个皱褶空塑料水瓶图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。压扁的空透明塑料水瓶侧躺，瓶身轻微压皱带折痕褶皱，白色塑料瓶盖仍在，淡蓝色标签部分撕落，透明瓶身浅灰阴影表现中空，瓶内几滴残余水珠暗示刚被喝空。撑满画面居中。
+
+---
+
 ## 二十六、血滴粒子纹理（单张，品红背景）
 
 **EN:**
@@ -1226,3 +1435,474 @@ Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, shotgun he
 
 **ZH:**
 > 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持泵动霰弹枪低姿戒备，粗黑金属枪管，黑色聚合物泵动前握把带防滑纹，深色金属机匣，木质枪托，枪管下方管状弹仓。霰弹枪斜挎身体如"/"从右肩到左腰。行1（顶行）向上行走（背面，霰弹枪低姿戒备，枪管指向上方远离身体，仅见枪口和枪托——身体遮挡枪身中部），4帧行走；行2向下行走（正面，霰弹枪低姿戒备横于腰间，机匣居中），4帧行走；行3向右行走（右侧影，霰弹枪低姿戒备指向前右方，侧面可见完整枪身，泵动前握把和木质枪托清晰可见——镜像得左），4帧行走；行4（底行）向右下行走（斜向右下，霰弹枪低姿戒备45°横跨身体——镜像得左下），4帧行走。
+
+---
+
+# 🏗 场景建筑
+
+## 三十二、银行建筑立面 — 70s 粗野主义风格（单张，品红背景，可用于场景拼接）
+
+**EN:**
+```
+1024x768 pixel art, single bank building facade, front view flat no perspective,
+2.5D style, solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
+
+1970s Brutalist American bank branch, 2-story, fills most of canvas width:
+- The entire facade is raw exposed concrete (béton brut) with visible wood grain
+  formwork texture on the surface, heavy and fortress-like presence.
+- Ground floor: deeply recessed entrance with bronze-framed glass double doors
+  set far back into the concrete mass, narrow vertical slit windows on both sides
+  deeply inset into the thick concrete walls, suggesting maximum security,
+  "CITY SAVINGS BANK" in simple bronze metal letters mounted directly on concrete
+  above the entrance, a small bronze plaque reading "EST. 1952" beside door.
+- Second floor: a single narrow horizontal ribbon window running across the facade,
+  deeply recessed into the concrete, dark tinted glass barely revealing interior,
+  flat roof edge is a thick concrete slab projecting slightly outward.
+- Street level: wide grey concrete steps leading up to the recessed entrance,
+  narrow strip of sidewalk along bottom, a concrete planter box with sparse shrubs.
+```
+
+**ZH:**
+> 1024×768像素，单张银行建筑立面，正面视角无透视扁平，2.5D风格，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义美国银行分行，二层高，撑满画面宽度：全立面为裸露清水混凝土，表面可见木质模板纹理，厚重如堡垒。底层——深深内凹的入口配青铜框玻璃双开门退入混凝土体量深处，两侧狭窄竖条窗深深嵌入厚墙之内传达极致安全，"CITY SAVINGS BANK"简朴青铜金属字母直接安装在入口上方混凝土面上，门旁小青铜牌"EST. 1952"；二层——单条狭窄横向带状窗横跨立面深深嵌入混凝土，深色玻璃几乎不透内部，平屋顶边缘为厚混凝土板微微外挑；底部路面——宽阔灰色混凝土台阶引向凹入入口，底部窄条人行道，混凝土花槽稀疏灌木。
+
+---
+
+## 三十三、枪店建筑立面 — 50-60s Googie 路边商业风格（单张，品红背景）
+
+**EN:**
+```
+1024x768 pixel art, single gun shop building facade, front view flat no perspective,
+2.5D style, solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
+
+1950s-60s Googie style American roadside gun store, 1-story with tall signage,
+fills most of canvas width:
+- The dominant feature is a huge cantilevered angular upswept roof (butterfly wing shape)
+  projecting outward over the storefront, painted pale turquoise with white trim.
+- Ground floor: solid cream-colored stucco wall across the entire width —
+  NO glass windows showing interior, NO transparent storefront,
+  the wall has a bold geometric diamond-pattern accent stripe in turquoise
+  running horizontally at eye level,
+  a single solid wood door entrance offset to one side, polished chrome handle,
+  a large neon sign mounted on the angled roof fascia reading "FIREARMS"
+  in warm red neon tubing, with a smaller "AMMO" neon below in blue,
+  a metal "WE BUY GUNS" sign mounted on the stucco wall beside the door.
+- Second floor (the upper portion of the tall fascia wall): two small clerestory
+  windows near the roofline for natural light, frosted glass, no view inside,
+  chrome trim around the window frames.
+- Street level: wide grey concrete sidewalk, a chrome and vinyl bench near entrance,
+  a small metal ashtray stand beside the bench.
+```
+
+**ZH:**
+> 1024×768像素，单张枪店建筑立面，正面视角无透视扁平，2.5D风格，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格美国路边枪店，单层配高耸招牌，撑满画面宽度：主导元素为一个巨大的悬挑上翘斜屋顶（蝶翼形）伸出店面之上，淡绿松石色配白边。底层——整面奶油色灰泥实心墙横跨全宽——无玻璃橱窗展示内部，无透明店面，墙面配以水平方向醒目绿松石色几何菱形装饰带，单扇实木门偏一侧配抛光镀铬把手，斜面屋顶檐口安装大型霓虹灯牌"FIREARMS"红色霓虹管，下方较小蓝色霓虹"AMMO"，门旁灰泥墙上挂金属"WE BUY GUNS"招牌；二层（高立面墙上部）——靠近屋顶线两扇小型高侧窗引入自然光，磨砂玻璃不透内部，窗框镀铬边条；底部路面——宽阔灰色混凝土人行道，门口镀铬乙烯基长椅，长椅旁小型金属烟灰缸架。
+
+---
+
+## 三十四、警察局建筑立面 — 70s 粗野主义市政风格（单张，品红背景）
+
+**EN:**
+```
+1024x768 pixel art, single police station building facade, front view flat no perspective,
+2.5D style, solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
+
+1970s Brutalist civic police precinct building, 2-story, fills canvas width,
+authoritative solid presence:
+- The entire facade is exposed reinforced concrete with vertical ribbed formwork texture,
+  massive and imposing but not unfriendly — a symbol of civic order.
+- Ground floor: centered entrance with bronze-framed glass double doors,
+  "POLICE" in simple white sans-serif letters on the concrete wall above door,
+  a blue police shield emblem mounted beside the lettering,
+  tall narrow vertical slit windows on both sides deeply recessed into concrete,
+  no bars needed — the deep concrete recess itself provides security,
+  a community notice board in bronze frame mounted on wall near entrance.
+- Second floor: repeating vertical slit windows matching ground floor rhythm,
+  each window recessed into individual concrete bays separated by thick ribs,
+  "PRECINCT 13" in white sans-serif letters centered below roofline,
+  flat roof with a thick concrete parapet edge, short radio antenna mast,
+  small flagpole with city flag at roof corner.
+- Street level: wide grey concrete plaza-style sidewalk with geometric scoring lines,
+  concrete bollards near entrance.
+```
+
+**ZH:**
+> 1024×768像素，单张警察局建筑立面，正面视角无透视扁平，2.5D风格，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义市政警察分局，二层高，撑满画面宽度，权威敦实而不冷漠——城市秩序的象征。全立面裸露钢筋混凝土表面带竖向肋纹模板肌理：底层——居中入口青铜框玻璃双开门，门上方混凝土墙面简洁白色无衬线字"POLICE"，蓝警徽盾牌挂于字旁，两侧高窄竖条窗深深嵌入混凝土无需栅栏——混凝土深凹本身即安全保障，门旁墙面挂青铜框社区公告栏；二层——重复竖条窄窗与底层节奏一致，每扇窗嵌入独立混凝土凹槽由厚肋分隔，檐口下居中白色无衬线字"PRECINCT 13"，平屋顶厚混凝土女儿墙边，短天线杆，屋角小旗杆挂市旗；底部路面——宽阔灰色混凝土广场式人行道带几何切缝线，入口旁混凝土防撞柱。
+
+---
+
+## 三十五、枪店室内 — 50-60s Googie 风格（单张，品红背景）
+
+**EN:**
+```
+1024x768 pixel art, gun shop interior, 2.5D top-down 45-degree view,
+store interior seen from entrance looking inward, no ceiling visible,
+solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
+
+1950s-60s Googie style gun store interior, bright and colorful:
+- A sputnik starburst light fixture hangs from the ceiling center,
+  casting warm light across the space.
+- Left wall: long polished wood gun rack displaying various firearms horizontally,
+  each with a small white price tag, dark wood rack with red felt lining,
+  cream stucco wall behind with the turquoise diamond-pattern accent stripe.
+- Right wall: pegboard display with firearm accessories — slings, magazines,
+  cleaning kits in blister packs, chrome wire shelving below holding
+  cardboard ammo boxes in neat stacks, visible labels "9mm", "5.56", "7.62",
+  a glass and chrome display counter with handguns on grey foam trays.
+- Center floor: a freestanding ammunition shelf island on chrome legs,
+  more ammo boxes and loose bulk rounds in clear plastic bins,
+  grey linoleum tile floor with a subtle pale turquoise stripe pattern,
+  "EXIT" sign in red above the back door, a vintage cash register on the counter,
+  clerk behind the counter — short-sleeve shirt, friendly.
+```
+
+**ZH:**
+> 1024×768像素，枪店室内，2.5D斜45度顶视角，从入口向内看的店内视野，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格枪店室内，明亮色彩缤纷：天花中央悬挂人造卫星星爆形吊灯投下暖光；左墙——长抛光木制枪架水平陈列各式枪械，每把挂白色小价签，深色木架配红色毡垫，奶油色灰泥墙面带绿松石色菱形装饰带；右墙——钉板展示架挂枪械配件——枪带、弹匣、吸塑包装清洁套装，下方镀铬钢丝层架整齐叠放纸板弹药盒标签"9mm""5.56""7.62"，玻璃与镀铬展示柜台内手枪置于灰色泡沫托盘；中央地面——镀铬腿独立弹药货架岛，更多弹药盒和散装子弹装透明塑料盒，灰色亚麻油地毡地砖带淡绿松石条纹纹样，后门上方红色"EXIT"指示灯，柜台上老式收银机，店员柜台后友善微笑。
+
+---
+
+## 三十六、银行大堂室内 — 70s 粗野主义内部（单张，品红背景，与立面所见一致）
+
+**EN:**
+```
+1024x768 pixel art, bank lobby interior, 2.5D top-down 45-degree view,
+interior seen from entrance looking inward, no ceiling visible,
+solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
+
+1970s Brutalist bank lobby, warm wood against raw concrete, earthy palette:
+- The interior walls are the same exposed concrete as the exterior, but softened
+  by warm interior lighting and natural materials.
+- Left side: a long teller counter made of dark walnut wood with a polished granite top,
+  three teller stations separated by low frosted glass dividers,
+  bronze transaction trays at each station, incandescent pendant lights above,
+  tellers in earth-tone attire — rust, olive, brown.
+- Right side: waiting lounge with low-slung brown leather and chrome chairs,
+  a sunken conversation pit area with indoor plants — large monstera and ferns,
+  a textured concrete accent wall with a large abstract geometric wall tapestry
+  in rust orange and avocado green, indoor planter boxes with tropical foliage.
+- Center rear: the vault door visible — a massive circular polished steel door
+  with spokes and a large combination dial, set into the concrete back wall,
+  dramatically lit, a small "SAFE DEPOSIT" sign in bronze above it.
+- Floor: dark brown quarry tile with subtle earth-tone variation,
+  the narrow horizontal ribbon windows from the exterior cast dramatic
+  horizontal bands of natural light across the lobby.
+- Matches the exterior: the narrow ribbon window is the source of interior light.
+```
+
+**ZH:**
+> 1024×768像素，银行大堂室内，2.5D斜45度顶视角，从入口向内看的室内视野，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义银行大堂，暖木与粗混凝土对撞，大地色系：室内墙面与外立面同为裸露混凝土，但被温暖室内灯光和天然材料柔化。左侧——长条深胡桃木柜员柜台配抛光花岗岩台面，三个柜员站位由低矮磨砂玻璃隔板分隔，每站配青铜交易托盘，头顶白炽吊灯，柜员穿大地色系服装——铁锈红、橄榄绿、棕色；右侧——等候休息区配低矮棕色皮革镀铬椅，一个下沉式谈话区栽室内植物——大型龟背竹和蕨类，一面肌理混凝土装饰墙挂大型抽象几何挂毯铁锈橙与鳄梨绿色调，室内花槽种热带观叶植物；中央后方——可见金库门——一扇巨大的圆形抛光钢门带辐条和大号密码转盘嵌入混凝土后墙，戏剧化照明，上方小青铜牌"SAFE DEPOSIT"；地面——深棕色方形陶土地砖带微妙大地色变化，外立面的窄横向带状窗将自然光以戏剧化水平光带投洒大堂。与外观一致：窄带状窗即为室内光源。
+
+---
+
+# 🚁 载具
+
+## 三十七、运输直升机（4行×4列，4方向，4帧旋翼动画）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows),
+top-down 45-degree view, same helicopter in all frames,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
+
+A civilian utility helicopter, Bell 206 JetRanger style, white body with navy blue stripes,
+rounded nose with greenhouse windshield, two main rotor blades forming a blurred
+spinning disc above, thin tail boom extending back, small tail rotor at tip,
+two metal landing skids below, sliding side door open showing dark cabin interior,
+no weapons, no military markings.
+
+Each row is one facing direction, each column is one rotor animation frame (4 frames
+of rotor blur at slightly different rotation angles for spinning effect):
+
+Row 1 (top): facing DOWN (front view, helicopter points toward bottom of canvas,
+  nose facing viewer, cockpit windscreen centered, skids visible below),
+  4 rotor animation frames
+Row 2: facing UP (rear view, helicopter points toward top of canvas,
+  tail rotor visible in front, engine exhaust above cabin, back of skids),
+  4 rotor animation frames
+Row 3: facing RIGHT (right profile, helicopter points right, full side silhouette,
+  long tail boom extending right, sliding door visible on near side — mirror to LEFT),
+  4 rotor animation frames
+Row 4 (bottom): facing DOWN-RIGHT (diagonal toward bottom-right, helicopter at 45°,
+  body diagonal, both skids partially visible — mirror to DOWN-LEFT),
+  4 rotor animation frames
+
+The helicopter should be about 2/3 the canvas height, leaving room for the rotor disc.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），斜45度顶视角，全帧同一架直升机，品红纯色背景(255,0,255)，帧间4px品红间隔，NES红白机配色，硬像素边缘，无渐变无抗锯齿。民用通用直升机，白色机身配深蓝条纹，贝尔206风格，圆形机头配温室式挡风玻璃，两片主旋翼形成模糊旋转圆盘罩于顶部，细长尾梁向后延伸末端小型尾旋翼，底部两条金属滑橇式起落架，侧舱窗可见内部座椅，无武装无军用标记。每行为一个朝向每列为旋翼动画帧（4帧旋翼模糊略微不同旋转角度产生旋转效果）：行1（顶行）——向下面朝下（正面，机头朝向画布下方朝观众，驾驶舱挡风玻璃居中，底部可见滑橇），4帧旋翼动画；行2——向上面朝上（背面，机头朝向画布上方，前方可见尾旋翼，机舱上方引擎排气口，滑橇后部），4帧旋翼动画；行3——向右面朝右（右侧面，机头朝右，全长侧面剪影，长尾梁右伸，近侧舱窗可见——镜像得左），4帧旋翼动画；行4（底行）——向右下（斜向右下，机身45°斜角，双滑橇部分可见——镜像得左下），4帧旋翼动画。直升机约占画布高度2/3为旋翼圆盘留出空间。
+
+---
+
+## 三十八、武装直升机 — 银黑配色（4行×4列，4方向，4帧旋翼动画）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows),
+top-down 45-degree view, same helicopter in all frames,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
+
+A military attack helicopter, AH-1 Cobra style, silver and black color scheme,
+sleek narrow fuselage, silver metallic body with black tiger-stripe camo bands,
+pointed nose with chin-mounted minigun turret, tandem two-seat cockpit with
+dark tinted bubble canopies, stubby wing stubs on both sides each carrying
+two rocket pods, two main rotor blades forming a blurred spinning disc above,
+thin tail boom, small tail rotor, two metal skid landing gear below.
+
+Row 1 (top): facing DOWN (front view, nose toward viewer, chin gun centered,
+  stub wings visible both sides, skids below), 4 rotor animation frames
+Row 2: facing UP (rear view, tail rotor visible in front, engine exhaust above,
+  back of tandem canopies, rocket pods on wing stubs), 4 rotor animation frames
+Row 3: facing RIGHT (right profile, full side silhouette, long tail boom right,
+  cockpit profile, wing stub with rocket pod clearly visible — mirror to LEFT),
+  4 rotor animation frames
+Row 4 (bottom): facing DOWN-RIGHT (diagonal toward bottom-right, body at 45°,
+  both wing stubs partially visible, aggressive stance — mirror to DOWN-LEFT),
+  4 rotor animation frames
+
+Helicopter about 2/3 canvas height, rotor disc filling upper portion.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），斜45度顶视角，全帧同一架武装直升机，品红纯色背景(255,0,255)，帧间4px品红间隔，NES红白机配色，硬像素边缘，无渐变无抗锯齿。军用武装直升机，AH-1"眼镜蛇"风格，银黑配色，流线型窄机身，银色金属机身配黑色虎纹迷彩条纹，尖头机鼻下方颏部安装加特林机枪炮塔，串列双座座舱配深色气泡式舱盖，两侧短翼挂架各带两具火箭发射巢，两片主旋翼形成模糊旋转圆盘罩于顶部，细长尾梁末端小型尾旋翼，底部双金属滑橇起落架。行1（顶行）——向下（正面，机头朝观众，颏部机枪居中，短翼两侧可见，滑橇下方），4帧旋翼动画；行2——向上（背面，前方可见尾旋翼，引擎排气口上方，串列座舱后部，短翼挂火箭巢），4帧旋翼动画；行3——向右（右侧面，全长剪影，尾梁右伸，座舱侧面轮廓，短翼挂火箭巢清晰可见——镜像得左），4帧旋翼动画；行4（底行）——向右下（斜向右下，机身45°，双短翼部分可见，攻击姿态——镜像得左下），4帧旋翼动画。直升机约占画布高度2/3旋翼圆盘填充上部。
+
+---
+
+## 三十九、黑白民用直升机 — 横向静态（单张，品红背景，场景摆设）
+
+**EN:**
+```
+1024x512 pixel art, single unarmed helicopter, 2.5D slight top-down view,
+viewer sees both the top surface and the right side of the helicopter simultaneously,
+facing RIGHT, solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
+
+A parked civilian helicopter, rotor blades stopped and drooping slightly,
+silver and black paint scheme:
+- silver metallic fuselage, glossy black belly stripe full length,
+  top of fuselage and engine cowling clearly visible from the elevated angle,
+- rounded nose, bubble windshield, black window frames,
+- two long main rotor blades at rest, seen from above extending left and slightly forward,
+  the top surface of both blades visible,
+- thin black tail boom extending right, top of tail boom visible,
+  small black tail rotor at tip,
+- two metal landing skids below, shadow beneath,
+- sliding side door on the right side of fuselage, closed.
+
+Helicopter fills canvas horizontally, facing right, centered.
+```
+
+**ZH:**
+> 1024×512像素，单张无武装直升机，2.5D微俯视角，观众同时看到直升机顶部和右侧面，面朝右，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。停泊的民用直升机，旋翼静止微微下垂，银黑配色——银色金属机身全长亮黑腰线，俯视角可见机身顶部和引擎整流罩顶面，圆形机头气泡式挡风玻璃黑色窗框，两根长主旋翼静止从上方可见向左微前伸展可见叶片顶面，黑色细尾梁右伸可见尾梁顶部末端小黑尾旋翼，底部双金属滑橇下方投影，机身右侧侧滑门关闭。直升机横向撑满画布朝右居中。
+
+---
+
+# 🧩 杂物 & 碎片
+
+## 四十、碎片粒子纹理（8×8，品红背景）
+
+**EN:**
+```
+8x8 pixel art, single small white debris fragment,
+solid magenta background (RGB 255,0,255),
+irregular sharp shape, bright white with light grey edge,
+NES limited palette, clean hard edges, no anti-aliasing.
+```
+
+**ZH:**
+> 8×8像素，单个白色小碎片粒子纹理，品红纯色背景(255,0,255)，不规则锐利形状，亮白配浅灰边缘，NES红白机配色，硬像素边缘无抗锯齿。
+
+---
+
+## 四十一、杂物图标组（128×128，4×1，品红背景）
+
+**EN:**
+```
+128x128 pixel art sprite sheet, 4 columns x 1 row, 4 junk item icons,
+top-down 45-degree view, solid magenta background (RGB 255,0,255),
+4px gap between items, NES limited palette, clean hard edges.
+
+Col 1: rusty metal screw, silver-grey with brown rust spots, slotted flat head, short threaded body
+Col 2: coiled metal spring, silver wire coiled in tight spiral cylinder shape, metallic sheen
+Col 3: old tarnished coin, copper-brown with green patina spots, circular, worn face details
+Col 4: short piece of copper wire, red-brown insulation stripped at both ends showing silver strands, bent slightly
+Each item fills about 24x24 pixels within its 32x32 cell.
+```
+
+**ZH:**
+> 128×128像素精灵表，4列×1行，4个杂物图标，斜45度顶视角，品红纯色背景(255,0,255)，物品间4px品红间隔，NES红白机配色，硬边缘。第1列：生锈金属螺丝，银灰带棕色锈斑，一字槽平头，短螺纹杆。第2列：卷曲金属弹簧，银线紧密螺旋圆柱形，金属光泽。第3列：旧铜币，铜棕色带绿色铜绿斑，圆形，磨损面纹。第4列：短铜电线，红棕色绝缘层两端剥开露银色铜丝，微弯。每个物品在32×32格内约24×24像素。
+
+---
+
+# 🌳 公园
+
+## 四十二、公园树木（单张，4棵树，品红背景）
+
+**EN:**
+```
+256x640 pixel art sprite sheet, 4 different park trees, top-down 45-degree view,
+4 columns x 1 row, 4px magenta gap between columns,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, no gradient, no anti-aliasing.
+
+4 distinct park tree species, each about 200px tall with visible trunk and canopy:
+
+Col 1: weeping willow — cascading drooping yellow-green canopy hanging down like a curtain,
+thin curved grey trunk, exposed roots at base, elegant drooping silhouette,
+some branches reaching the ground
+
+Col 2: cherry blossom tree — round pink and white blossom canopy, tiny pink dots for blossoms,
+dark brown twisting trunk, a few pink petals scattered on ground at base,
+ornamental garden tree, romantic spring atmosphere
+
+Col 3: tall poplar tree — very narrow upright columnar shape, dense dark green foliage,
+straight thin grey trunk, much taller than wide, formal avenue planting style,
+almost cypress-like silhouette, minimal spread
+
+Col 4: pine tree — classic triangular christmas-tree silhouette, dark green needles,
+thick brown trunk visible at bottom, layered branches in tiers,
+pine cones visible as small brown dots on branches
+```
+
+**ZH:**
+> 256×640像素精灵序列帧表，4棵不同公园树种，斜45度顶视角，4列×1行，列间4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。4种公园树木各有树干和树冠，每棵约200px高：第1列垂柳——层叠下垂黄绿树冠如帘，细弯灰树干根部裸露，优雅垂坠剪影部分枝条触地；第2列樱花树——圆形粉白花冠细小粉色花点，深棕扭曲树干，树根旁零星粉色花瓣散落，观赏园林树木春日浪漫气息；第3列杨树——极窄挺拔柱状浓密深绿叶冠，笔直细灰树干，高远大于宽，正式行道树风格几似柏树剪影开散极小；第4列松树——经典三角圣诞树形深绿针叶，粗棕树干底部可见，层叠枝桠针叶层间可见小型棕色松果。
+
+---
+
+## 四十三、公园设施（256×260，16物件，品红背景）
+
+**EN:**
+```
+256x260 pixel art sprite sheet, 16 park furniture objects, 2.5D top-down perspective, looking down from above — upper part appears larger (close to camera), lower part smaller (farther from camera), no side view, wide at top narrow at bottom,
+4x4 grid, 4px magenta gap, solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard edges.
+
+Row 1: wooden park bench with armrests (col 1), green metal trash bin (col 2),
+  drinking fountain with water arc (col 3), picnic table with attached benches (cols 1-2 wide)
+Row 2: small stone fountain with water (cols 2-3 wide), wooden signpost pointing two directions (col 1),
+  lamp post with round globe light (col 4)
+Row 3: wire mesh trash basket on pole (col 1), bicycle rack (col 2),
+  dog waste bag dispenser on post (col 3), park map information board (col 4)
+Row 4: concrete path edge tile (col 1), flower bed with red and yellow blooms (col 2),
+  low wooden fence section (col 3), flat grey stepping stone (col 4)
+```
+
+**ZH:**
+> 256×260像素精灵表，16个公园设施物件，斜45度顶视角，4×4排列，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬边缘。行1：木制公园长椅带扶手（格1）、绿色金属垃圾桶（格2）、饮水台带弧形水柱（格3）、野餐桌连长凳（格1-2宽）。行2：小型石喷泉涌水（格2-3宽）、木制指路牌指两方向（格1）、灯柱带球形灯罩（格4）。行3：铁丝网垃圾桶立杆上（格1）、自行车停车架（格2）、柱上式狗便袋分发器（格3）、公园地图信息板（格4）。行4：混凝土步道边砖（格1）、花坛红黄花朵（格2）、低矮木栅栏段（格3）、扁平灰色踏步石（格4）。
+
+---
+
+## 四十四、美式公园乔木（单张，4棵，品红背景，2.5D透视）
+
+**EN:**
+```
+256x640 pixel art sprite sheet, 4 American park shade trees,
+2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, 4 columns x 1 row, 4px magenta gap,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, no gradient.
+
+4 mature American park shade trees, 1950s-80s style:
+
+Col 1: thornless honey locust — light green feathery compound leaf canopy, straight grey-brown trunk
+Col 2: red oak — broad dark green lobed canopy, thick grey-brown trunk, small brown acorn dots
+Col 3: silver maple — wide rounded silvery-green canopy, multi-trunk branching, shallow exposed roots
+Col 4: London plane tree — wide leaf canopy, mottled peeling bark trunk in cream olive and grey
+```
+
+**ZH:**
+> 256×640像素精灵序列帧表，4棵美式公园遮荫乔木，斜俯视角透视效果，4列×1行，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘。4棵美式公园成熟遮荫树50-80年代风格：第1列无刺皂荚——淡绿羽状复叶冠，灰棕直干；第2列红橡——宽展深绿裂叶冠，厚灰棕干，小棕橡果点；第3列银枫——宽圆银绿冠，多干分叉，浅露根；第4列伦敦悬铃木——宽展叶冠，斑驳剥落树皮奶油橄榄灰块。
+
+---
+
+## 四十五、美式公园中小型观赏树（单张，4棵，品红背景，斜俯视角）
+
+**EN:**
+```
+256x640 pixel art sprite sheet, 4 American park ornamental trees,
+2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, 4 columns x 1 row, 4px magenta gap,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, no gradient.
+
+4 American park ornamental and conifer trees, 1950s-80s style:
+
+Col 1: flowering dogwood — broad layered branches, white four-petaled flower dots across crown,
+dark red-brown blocky bark trunk
+Col 2: crabapple — rounded dense crown, tiny pink-red blossom dots, small yellow-red fruit,
+twisted grey trunk
+Col 3: Colorado blue spruce — perfect conical shape, stiff silvery-blue needles,
+dense branches to ground level, formal sentinel silhouette
+Col 4: eastern white pine — tall straight trunk, whorled horizontal branches in tiers,
+soft blue-green needles in clusters of five, airy open crown
+```
+
+**ZH:**
+> 256×640像素精灵序列帧表，4棵美式公园观赏树，斜俯视角透视，4列×1行，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘。4棵美式公园观赏和针叶树50-80年代风格：第1列开花山茱萸——宽展分层枝条，白色四瓣花点洒冠上，深红棕块状鳞片树皮干；第2列北美海棠——圆密冠，细小粉红花点，黄红小果，扭曲灰干；第3列科罗拉多蓝杉——完美圆锥形，硬挺银蓝针叶，密枝垂地，庄严哨兵剪影；第4列东部白松——高直主干，轮生水平枝分层，柔软蓝绿五针一束，通透开散冠。
+
+---
+
+## 四十六、70-80年代木质冒险游乐场（单张，品红背景，2.5D透视）
+
+**EN:**
+```
+512x512 pixel art, single large wooden adventure playground structure, 2.5D slight top-down view,
+viewer sees the top surface AND front side simultaneously (elevated camera angle),
+solid magenta background (RGB 255,0,255), NES limited palette, clean hard edges,
+no gradient, no anti-aliasing.
+
+A complete 1970s-80s wooden playground fort, entire structure fully drawn edge to edge:
+- central raised platform made of thick brown timber beams, top deck surface clearly visible,
+  wooden ladder on the left side with every rung drawn, climbing up to the platform
+- metal pole slide on the right, attached to the platform, descending diagonally,
+  the slide chute is a single smooth metal tube, visible from above showing slight curve
+- recycled black truck tires half-buried in a row as stepping stones, top of each tire visible,
+  tire tread texture on the visible top edge
+- thick rope net bridge connecting the main platform to a smaller secondary platform,
+  net mesh visible from above with rope knots, the second platform's top surface showing
+- wooden balance beam in front, top walking surface visible, supported by short posts
+- wood chip mulch ground texture around the base, scattered light brown wood pieces
+- warm brown wood tones throughout, entire structure fits cleanly within canvas bounds,
+  minimum 40px empty magenta margin on all four sides, entire structure visible without cropping
+```
+
+**ZH:**
+> 512×512像素，单个大型木质冒险游乐场结构，2.5D微俯视角，观众同时看到顶面和正面（抬高摄像机角度），品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。一座完整的70-80年代木质游乐堡垒全结构由厚实棕木梁搭建边到边完整绘制：中央抬高的木平台顶部甲板面清晰可见，左侧木梯每级横杠都可看到攀上平台；右侧金属杆滑梯从平台斜下连接，单根光滑金属管从上方看可见微弯；废旧黑色卡车轮胎成排半埋作踏步石每个轮胎顶部可见边缘有胎面纹路；粗绳网桥连接主平台与较小的副平台网从上方可见绳结，副平台顶部表面可见；前方木梁平衡步道顶面行走面可见由短支柱支撑；底座铺木屑地纹理散落浅棕木片。暖棕木色通体，完整结构恰好撑满画面四边至少40px品红留白边距，全结构完整可见无裁剪。
+
+---
+
+## 四十七、50-60年代金属游乐器械（4列×1行，品红背景，2.5D透视）
+
+**EN:**
+```
+128x256 pixel art sprite sheet, 4 vintage metal playground pieces,
+2.5D slight top-down view, viewer sees top surface AND front side of each piece,
+4 columns x 1 row, 4px magenta gap, solid magenta background (RGB 255,0,255),
+NES limited palette, clean hard edges.
+
+4 classic 1950s-60s American playground equipment pieces, each showing visible top surface:
+
+Col 1: tall metal rocket slide — red metal rocket shape with pointed nose cone,
+top of nose cone visible from above, silver metal ladder showing rungs from top angle,
+yellow slide chute spiraling down, the top opening of the slide visible,
+metal tail fins at base spread outward, classic space-race era icon
+
+Col 2: geodesic dome climber — silver metal pipe half-sphere, the top vertex
+of the dome clearly visible from the elevated camera, triangular framework
+radiating downward from center point, shiny metallic hub at apex
+
+Col 3: metal swing set — A-frame top crossbar visible from above, two grey galvanized
+poles on each side forming the A, two heavy wooden plank seats hanging from chains,
+top surface of each seat plank showing wood grain
+
+Col 4: metal merry-go-round — circular platform seen from above as an oval/ellipse
+due to perspective, red metal bars radiating from center hub, top surface of the
+metal deck visible, handgrip bars around the perimeter seen from above
+```
+
+**ZH:**
+> 128×256像素精灵序列帧表，4个金属老式游乐器械，2.5D微俯视角观众同时看到每件的顶面和正面，4列×1行，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬边缘。4个经典50-60年代美国游乐场器械每个顶面可见：第1列高金属火箭滑梯——红色金属火箭造型尖鼻锥顶部从上方可见，银色金属梯级从上方角度可见各横杠，黄色滑道螺旋下引滑梯顶部开口可见，底座金属尾翼外展经典太空竞赛时代标志；第2列测地穹顶攀爬架——银色金属管半球穹架顶点从抬高摄像机清晰可见三角框架从中心点向下辐射顶点闪光金属毂；第3列金属秋千架——A字架顶部横杆从上方可见每侧两根灰镀锌管构成A形两块厚重木板座椅由链悬挂每块座板顶面可见木纹；第4列金属旋转转盘——圆形平台因透视从上方看呈椭圆红金属杆从中心毂如辐条放射金属盘面顶面可见周边扶手杠从上方可见。
+> 256×260像素精灵表，16个公园设施物件，斜45度顶视角，4×4排列，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬边缘。行1：木制公园长椅带扶手（格1）、绿色金属垃圾桶（格2）、饮水台带弧形水柱（格3）、野餐桌连长凳（格1-2宽）。行2：小型石喷泉涌水（格2-3宽）、木制指路牌指两方向（格1）、灯柱带球形灯罩（格4）。行3：铁丝网垃圾桶立杆上（格1）、自行车停车架（格2）、柱上式狗便袋分发器（格3）、公园地图信息板（格4）。行4：混凝土步道边砖（格1）、花坛红黄花朵（格2）、低矮木栅栏段（格3）、扁平灰色踏步石（格4）。

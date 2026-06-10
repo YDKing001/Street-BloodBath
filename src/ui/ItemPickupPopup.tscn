@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://daptxa5pugsae"]
+
+[ext_resource type="Script" uid="uid://wtx2fydhp8ki" path="res://src/ui/ItemPickupPopup.gd" id="1_script"]
+
+[node name="ItemPickupPopup" type="Control" unique_id=170095509]
+z_index = 100
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Panel" type="Panel" parent="." unique_id=1994356915]
+self_modulate = Color(0, 0, 0, 0.75)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -30.0
+offset_right = 160.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel" unique_id=1285824343]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 310.0
+offset_bottom = 54.0
+
+[node name="Icon" type="TextureRect" parent="Panel/HBoxContainer" unique_id=1003237197]
+layout_mode = 2
+stretch_mode = 4
+
+[node name="Label" type="Label" parent="Panel/HBoxContainer" unique_id=1533244772]
+layout_mode = 2
+vertical_alignment = 1

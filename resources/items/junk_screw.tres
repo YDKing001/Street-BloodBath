@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://s70yj8x3jbkp" path="res://src/inventory/ItemData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+item_name = "Rusty Screw"
+item_type = 3
+stackable = true
+max_stack = 99
