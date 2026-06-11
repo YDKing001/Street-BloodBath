@@ -209,7 +209,7 @@ func _input(event: InputEvent) -> void:
 			_shoot_triggered = true
 		return
 
-	if event.is_action_pressed("interact") and weapon and weapon.weapon_data and not _near_interactable():
+	if event.is_action_pressed("drop_weapon") and weapon and weapon.weapon_data:
 		if _just_picked_up:
 			_just_picked_up = false
 			return

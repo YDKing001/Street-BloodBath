@@ -12,7 +12,6 @@ var _e_label: Label
 
 const WATER_BOTTLE: String = "res://resources/items/water_bottle.tres"
 const DEBRIS_TEX: String = "res://assets/sprites/debris_particle.png"
-const POPUP_SCENE: String = "res://src/ui/ItemPickupPopup.tscn"
 const BOTTLE_ICON: String = "res://assets/sprites/waterBottle.png"
 
 
@@ -55,41 +54,11 @@ func _on_hit(area: Area2D) -> void:
 
 	if material_type == "M":
 		AudioManager.play("hit_metal", global_position)
-		_spawn_sparks(area.global_position, Color(1, 0.85, 0.2, 1))
 	else:
 		AudioManager.play("hit_rock", global_position)
-		_spawn_sparks(area.global_position, Color(1, 0.95, 0.7, 1))
 		hp -= damage_per_hit
 		if hp <= 0:
 			_destroy()
-
-
-func _spawn_sparks(hit_pos: Vector2, spark_color: Color) -> void:
-	var p := GPUParticles2D.new()
-	p.amount = 6
-	p.lifetime = 0.15
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.global_position = hit_pos
-	p.z_index = 20
-	var tex: Texture2D = load("res://assets/sprites/hitSpark.png")
-	if tex:
-		p.texture = tex
-
-	var mat := ParticleProcessMaterial.new()
-	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	mat.emission_sphere_radius = 4.0
-	mat.initial_velocity_min = 60.0
-	mat.initial_velocity_max = 140.0
-	mat.direction = Vector3(0, -1, 0)
-	mat.spread = 60.0
-	mat.gravity = Vector3(0, 200, 0)
-	mat.color = spark_color
-	p.process_material = mat
-
-	get_tree().current_scene.add_child(p)
-	p.emitting = true
-	p.finished.connect(p.queue_free)
 
 
 func _destroy() -> void:
@@ -178,7 +147,7 @@ func _loot_water() -> void:
 			break
 
 	if given == 0:
-		_show_popup("Backpack Full")
+		NotificationManager.push("Backpack Full", load(BOTTLE_ICON), 0, false, Color.GRAY)
 		return
 
 	print("[StreetObj] 获得 ", given, " 个空水瓶")
@@ -190,7 +159,11 @@ func _loot_water() -> void:
 	var tw := create_tween()
 	tw.tween_property($Sprite2D, "modulate:a", 0.4, 0.3)
 
-	_show_popup("空水瓶 X" + str(given))
+	# 首次出现 → 中央弹窗，后续 → 右下角
+	var is_first: bool = GameState and not GameState.is_item_seen(WATER_BOTTLE)
+	if is_first:
+		GameState.mark_item_seen(WATER_BOTTLE)
+	NotificationManager.push("空水瓶", load(BOTTLE_ICON), given, is_first, Color.GRAY)
 
 	var sfx := AudioManager.get_node_or_null("pickup")
 	if sfx:
@@ -202,18 +175,3 @@ func _loot_water() -> void:
 			get_tree().current_scene.add_child(ap)
 			ap.play()
 			ap.finished.connect(ap.queue_free)
-
-
-func _show_popup(text: String) -> void:
-	print("[StreetObj] 弹窗显示: ", text)
-
-	var popup_scene: PackedScene = load(POPUP_SCENE)
-	var popup: Control = popup_scene.instantiate()
-	var hud: CanvasLayer = get_tree().get_first_node_in_group("hud")
-	if hud:
-		hud.add_child(popup)
-	else:
-		get_tree().current_scene.add_child(popup)
-
-	var tex: Texture2D = load(BOTTLE_ICON)
-	popup.setup(tex, text, 0)

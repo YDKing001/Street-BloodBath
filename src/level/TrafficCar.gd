@@ -181,8 +181,9 @@ func setup(p_data: Dictionary) -> void:
 	current_speed = cruise_speed * 0.6
 	# 车辆同时存在于世界层(1)和覆盖层(16)，确保玩家(mask=1)能碰撞到车辆
 	collision_layer = 1 | 16
-	# 碰撞：玩家(2)、敌人(4)、其他车辆(16)
-	collision_mask = 2 | 4 | 16
+	# 碰撞：玩家(2)、其他车辆(16)
+	# 不包含敌人(4)，防止敌人推动车辆
+	collision_mask = 2 | 16
 
 	acceleration = p_data.get("accel", 120.0)
 	deceleration = p_data.get("decel", 200.0)

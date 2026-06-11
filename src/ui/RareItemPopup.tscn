@@ -1,0 +1,117 @@
+[gd_scene format=3 uid="uid://dqd4pr1kyoonv"]
+
+[ext_resource type="Script" uid="uid://wv5juxk7mx14" path="res://src/ui/RareItemPopup.gd" id="1_script"]
+
+[sub_resource type="Shader" id="BgShader"]
+code = "shader_type canvas_item;
+uniform vec4 start_color : source_color;
+uniform vec4 end_color : source_color;
+
+void fragment() {
+    float t = UV.x;
+    COLOR = mix(start_color, end_color, t);
+}"
+
+[sub_resource type="ShaderMaterial" id="BgMaterial"]
+shader = SubResource("BgShader")
+shader_parameter/start_color = Color(0, 0, 0, 0.92)
+shader_parameter/end_color = Color(0, 0, 0, 0)
+
+[node name="RareItemPopup" type="Control" unique_id=2050640366]
+z_index = 200
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -122.00003
+offset_top = -22.0
+offset_right = 278.0
+offset_bottom = 278.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.65141106, 0.6731792)
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="SolidBg" type="ColorRect" parent="." unique_id=400997163]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Bg" type="ColorRect" parent="." unique_id=1796443190]
+visible = false
+material = SubResource("BgMaterial")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="VBox" type="VBoxContainer" parent="." unique_id=1249678549]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+theme_override_constants/separation = 10
+
+[node name="Subtitle" type="Label" parent="VBox" unique_id=840076219]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 14
+text = "获得新物品"
+horizontal_alignment = 1
+
+[node name="ItemName" type="Label" parent="VBox" unique_id=1363628251]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="HSeparator" type="ColorRect" parent="VBox" unique_id=968298449]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(1, 1, 1, 0.3)
+
+[node name="ItemIcon" type="TextureRect" parent="VBox" unique_id=599259625]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HintDelay" type="Timer" parent="." unique_id=1131081311]
+one_shot = true
+
+[node name="HintBg" type="ColorRect" parent="." unique_id=412459646]
+layout_mode = 0
+offset_left = 3.230655e-05
+offset_top = 311.9526
+offset_right = 356.84448
+offset_bottom = 338.9526
+scale = Vector2(1.1228104, 1.35651)
+mouse_filter = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Hint" type="Label" parent="." unique_id=861173688]
+layout_mode = 0
+offset_left = 10.999953
+offset_top = 314.9526
+offset_right = 391.45795
+offset_bottom = 347.60434
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 20
+text = "按E继续"
+horizontal_alignment = 1

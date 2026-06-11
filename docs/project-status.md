@@ -1,8 +1,8 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-06-06  
-> 引擎：Godot 4.6 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**原型期** — 三把武器完成，霰弹枪独立脚本验证通过
+> 更新日期：2026-06-11  
+> 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
+> 阶段：**原型期** — 物品弹窗系统、霰弹枪修复、车辆优化、建筑提示词修正
 
 ---
 
@@ -70,9 +70,12 @@
 | 存档系统 | 85% | 多槽位/场景路径/玩家位置/敌人状态/时间戳 |
 | 时间系统 | 70% | 流逝/昼夜滤镜/动态灯光/车头灯/可视滑块 |
 | 建筑内部 | 30% | 三个空壳场景 |
+| 拾取弹窗 | 85% | 双弹窗(中央大+右下小)/队列管理/首次追踪/品质渐变 |
+| 车辆系统 | 85% | 视野外生成/敌人推不动/警车响应 |
+| 丢弃交互 | 85% | X 键独立丢弃，E 键保留交互 |
 | 剧情/关卡 | 20% | 序章完整剧本设计完成，待实现分支对话和过场 |
 
-**整体约 78%。**
+**整体约 80%。**
 
 ---
 
@@ -319,7 +322,9 @@ src/
 ├── level/TimeManager.gd + GameState.gd + RegionSwitch.gd +
 │         InteriorEntrance.gd + LootDrop.gd + BloodDecal.tscn + Cover.tscn
 ├── ui/HUD.gd + PauseMenu.gd + DeathScreen.gd + MainMenu.gd + ShopUI.gd +
-│         Crosshair.gd + InventoryUI.gd + LootPanel.gd
+│         Crosshair.gd + InventoryUI.gd + LootPanel.gd + RareItemPopup.gd +
+│         CommonItemPopup.gd
+├── managers/NotificationManager.gd + SoundManager.gd + LockOnManager.gd
 ├── shop/ShopUI.gd + ShopTrigger.gd
 └── save/SaveManager.gd + SaveShortcut.gd
 
@@ -1459,3 +1464,124 @@ CHASE 状态下被车挡住时，绕障逻辑从共用 `_lock_move_frames` 改�
 - M4A1: AMMO_M4A1（5.56×45）
 - Shotgun: AMMO_SHOTGUN（12号）
 - 背包按弹药类型分开存放，互不干扰
+
+---
+
+## 六十五、物品拾取弹窗系统（2026-06-11）
+
+### 双弹窗设计（艾尔登法环风格）
+
+| 弹窗 | 触发条件 | 位置 | 行为 |
+|------|----------|------|------|
+| RareItemPopup | 首次获得某物品 | 屏幕中央 | 弹出动画 → 1秒后显示"按E继续" → 按E或5秒自动关闭 |
+| CommonItemPopup | 后续获得同类物品 | 右下角偏上 | 淡入 → 停留2秒 → 淡出自动消失 |
+
+### RareItemPopup 特性
+
+- 背景：Shader 渐变从左（品质色深色变体）到右（同色系透明），叠加纯黑底(0,0,0,0.7)
+- 品质预设色 `@export`：common(灰)/rare(蓝)/epic(紫)/legend(金)/special(红)，Inspector 面板直接调
+- 弹出动画：scale 从 `anim_start_scale`(0.8) 缩放入场 + 淡入，不再硬编码
+- "按E继续"带黑色背景，1秒延迟后才出现，防止误触跳过
+- 不暂停游戏
+
+### CommonItemPopup 布局
+
+布局顺序：物品名 → ×数量 → 缩小图标（32×32），透明背景无底色
+
+### NotificationManager 队列
+
+- Autoload 单例，管理物品弹窗队列
+- `push(name, icon, amount, is_first_time, rarity_color)` 入队
+- 一个弹窗关闭（`popup_closed` 信号）后才播下一个
+- 防止多个弹窗同时叠加
+
+### GameState seen_items
+
+- 新增 `seen_items: Dictionary`，追踪物品是否首次获得
+- `is_item_seen(item_path)` / `mark_item_seen(item_path)`
+- 首次→中央大弹窗，后续→右下角小提示
+
+### 踩坑
+
+- `Tween` 在 Godot 4 是 RefCounted 不能当场景子节点 → 删除 tscn 里的 Tween 节点，只用 `create_tween()`
+- `SeparatorStyleFlat` 内联语法不支持 → 换 ColorRect
+- `Color.darkened()`/`lightened()` 对灰色很难看出变化 → 改 Shader 方案，右端透明而非混白
+
+---
+
+## 六十六、霰弹枪修复（2026-06-11）
+
+### 弹壳贴图
+
+- `_eject_shell()` 中实例化后覆盖 `shell.texture = load("SGshell.png")`
+- Shell.tscn 保持不变，其他三把枪不受影响
+- 文件不存在时走 TODO 占位
+
+### 空仓不自动换弹 + 音效冷却
+
+- `shoot()` 中 `current_ammo <= 0` 不再调 `start_reload()`
+- 播放 `empty_magazine` 音效，`_empty_click_cooldown = 0.3` 秒冷却
+- 按住左键不会叠加音效
+- 只有按 R 键才触发换弹
+
+### 墙壁/金属撞击特效
+
+- 每条弹丸在原 hurtbox 射线之前追加 body 射线（layer 1|16）
+- 命中墙壁/掩体时调用 `_pellet_hit_fx`，照搬 Bullet._play_hit_effects 同款参数
+- 金属用 `hit_metal`，墙壁用 `hit_rock`，反弹概率=0
+
+### 踩坑
+
+- Shell.tscn 是共享模板，改了影响所有枪 → 只在 `_eject_shell` 覆盖贴图
+- 第一次加特效用自定义粒子参数 → 用户要求用 Bullet 同款
+- 特效函数加了两次不同版本 → 最终照搬 Bullet._play_hit_effects 的全部参数和曲线
+
+---
+
+## 六十七、车辆系统修复（2026-06-11）
+
+### 摄像机视野外生成
+
+- 之前：`spawn_x = cam_x ± 400`，车在视野内凭空出现
+- 现在：`spawn_x = cam_x ± (viewport 半宽 + 200px 边距)`，确保在屏幕外
+- `_lane_blocked` 同步使用相同计算
+
+### 敌人推不动车
+
+- 之前：`collision_mask = 2 | 4 | 16`，车响应敌人(4)碰撞
+- 现在：`collision_mask = 2 | 16`，移除敌人层
+- 车不再被敌人推动，玩家仍可推车
+
+---
+
+## 六十八、StreetObj 击中特效清理（2026-06-11）
+
+- 移除 `_spawn_sparks` 函数和调用（之前连金属也撒深黄色火花）
+- 保留 `AudioManager.play("hit_metal"/"hit_rock")` 音效
+- 保留 NM 材质 HP 扣除和摧毁逻辑
+- 火花由 Bullet._play_hit_effects 统一负责，不再双打
+
+---
+
+## 六十九、丢弃武器按键 E→X（2026-06-11）
+
+- `project.godot` 新增 `drop_weapon` 动作，绑定 X 键（physical_keycode=88）
+- Player.gd 丢弃判断从 `"interact"`(E) 改为 `"drop_weapon"`(X)
+- 去掉 `_near_interactable()` 限制，X 键专用于丢弃
+- E 键的拾取、对话、交互完全不受影响
+
+---
+
+## 七十、AI 建筑提示词视角修正（2026-06-11）
+
+建筑章节（三十二~三十六）视角统一修正：
+
+| 章节 | 之前 | 之后 |
+|------|------|------|
+| 三十二·银行立面 | `front view flat no perspective` | 2.5D 正面俯视角 上大下小 |
+| 三十三·枪店立面 | 同上 | 同上 |
+| 三十四·警察局立面 | 同上 | 同上 |
+| 三十五·枪店室内 | `45-degree view` | 2.5D 正面俯视角 正面直视 |
+| 三十六·银行室内 | `45-degree view` | 同上 |
+
+中文描述统一为"2.5D正面俯视角——上大下小近大远小无侧面"

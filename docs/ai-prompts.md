@@ -1444,8 +1444,9 @@ Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, shotgun he
 
 **EN:**
 ```
-1024x768 pixel art, single bank building facade, front view flat no perspective,
-2.5D style, solid magenta background (RGB 255,0,255),
+1024x768 pixel art, single bank building facade,
+2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, front face slightly foreshortened with roofline visible,
+solid magenta background (RGB 255,0,255),
 NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
 1970s Brutalist American bank branch, 2-story, fills most of canvas width:
@@ -1464,7 +1465,7 @@ NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 ```
 
 **ZH:**
-> 1024×768像素，单张银行建筑立面，正面视角无透视扁平，2.5D风格，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义美国银行分行，二层高，撑满画面宽度：全立面为裸露清水混凝土，表面可见木质模板纹理，厚重如堡垒。底层——深深内凹的入口配青铜框玻璃双开门退入混凝土体量深处，两侧狭窄竖条窗深深嵌入厚墙之内传达极致安全，"CITY SAVINGS BANK"简朴青铜金属字母直接安装在入口上方混凝土面上，门旁小青铜牌"EST. 1952"；二层——单条狭窄横向带状窗横跨立面深深嵌入混凝土，深色玻璃几乎不透内部，平屋顶边缘为厚混凝土板微微外挑；底部路面——宽阔灰色混凝土台阶引向凹入入口，底部窄条人行道，混凝土花槽稀疏灌木。
+> 1024×768像素，单张银行建筑立面，2.5D正面俯视角——上大下小近大远小无侧面，正面微带透视可见屋顶线，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义美国银行分行，二层高，撑满画面宽度：全立面为裸露清水混凝土，表面可见木质模板纹理，厚重如堡垒。底层——深深内凹的入口配青铜框玻璃双开门退入混凝土体量深处，两侧狭窄竖条窗深深嵌入厚墙之内传达极致安全，"CITY SAVINGS BANK"简朴青铜金属字母直接安装在入口上方混凝土面上，门旁小青铜牌"EST. 1952"；二层——单条狭窄横向带状窗横跨立面深深嵌入混凝土，深色玻璃几乎不透内部，平屋顶边缘为厚混凝土板微微外挑；底部路面——宽阔灰色混凝土台阶引向凹入入口，底部窄条人行道，混凝土花槽稀疏灌木。
 
 ---
 
@@ -1472,8 +1473,9 @@ NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
 **EN:**
 ```
-1024x768 pixel art, single gun shop building facade, front view flat no perspective,
-2.5D style, solid magenta background (RGB 255,0,255),
+1024x768 pixel art, single gun shop building facade,
+2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, front face slightly foreshortened with roofline visible,
+solid magenta background (RGB 255,0,255),
 NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
 1950s-60s Googie style American roadside gun store, 1-story with tall signage,
@@ -1496,7 +1498,7 @@ fills most of canvas width:
 ```
 
 **ZH:**
-> 1024×768像素，单张枪店建筑立面，正面视角无透视扁平，2.5D风格，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格美国路边枪店，单层配高耸招牌，撑满画面宽度：主导元素为一个巨大的悬挑上翘斜屋顶（蝶翼形）伸出店面之上，淡绿松石色配白边。底层——整面奶油色灰泥实心墙横跨全宽——无玻璃橱窗展示内部，无透明店面，墙面配以水平方向醒目绿松石色几何菱形装饰带，单扇实木门偏一侧配抛光镀铬把手，斜面屋顶檐口安装大型霓虹灯牌"FIREARMS"红色霓虹管，下方较小蓝色霓虹"AMMO"，门旁灰泥墙上挂金属"WE BUY GUNS"招牌；二层（高立面墙上部）——靠近屋顶线两扇小型高侧窗引入自然光，磨砂玻璃不透内部，窗框镀铬边条；底部路面——宽阔灰色混凝土人行道，门口镀铬乙烯基长椅，长椅旁小型金属烟灰缸架。
+> 1024×768像素，单张枪店建筑立面，2.5D正面俯视角——上大下小近大远小无侧面，正面微带透视可见屋顶线，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格美国路边枪店，单层配高耸招牌，撑满画面宽度：主导元素为一个巨大的悬挑上翘斜屋顶（蝶翼形）伸出店面之上，淡绿松石色配白边。底层——整面奶油色灰泥实心墙横跨全宽——无玻璃橱窗展示内部，无透明店面，墙面配以水平方向醒目绿松石色几何菱形装饰带，单扇实木门偏一侧配抛光镀铬把手，斜面屋顶檐口安装大型霓虹灯牌"FIREARMS"红色霓虹管，下方较小蓝色霓虹"AMMO"，门旁灰泥墙上挂金属"WE BUY GUNS"招牌；二层（高立面墙上部）——靠近屋顶线两扇小型高侧窗引入自然光，磨砂玻璃不透内部，窗框镀铬边条；底部路面——宽阔灰色混凝土人行道，门口镀铬乙烯基长椅，长椅旁小型金属烟灰缸架。
 
 ---
 
@@ -1504,8 +1506,9 @@ fills most of canvas width:
 
 **EN:**
 ```
-1024x768 pixel art, single police station building facade, front view flat no perspective,
-2.5D style, solid magenta background (RGB 255,0,255),
+1024x768 pixel art, single police station building facade,
+2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, front face slightly foreshortened with roofline visible,
+solid magenta background (RGB 255,0,255),
 NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
 1970s Brutalist civic police precinct building, 2-story, fills canvas width,
@@ -1528,7 +1531,7 @@ authoritative solid presence:
 ```
 
 **ZH:**
-> 1024×768像素，单张警察局建筑立面，正面视角无透视扁平，2.5D风格，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义市政警察分局，二层高，撑满画面宽度，权威敦实而不冷漠——城市秩序的象征。全立面裸露钢筋混凝土表面带竖向肋纹模板肌理：底层——居中入口青铜框玻璃双开门，门上方混凝土墙面简洁白色无衬线字"POLICE"，蓝警徽盾牌挂于字旁，两侧高窄竖条窗深深嵌入混凝土无需栅栏——混凝土深凹本身即安全保障，门旁墙面挂青铜框社区公告栏；二层——重复竖条窄窗与底层节奏一致，每扇窗嵌入独立混凝土凹槽由厚肋分隔，檐口下居中白色无衬线字"PRECINCT 13"，平屋顶厚混凝土女儿墙边，短天线杆，屋角小旗杆挂市旗；底部路面——宽阔灰色混凝土广场式人行道带几何切缝线，入口旁混凝土防撞柱。
+> 1024×768像素，单张警察局建筑立面，2.5D正面俯视角——上大下小近大远小无侧面，正面微带透视可见屋顶线，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义市政警察分局，二层高，撑满画面宽度，权威敦实而不冷漠——城市秩序的象征。全立面裸露钢筋混凝土表面带竖向肋纹模板肌理：底层——居中入口青铜框玻璃双开门，门上方混凝土墙面简洁白色无衬线字"POLICE"，蓝警徽盾牌挂于字旁，两侧高窄竖条窗深深嵌入混凝土无需栅栏——混凝土深凹本身即安全保障，门旁墙面挂青铜框社区公告栏；二层——重复竖条窄窗与底层节奏一致，每扇窗嵌入独立混凝土凹槽由厚肋分隔，檐口下居中白色无衬线字"PRECINCT 13"，平屋顶厚混凝土女儿墙边，短天线杆，屋角小旗杆挂市旗；底部路面——宽阔灰色混凝土广场式人行道带几何切缝线，入口旁混凝土防撞柱。
 
 ---
 
@@ -1536,9 +1539,9 @@ authoritative solid presence:
 
 **EN:**
 ```
-1024x768 pixel art, gun shop interior, 2.5D top-down 45-degree view,
-store interior seen from entrance looking inward, no ceiling visible,
-solid magenta background (RGB 255,0,255),
+1024x768 pixel art, gun shop interior,
+2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, looking straight into the room from entrance,
+no ceiling visible, solid magenta background (RGB 255,0,255),
 NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
 1950s-60s Googie style gun store interior, bright and colorful:
@@ -1559,7 +1562,7 @@ NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 ```
 
 **ZH:**
-> 1024×768像素，枪店室内，2.5D斜45度顶视角，从入口向内看的店内视野，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格枪店室内，明亮色彩缤纷：天花中央悬挂人造卫星星爆形吊灯投下暖光；左墙——长抛光木制枪架水平陈列各式枪械，每把挂白色小价签，深色木架配红色毡垫，奶油色灰泥墙面带绿松石色菱形装饰带；右墙——钉板展示架挂枪械配件——枪带、弹匣、吸塑包装清洁套装，下方镀铬钢丝层架整齐叠放纸板弹药盒标签"9mm""5.56""7.62"，玻璃与镀铬展示柜台内手枪置于灰色泡沫托盘；中央地面——镀铬腿独立弹药货架岛，更多弹药盒和散装子弹装透明塑料盒，灰色亚麻油地毡地砖带淡绿松石条纹纹样，后门上方红色"EXIT"指示灯，柜台上老式收银机，店员柜台后友善微笑。
+> 1024×768像素，枪店室内，2.5D正面俯视角——上大下小近大远小无侧面，从入口正面直视室内，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格枪店室内，明亮色彩缤纷：天花中央悬挂人造卫星星爆形吊灯投下暖光；左墙——长抛光木制枪架水平陈列各式枪械，每把挂白色小价签，深色木架配红色毡垫，奶油色灰泥墙面带绿松石色菱形装饰带；右墙——钉板展示架挂枪械配件——枪带、弹匣、吸塑包装清洁套装，下方镀铬钢丝层架整齐叠放纸板弹药盒标签"9mm""5.56""7.62"，玻璃与镀铬展示柜台内手枪置于灰色泡沫托盘；中央地面——镀铬腿独立弹药货架岛，更多弹药盒和散装子弹装透明塑料盒，灰色亚麻油地毡地砖带淡绿松石条纹纹样，后门上方红色"EXIT"指示灯，柜台上老式收银机，店员柜台后友善微笑。
 
 ---
 
@@ -1567,9 +1570,9 @@ NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
 **EN:**
 ```
-1024x768 pixel art, bank lobby interior, 2.5D top-down 45-degree view,
-interior seen from entrance looking inward, no ceiling visible,
-solid magenta background (RGB 255,0,255),
+1024x768 pixel art, bank lobby interior,
+2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, looking straight into the lobby from entrance,
+no ceiling visible, solid magenta background (RGB 255,0,255),
 NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
 1970s Brutalist bank lobby, warm wood against raw concrete, earthy palette:
@@ -1593,7 +1596,7 @@ NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 ```
 
 **ZH:**
-> 1024×768像素，银行大堂室内，2.5D斜45度顶视角，从入口向内看的室内视野，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义银行大堂，暖木与粗混凝土对撞，大地色系：室内墙面与外立面同为裸露混凝土，但被温暖室内灯光和天然材料柔化。左侧——长条深胡桃木柜员柜台配抛光花岗岩台面，三个柜员站位由低矮磨砂玻璃隔板分隔，每站配青铜交易托盘，头顶白炽吊灯，柜员穿大地色系服装——铁锈红、橄榄绿、棕色；右侧——等候休息区配低矮棕色皮革镀铬椅，一个下沉式谈话区栽室内植物——大型龟背竹和蕨类，一面肌理混凝土装饰墙挂大型抽象几何挂毯铁锈橙与鳄梨绿色调，室内花槽种热带观叶植物；中央后方——可见金库门——一扇巨大的圆形抛光钢门带辐条和大号密码转盘嵌入混凝土后墙，戏剧化照明，上方小青铜牌"SAFE DEPOSIT"；地面——深棕色方形陶土地砖带微妙大地色变化，外立面的窄横向带状窗将自然光以戏剧化水平光带投洒大堂。与外观一致：窄带状窗即为室内光源。
+> 1024×768像素，银行大堂室内，2.5D正面俯视角——上大下小近大远小无侧面，从入口正面直视大堂内部，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义银行大堂，暖木与粗混凝土对撞，大地色系：室内墙面与外立面同为裸露混凝土，但被温暖室内灯光和天然材料柔化。左侧——长条深胡桃木柜员柜台配抛光花岗岩台面，三个柜员站位由低矮磨砂玻璃隔板分隔，每站配青铜交易托盘，头顶白炽吊灯，柜员穿大地色系服装——铁锈红、橄榄绿、棕色；右侧——等候休息区配低矮棕色皮革镀铬椅，一个下沉式谈话区栽室内植物——大型龟背竹和蕨类，一面肌理混凝土装饰墙挂大型抽象几何挂毯铁锈橙与鳄梨绿色调，室内花槽种热带观叶植物；中央后方——可见金库门——一扇巨大的圆形抛光钢门带辐条和大号密码转盘嵌入混凝土后墙，戏剧化照明，上方小青铜牌"SAFE DEPOSIT"；地面——深棕色方形陶土地砖带微妙大地色变化，外立面的窄横向带状窗将自然光以戏剧化水平光带投洒大堂。与外观一致：窄带状窗即为室内光源。
 
 ---
 

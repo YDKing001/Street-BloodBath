@@ -122,7 +122,7 @@ target_scene = "res://scenes/street_day.tscn"
 label_text = "← 旧街区 (按E)"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ToStreetDay" unique_id=1528913219]
-position = Vector2(1330, 448)
+position = Vector2(8137, 476)
 shape = SubResource("SwitchShape")
 
 [node name="ArrowSprite" type="Sprite2D" parent="ToStreetDay" unique_id=729993744]
@@ -354,7 +354,7 @@ position = Vector2(1530, 826)
 material_type = "NM"
 
 [node name="Obj08" parent="." unique_id=1364607368 instance=ExtResource("35_obj8")]
-position = Vector2(1480, 1470)
+position = Vector2(1803, 1710)
 
 [node name="Tree01" parent="." unique_id=1765899336 instance=ExtResource("36_8ffmy")]
 position = Vector2(2343, 725)

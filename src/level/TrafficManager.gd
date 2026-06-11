@@ -101,7 +101,9 @@ func _spawn_car() -> void:
 		return
 	var spd: float = randf_range(min_speed, max_speed) * def.speed_mul
 	var cam_x: float = _get_camera_x()
-	var spawn_x: float = cam_x - 400.0 if dir == 1 else cam_x + 400.0
+	# 在摄像机视野外生成，避免凭空出现
+	var half_view: float = get_viewport().get_visible_rect().size.x / 2.0 + 200.0
+	var spawn_x: float = cam_x - half_view if dir == 1 else cam_x + half_view
 	var z: int = ln
 
 	var car_tscn: PackedScene = load("res://src/level/TrafficCar.tscn")
@@ -136,7 +138,8 @@ func _spawn_car() -> void:
 
 func _lane_blocked(ln: int, dir: int) -> bool:
 	var cam_x: float = _get_camera_x()
-	var spawn_x: float = cam_x - 400.0 if dir == 1 else cam_x + 400.0
+	var half_view: float = get_viewport().get_visible_rect().size.x / 2.0 + 200.0
+	var spawn_x: float = cam_x - half_view if dir == 1 else cam_x + half_view
 	for c in get_tree().get_nodes_in_group("cars"):
 		if not is_instance_valid(c) or c.is_queued_for_deletion():
 			continue

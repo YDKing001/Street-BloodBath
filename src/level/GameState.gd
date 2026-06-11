@@ -12,6 +12,7 @@ var backpack_data: Array = []
 var equipment_data: Dictionary = { "helmet": null }
 var scene_path: String = "res://scenes/street_bc.tscn"
 var player_position: Vector2 = Vector2.ZERO
+var seen_items: Dictionary = {}
 var enemy_data: Array = []
 
 func set_flag(flag: String, value: bool = true) -> void:
@@ -19,6 +20,14 @@ func set_flag(flag: String, value: bool = true) -> void:
 
 func has_flag(flag: String) -> bool:
 	return quest_flags.get(flag, false)
+
+
+func mark_item_seen(item_path: String) -> void:
+	seen_items[item_path] = true
+
+
+func is_item_seen(item_path: String) -> bool:
+	return seen_items.get(item_path, false)
 
 func save_player(player: Node) -> void:
 	if not player:

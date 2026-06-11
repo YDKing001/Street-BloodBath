@@ -29,6 +29,7 @@ var muzzle: Marker2D
 var _muzzle_flash: GPUParticles2D
 var _muzzle_light: PointLight2D
 var _empty_cooldown: float = 0.0
+var _empty_click_cooldown: float = 0.0
 var _reload_cycle: int = 0
 const SHELL_SCENE = preload("res://src/weapons/Shell.tscn")
 
@@ -100,6 +101,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _empty_cooldown > 0.0:
 		_empty_cooldown -= delta
+	if _empty_click_cooldown > 0.0:
+		_empty_click_cooldown -= delta
 
 
 func update_muzzle(dir: Vector2) -> void:
@@ -123,7 +126,9 @@ func shoot(faction: String, _muzzle_pos: Vector2, dir: Vector2) -> void:
 	if not can_shoot:
 		return
 	if current_ammo <= 0:
-		start_reload()
+		if _empty_click_cooldown <= 0.0:
+			AudioManager.play("empty_magazine", global_position, 0.0, false)
+			_empty_click_cooldown = 0.3
 		return
 
 	var mpos := get_muzzle_pos()
@@ -203,6 +208,18 @@ func _detect_pellet_hits(origin: Vector2, dir: Vector2, _faction: String) -> voi
 		if shooter:
 			query.exclude = [shooter]
 
+		# 墙壁/掩体撞击特效（复用 Bullet 同款 _play_hit_effects）
+		var body_q := PhysicsRayQueryParameters2D.create(origin, to, 1 | 16)
+		body_q.collide_with_areas = false
+		body_q.collide_with_bodies = true
+		if shooter:
+			body_q.exclude = [shooter]
+		var body_hit := space.intersect_ray(body_q)
+		if not body_hit.is_empty():
+			var bc: Node = body_hit.collider
+			if not bc.get("faction"):
+				_pellet_hit_fx(body_hit.position, ray_dir, bc)
+
 		var result := space.intersect_ray(query)
 		if result.is_empty():
 			continue
@@ -233,6 +250,68 @@ func _detect_pellet_hits(origin: Vector2, dir: Vector2, _faction: String) -> voi
 		body.take_damage(dmg, origin, weapon_data.bullet_knockback)
 
 
+# ---- 同款 Bullet._play_hit_effects ----
+
+const SPARK_TEX := preload("res://assets/sprites/hitSpark.png")
+
+func _pellet_hit_fx(hit_pos: Vector2, ray_dir: Vector2, collider: Node) -> void:
+	var surface: String = "rock"
+	if collider.is_in_group("cover"):
+		surface = "metal"
+	var mt = collider.get("material_type")
+	if mt == "M":
+		surface = "metal"
+
+	var sfx := "hit_metal" if surface == "metal" else "hit_rock"
+	AudioManager.play(sfx, hit_pos, 0.0, false, randf_range(0.9, 1.1))
+
+	var spark := GPUParticles2D.new()
+	spark.texture = SPARK_TEX
+	spark.amount = randi_range(10, 15)
+	spark.lifetime = randf_range(0.15, 0.25)
+	spark.one_shot = true
+	spark.explosiveness = 1.0
+	spark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spark.global_position = hit_pos
+	spark.z_index = 11
+
+	var mat := ParticleProcessMaterial.new()
+	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINT
+	mat.direction = Vector3(-ray_dir.x, -ray_dir.y, 0)
+	mat.spread = randf_range(20.0, 30.0)
+	mat.initial_velocity_min = 500.0
+	mat.initial_velocity_max = 900.0
+	mat.damping_min = 3.0
+	mat.damping_max = 5.0
+	mat.gravity = Vector3(0, 0, 0)
+	mat.scale_min = 0.2
+	mat.scale_max = 1.5
+	mat.color = Color(1, 0.95, 0.8, 1)
+
+	var color_ramp := GradientTexture1D.new()
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 0.95, 0.6, 1))
+	grad.set_color(1, Color(1, 0.9, 0.5, 0))
+	color_ramp.gradient = grad
+	mat.color_ramp = color_ramp
+
+	mat.angle_min = 0.0
+	mat.angle_max = 0.0
+
+	var scale_curve := CurveTexture.new()
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(0.15, 1.3))
+	curve.add_point(Vector2(1, 0))
+	scale_curve.curve = curve
+	mat.scale_curve = scale_curve
+
+	spark.process_material = mat
+	get_tree().current_scene.add_child(spark)
+	spark.emitting = true
+	spark.finished.connect(spark.queue_free)
+
+
 func _broadcast_gunshot(origin: Vector2) -> void:
 	SoundManager.emit_sound(origin, 800.0)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
@@ -245,6 +324,13 @@ func _broadcast_gunshot(origin: Vector2) -> void:
 
 func _eject_shell(muzzle_pos: Vector2, dir: Vector2) -> void:
 	var shell = SHELL_SCENE.instantiate()
+	# 霰弹枪用专属弹壳贴图，覆盖 Shell.tscn 的默认贴图
+	var sg_tex: Texture2D = load("res://assets/sprites/SGshell.png")
+	if sg_tex:
+		shell.texture = sg_tex
+	else:
+		# TODO: 替换为 SGshell.png
+		pass
 	var eject_pos = muzzle_pos - dir * 12
 	shell.global_position = eject_pos + Vector2(randf_range(-4, 4), randf_range(-4, 4))
 	shell.z_index = 5
