@@ -1,8 +1,8 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-06-11  
+> 更新日期：2026-06-14  
 > 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**原型期** — 物品弹窗系统、霰弹枪修复、车辆优化、建筑提示词修正
+> 阶段：**原型期** — 车辆系统全面修复、霰弹枪NM物件摧毁
 
 ---
 
@@ -1585,3 +1585,56 @@ CHASE 状态下被车挡住时，绕障逻辑从共用 `_lock_move_frames` 改�
 | 三十六·银行室内 | `45-degree view` | 同上 |
 
 中文描述统一为"2.5D正面俯视角——上大下小近大远小无侧面"
+
+## 七十一、车辆系统全面修复（2026-06-14）
+
+### 视野外生成与回收
+
+- **生成**：`TrafficManager._spawn_car()` 动态计算 `cam.global_position ± half_viewport ± 200px`，不再写死坐标
+- **回收**：`TrafficCar._physics_process` 末尾统一回收，所有状态（CRUISING/PULLING_IN/PULLING_OUT）驶出视野均 `queue_free()`，不再仅 PULLING_OUT 时回收
+- 边距动态计算：`vp_size * 0.5 + max(vp_size * 0.5, 200)`
+
+### 车道Y轴锁定
+
+- 巡航时（`_target_y == 0.0`）每帧 `position.y = _orig_y`，防止物理碰撞导致 Y 轴漂移
+- 变道/停车期间仍用 `move_toward` 平滑过渡到目标 Y
+
+### 射线重叠检测
+
+- `TrafficManager._lane_blocked()` 新增 `PhysicsRayQueryParameters2D`：向目标车道前方 200px 发射射线（mask=16 车辆层），命中则跳过生成
+- 保留原慢速车检查作为补充
+
+### 已有逻辑确认
+
+- `collision_mask = 2 | 16`，已排除 enemy layer 4，敌人无法推动车辆 ✓
+- `collision_layer = 1 | 16`，车辆之间保留碰撞推挤 ✓
+- 撞人冷却 `_hit_cooldown = 1.5s`，冷却期内硬刹车禁止加速 ✓
+
+## 七十二、霰弹枪NM物件摧毁（2026-06-14）
+
+### 问题根因
+
+霰弹枪使用 `intersect_ray` 扇形射线检测，而非 Area2D 物理节点。StreetObj 的伤害链路依赖 `HitArea.area_entered → _on_hit`，射线永远无法触发此信号。
+
+两个问题叠加：
+1. area ray `collision_mask = 32`（仅 hurtbox），看不到 layer 1 的 HitArea
+2. StreetObj 没有 `take_damage()` 方法，即使射线命中也会被 `has_method("take_damage")` 过滤掉
+
+### 修复
+
+1. **mask 补 layer 1**：`1 | 32`，area ray 同时检测 HurtBox 和 HitArea
+2. **_hit_street_obj()**：运行时创建带 `var damage: int = 20` 的微型 GDScript，挂到临时 Area2D，调用 `target._on_hit(tmp_area)` 走物件原生伤害链路
+3. 兜底：如果运行时 GDScript 编译失败，退化为直接 `hp -= 20` + `_destroy()`
+
+### 伤害链路
+
+```
+扇形射线(mask=1|32) → 命中 HitArea(layer 1)
+  → get_parent() = StreetObj
+  → street_obj_hit 组 或 material_type == "NM"
+  → 运行时编译 Area2D(damage=20) → _on_hit()
+  → hp -= damage_per_hit(20) → hit_rock 音效
+  → hp ≤ 0 → _destroy()
+```
+
+其他枪（手枪/步枪）的 Bullet 是 Area2D 物理节点，自带 `damage` 属性，进入 HitArea 自动触发 `area_entered`，不受此问题影响。

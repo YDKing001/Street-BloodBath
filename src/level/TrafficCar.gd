@@ -45,6 +45,7 @@ func _on_gunshot(origin: Vector2, _range: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# --- 撞人冷却：冷却期内禁止加速，强制刹车 ---
 	if _hit_cooldown > 0.0:
 		_hit_cooldown -= delta
 		if _hit_cooldown <= 0.0:
@@ -63,6 +64,7 @@ func _physics_process(delta: float) -> void:
 	var max_change: float = accel * delta
 	current_speed += clamp(speed_diff, -max_change, max_change)
 
+	# --- 停车状态（完全锁定，不参与物理移动） ---
 	if state == CarState.PARKED:
 		current_speed = 0.0
 		position.y = _park_y
@@ -80,6 +82,7 @@ func _physics_process(delta: float) -> void:
 				_spawned_cops.clear()
 		return
 
+	# --- 堵车鸣笛 ---
 	if _jam_timer > 0.0:
 		var was: float = _jam_timer
 		_jam_timer -= delta
@@ -87,9 +90,13 @@ func _physics_process(delta: float) -> void:
 			_honk()
 			_jam_timer = randf_range(3.0, 8.0)
 
+	# --- 车道Y轴锁定：变道时平滑过渡，巡航时锁定到初始车道 ---
 	if _target_y != 0.0 and abs(position.y - _target_y) > 2.0:
 		position.y = move_toward(position.y, _target_y, _lane_change_spd * delta)
+	elif _target_y == 0.0:
+		position.y = _orig_y
 
+	# --- 物理移动 + 碰撞检测 ---
 	if _hit_cooldown <= 0.0:
 		var vel := Vector2(direction * current_speed, 0)
 		var col := move_and_collide(vel * delta)
@@ -105,6 +112,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				current_speed = 0.0
 
+	# --- 变道/停车状态转换 ---
 	if state == CarState.PULLING_IN:
 		if abs(position.y - _park_y) < 5.0:
 			current_speed = 0.0
@@ -125,13 +133,16 @@ func _physics_process(delta: float) -> void:
 			_target_y = 0.0
 			target_speed = cruise_speed
 
-		var cam: Camera2D = get_viewport().get_camera_2d()
-		if cam:
-			var limit_left: float = cam.global_position.x - 1000.0
-			var limit_right: float = cam.global_position.x + 1000.0
-			if position.x < limit_left or position.x > limit_right:
-				queue_free()
-				return
+	# --- 视野外回收：动态获取摄像机范围，驶出后 queue_free ---
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	if cam:
+		var vp_size: Vector2 = get_viewport().get_visible_rect().size
+		var margin: float = max(vp_size.x * 0.5, 200.0)
+		var limit_left: float = cam.global_position.x - vp_size.x * 0.5 - margin
+		var limit_right: float = cam.global_position.x + vp_size.x * 0.5 + margin
+		if position.x < limit_left or position.x > limit_right:
+			queue_free()
+			return
 
 
 func _apply_car_hit(hit_body: Node2D) -> void:

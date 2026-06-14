@@ -202,13 +202,14 @@ func _detect_pellet_hits(origin: Vector2, dir: Vector2, _faction: String) -> voi
 		var ray_dir := dir.rotated(deg_to_rad(angle_offset))
 		var to := origin + ray_dir * pellet_range
 
-		var query := PhysicsRayQueryParameters2D.create(origin, to, 32)
+		# area ray：HurtBox(layer 32) + 物件 HitArea(layer 1)
+		var query := PhysicsRayQueryParameters2D.create(origin, to, 1 | 32)
 		query.collide_with_areas = true
 		query.collide_with_bodies = false
 		if shooter:
 			query.exclude = [shooter]
 
-		# 墙壁/掩体撞击特效（复用 Bullet 同款 _play_hit_effects）
+		# 墙壁/掩体撞击特效
 		var body_q := PhysicsRayQueryParameters2D.create(origin, to, 1 | 16)
 		body_q.collide_with_areas = false
 		body_q.collide_with_bodies = true
@@ -225,32 +226,62 @@ func _detect_pellet_hits(origin: Vector2, dir: Vector2, _faction: String) -> voi
 			continue
 
 		var collider: Node2D = result.collider
-		var enemy: Node2D
+		var target: Node2D
 		if collider.has_method("take_damage"):
-			enemy = collider
+			target = collider
 		else:
-			enemy = collider.get_parent() as Node2D
+			target = collider.get_parent() as Node2D
 
-		if not enemy or not enemy.has_method("take_damage"):
-			continue
-		if enemy.get("faction") == _faction:
+		if not target:
 			continue
 
-		var id: int = enemy.get_instance_id()
-		if not hits_per_enemy.has(id):
-			hits_per_enemy[id] = { "body": enemy, "count": 0 }
-		hits_per_enemy[id]["count"] += 1
+		# 敌人：累加命中，统一结算
+		if target.has_method("take_damage"):
+			if target.get("faction") == _faction:
+				continue
+			var id: int = target.get_instance_id()
+			if not hits_per_enemy.has(id):
+				hits_per_enemy[id] = { "body": target, "count": 0 }
+			hits_per_enemy[id]["count"] += 1
+			continue
 
-	var total := 0
+		# NM物件：street_obj_hit 组 → 通过 _on_hit 触发扣血
+		if collider.is_in_group("street_obj_hit") or target.get("material_type") == "NM":
+			if target.is_queued_for_deletion():
+				continue
+			_hit_street_obj(target)
+
+	# 结算敌人伤害
 	for entry in hits_per_enemy.values():
 		var body: Node2D = entry["body"]
 		var hits: int = entry["count"]
-		total += hits
 		var dmg: int = weapon_data.damage * hits
 		body.take_damage(dmg, origin, weapon_data.bullet_knockback)
 
 
-# ---- 同款 Bullet._play_hit_effects ----
+# ---- NM物件受击 ----
+
+func _hit_street_obj(target: Node2D) -> void:
+	# 创建带 damage 属性的模拟 Area2D，调用 _on_hit 走物件原生伤害链路
+	var tmp_area := Area2D.new()
+	var s := GDScript.new()
+	s.source_code = "extends Area2D\nvar damage: int = 20\n"
+	var err := s.reload()
+	if err == OK:
+		tmp_area.set_script(s)
+		if target.has_method("_on_hit"):
+			target._on_hit(tmp_area)
+	else:
+		# 运行时编译失败，退化为直接操作 hp
+		var cur_hp = target.get("hp")
+		cur_hp -= 20
+		target.set("hp", cur_hp)
+		if cur_hp <= 0 and target.has_method("_destroy"):
+			target._destroy()
+	tmp_area.free()
+
+
+# ---- 撞击特效 ----
 
 const SPARK_TEX := preload("res://assets/sprites/hitSpark.png")
 

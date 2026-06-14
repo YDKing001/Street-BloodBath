@@ -68,6 +68,10 @@ func _get_camera_x() -> float:
 	return 688.0
 
 
+func _get_viewport_half_width() -> float:
+	return get_viewport().get_visible_rect().size.x / 2.0
+
+
 func _setup_car_defs() -> void:
 	var base: String = "res://pixel sprite/wupin/"
 	_car_defs = [
@@ -100,10 +104,13 @@ func _spawn_car() -> void:
 	if _lane_blocked(ln, dir):
 		return
 	var spd: float = randf_range(min_speed, max_speed) * def.speed_mul
-	var cam_x: float = _get_camera_x()
-	# 在摄像机视野外生成，避免凭空出现
-	var half_view: float = get_viewport().get_visible_rect().size.x / 2.0 + 200.0
-	var spawn_x: float = cam_x - half_view if dir == 1 else cam_x + half_view
+
+	# 动态计算视野外生成点
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var half_w: float = _get_viewport_half_width()
+	var margin: float = 200.0
+	var cam_x: float = cam.global_position.x if cam else 688.0
+	var spawn_x: float = cam_x - half_w - margin if dir == 1 else cam_x + half_w + margin
 	var z: int = ln
 
 	var car_tscn: PackedScene = load("res://src/level/TrafficCar.tscn")
@@ -137,9 +144,26 @@ func _spawn_car() -> void:
 
 
 func _lane_blocked(ln: int, dir: int) -> bool:
-	var cam_x: float = _get_camera_x()
-	var half_view: float = get_viewport().get_visible_rect().size.x / 2.0 + 200.0
-	var spawn_x: float = cam_x - half_view if dir == 1 else cam_x + half_view
+	# 动态计算生成点坐标
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var half_w: float = _get_viewport_half_width()
+	var margin: float = 200.0
+	var cam_x: float = cam.global_position.x if cam else 688.0
+	var spawn_x: float = cam_x - half_w - margin if dir == 1 else cam_x + half_w + margin
+	var spawn_y: float = lane_y[ln]
+
+	# 射线检测：向目标车道前方 200px 检测是否已有车辆（layer 16）
+	var space := get_world_2d().direct_space_state
+	var ray_from := Vector2(spawn_x, spawn_y)
+	var ray_to := Vector2(spawn_x + dir * 200.0, spawn_y)
+	var query := PhysicsRayQueryParameters2D.create(ray_from, ray_to, 16)
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	var hit := space.intersect_ray(query)
+	if not hit.is_empty():
+		return true
+
+	# 补充检查：附近是否有静止车辆
 	for c in get_tree().get_nodes_in_group("cars"):
 		if not is_instance_valid(c) or c.is_queued_for_deletion():
 			continue
