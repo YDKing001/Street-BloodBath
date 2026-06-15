@@ -26,6 +26,8 @@ LootManager="*res://src/ui/LootManager.gd"
 SoundManager="*res://src/managers/SoundManager.gd"
 LockOnManager="*res://src/managers/LockOnManager.gd"
 NotificationManager="*res://src/managers/NotificationManager.gd"
+LogManager="*res://src/managers/LogManager.gd"
+ErrorCapture="*res://src/managers/ErrorCapture.gd"
 
 [display]
 

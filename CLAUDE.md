@@ -241,6 +241,16 @@ scenes/street_day.tscn / street_bc.tscn / slums.tscn / MainMenu.tscn
 - `AudioManager.gd`（注册新音效）
 - `AnimationController.gd`（`anim.contains(“reload”)` 普适匹配）
 
+## Godot CLI 配置
+
+Godot 可执行文件路径：`C:\Users\liuzh\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe`
+
+以后所有 `--headless` 验证命令使用 PowerShell 完整路径：
+
+```powershell
+& “C:\Users\liuzh\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe” --headless --path “D:\GodotStudy\game-001” --quit
+```
+
 ## 注意事项
 每句话后面都要加一句”喵~”
 例：好的 -> 好的喵~
