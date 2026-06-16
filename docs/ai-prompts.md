@@ -1539,30 +1539,36 @@ authoritative solid presence:
 
 **EN:**
 ```
-1024x768 pixel art, gun shop interior,
-2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, looking straight into the room from entrance,
+1024x768 pixel art, spacious gun shop interior,
+top-down flat view, no perspective, equal scale throughout,
+looking straight down into the room from entrance,
 no ceiling visible, solid magenta background (RGB 255,0,255),
 NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
-1950s-60s Googie style gun store interior, bright and colorful:
+1950s-60s Googie style gun store interior, bright and colorful, no people.
+The room feels large and open, all furniture and displays pushed against the walls,
+leaving at least 60% of the floor area as empty walking space in the center.
+
 - A sputnik starburst light fixture hangs from the ceiling center,
-  casting warm light across the space.
-- Left wall: long polished wood gun rack displaying various firearms horizontally,
+  casting warm light across the open floor.
+- Left wall: compact polished wood gun rack displaying firearms horizontally —
+  an M4A1 rifle, an AK-47 rifle, and a pump-action shotgun,
   each with a small white price tag, dark wood rack with red felt lining,
   cream stucco wall behind with the turquoise diamond-pattern accent stripe.
-- Right wall: pegboard display with firearm accessories — slings, magazines,
+  The rack is narrow and against the wall, not extending far into the room.
+- Right wall: slim pegboard display with firearm accessories — slings, magazines,
   cleaning kits in blister packs, chrome wire shelving below holding
   cardboard ammo boxes in neat stacks, visible labels "9mm", "5.56", "7.62",
   a glass and chrome display counter with handguns on grey foam trays.
-- Center floor: a freestanding ammunition shelf island on chrome legs,
-  more ammo boxes and loose bulk rounds in clear plastic bins,
-  grey linoleum tile floor with a subtle pale turquoise stripe pattern,
-  "EXIT" sign in red above the back door, a vintage cash register on the counter,
-  clerk behind the counter — short-sleeve shirt, friendly.
+  All right-side furniture kept shallow against the wall.
+- Far wall: a vintage cash register on a small counter.
+- Center floor: spacious open grey linoleum tile floor
+  with a subtle pale turquoise stripe pattern,
+  mostly empty for walking, all items are small relative to the canvas size.
 ```
 
 **ZH:**
-> 1024×768像素，枪店室内，2.5D正面俯视角——上大下小近大远小无侧面，从入口正面直视室内，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格枪店室内，明亮色彩缤纷：天花中央悬挂人造卫星星爆形吊灯投下暖光；左墙——长抛光木制枪架水平陈列各式枪械，每把挂白色小价签，深色木架配红色毡垫，奶油色灰泥墙面带绿松石色菱形装饰带；右墙——钉板展示架挂枪械配件——枪带、弹匣、吸塑包装清洁套装，下方镀铬钢丝层架整齐叠放纸板弹药盒标签"9mm""5.56""7.62"，玻璃与镀铬展示柜台内手枪置于灰色泡沫托盘；中央地面——镀铬腿独立弹药货架岛，更多弹药盒和散装子弹装透明塑料盒，灰色亚麻油地毡地砖带淡绿松石条纹纹样，后门上方红色"EXIT"指示灯，柜台上老式收银机，店员柜台后友善微笑。
+> 1024×768像素，宽敞枪店室内，正面俯视平面视角，无透视全图等大比例，从入口正面直视室内，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格枪店室内，明亮色彩缤纷，无人。房间感觉宽敞开阔，所有家具和陈列品靠墙摆放，中央至少60%的地板面积为空旷行走区。天花中央悬挂人造卫星星爆形吊灯投下暖光照亮开阔地板；左墙——紧凑抛光木制枪架水平陈列枪械——一把M4A1步枪、一把AK-47步枪、一把泵动式霰弹枪，每把挂白色小价签，深色木架配红色毡垫，奶油色灰泥墙面带绿松石色菱形装饰带，枪架窄小贴墙不延伸至房间中央；右墙——细长钉板展示架挂枪械配件——枪带、弹匣、吸塑包装清洁套装，下方镀铬钢丝层架整齐叠放纸板弹药盒标签"9mm""5.56""7.62"，玻璃与镀铬展示柜台内手枪置于灰色泡沫托盘，右侧所有家具保持浅贴墙；远处墙面小柜台上放复古收银机；中央地面——宽敞开阔的灰色亚麻油地毡地砖带淡绿松石条纹纹样，大部分空旷供行走，所有物件相对于画布尺寸较小。
 
 ---
 

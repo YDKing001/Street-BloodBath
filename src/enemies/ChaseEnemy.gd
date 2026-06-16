@@ -33,6 +33,7 @@ var _push_dir: Vector2 = Vector2.ZERO
 var _is_pushing: bool = false
 var _debug_repl: Vector2 = Vector2.ZERO
 var _debug_origin: Vector2 = Vector2.ZERO
+var _debug_repl_alpha: float = 0.0
 var _squeeze_timer: float = 0.0
 const STUCK_WINDOW: float = 0.8
 const STUCK_THRESHOLD: float = 8.0
@@ -47,11 +48,19 @@ const SCAN_STEP: float = 10.0
 
 func _ready() -> void:
 	super._ready()
+	can_shoot = true
 	_origin_pos = global_position
 	_stuck_pos = global_position
 
 	if not SoundManager.sound_heard.is_connected(_on_sound_heard):
 		SoundManager.sound_heard.connect(_on_sound_heard)
+
+	if faction == "faction_gang" or faction == "faction_police":
+		is_hostile = true
+		var t := _find_faction_target()
+		if t:
+			target = t
+			_switch_state(State.CHASE)
 
 
 func hear_gunshot(origin: Vector2) -> void:
@@ -63,6 +72,7 @@ func _physics_process(delta: float) -> void:
 		_bark_cooldown -= delta
 	if _stuck_cooldown > 0.0:
 		_stuck_cooldown -= delta
+	_debug_repl_alpha = max(0.0, _debug_repl_alpha - delta / 2.0)
 
 	if is_dying or _rolling or _reloading or is_stunned:
 		return
@@ -85,20 +95,18 @@ func _draw() -> void:
 	if _debug_origin == Vector2.ZERO:
 		return
 	var ol := to_local(_debug_origin)
-	draw_line(ol, ol + _debug_repl * 60.0, Color.RED, 2.0)
+	var c := Color.RED; c.a = _debug_repl_alpha; draw_line(ol, ol + _debug_repl * 60.0, c, 2.0)
 
 
 # ========== 巡逻 ==========
 
 func _patrol_update() -> void:
-	# 视觉检测：看到主角持非手枪武器 → 直接进入攻击
 	if not is_sentry:
 		var player = get_tree().get_first_node_in_group("player")
 		if player:
 			var to_player: float = global_position.distance_to(player.global_position)
 			if to_player < detect_range and _can_see_player(player):
-				var pw = player.get("weapon")
-				if pw and pw.weapon_data and pw.weapon_data.weapon_name != "":
+				if not ignore_unarmed_player or _player_has_weapon(player):
 					_warning_active = true
 					_warning_timer = warning_duration
 					_switch_state(State.CHASE)
@@ -182,8 +190,9 @@ func _investigate_update(delta: float) -> void:
 	if player:
 		var to_player: float = global_position.distance_to(player.global_position)
 		if to_player < detect_range and _can_see_player(player):
-			_switch_state(State.CHASE)
-			return
+			if not ignore_unarmed_player or _player_has_weapon(player):
+				_switch_state(State.CHASE)
+				return
 
 	var dir: Vector2 = (_investigate_pos - global_position).normalized()
 	velocity = dir * move_speed * investigate_speed_mult
@@ -199,10 +208,21 @@ func _chase_update(delta: float) -> void:
 	if _handle_push(delta):
 		return
 
-	target = get_tree().get_first_node_in_group("player")
-	if target == null:
-		_switch_state(State.RETURN)
-		return
+	if faction == "faction_gang" or faction == "faction_police":
+		target = _find_faction_target()
+		if target == null:
+			velocity = Vector2.ZERO
+			move_and_slide()
+			anim.play_idle()
+			return
+	else:
+		target = get_tree().get_first_node_in_group("player")
+		if target == null:
+			_switch_state(State.RETURN)
+			return
+		if ignore_unarmed_player and not _player_has_weapon(target):
+			_switch_state(State.PATROL)
+			return
 
 	var to_player: float = global_position.distance_to(target.global_position)
 	if to_player > max_chase_range:
@@ -217,8 +237,7 @@ func _chase_update(delta: float) -> void:
 	anim.update_facing(Vector2.ZERO, dir)
 	muzzle_marker.position = dir * muzzle_distance
 
-	# 警告阶段：给玩家5秒切换武器
-	if _warning_active:
+	if _warning_active and not start_hostile:
 		var pw = target.get("weapon")
 		if not pw or not pw.weapon_data or pw.weapon_data.weapon_name == "手枪":
 			_warning_active = false
@@ -244,7 +263,9 @@ func _chase_update(delta: float) -> void:
 		velocity = dir * move_speed
 		move_and_slide()
 		anim.play_walk(dir)
-	elif to_player <= shoot_range and can_shoot and can_see:
+	elif to_player <= shoot_range and can_see:
+		can_shoot = true
+		print("[ATTACK] 开火, can_shoot=", can_shoot, " can_see=", can_see, " dist=", int(to_player))
 		velocity = Vector2.ZERO
 		move_and_slide()
 		if not _windup_active:
@@ -317,7 +338,6 @@ func _handle_push(delta: float) -> bool:
 	anim.update_facing(velocity, _push_dir)
 	anim.play_walk(_push_dir)
 	move_and_slide()
-	# 穿透检测：推入墙体则回退到安全位置
 	var space := get_world_2d().direct_space_state
 	var sq := PhysicsShapeQueryParameters2D.new()
 	var shape := CircleShape2D.new()
@@ -368,6 +388,7 @@ func _trigger_push(cur_dir: Vector2) -> void:
 		_push_dir += Vector2(randf_range(-0.2, 0.2), randf_range(-0.2, 0.2))
 		_push_dir = _push_dir.normalized()
 		_debug_repl = _push_dir
+		_debug_repl_alpha = 1.0
 		_push_timer = PUSH_TIME
 	else:
 		_push_dir = -cur_dir.normalized()
@@ -376,7 +397,7 @@ func _trigger_push(cur_dir: Vector2) -> void:
 	_is_pushing = true
 
 
-# ========== 挤压脱困（带墙体碰撞检测的传送） ==========
+# ========== 挤压脱困 ==========
 
 func _check_squeeze(delta: float) -> void:
 	var count := get_slide_collision_count()
@@ -396,7 +417,6 @@ func _try_squeeze_teleport() -> void:
 	var shape := CircleShape2D.new()
 	shape.radius = 8.0
 
-	# 螺旋搜索：20px → 200px，步长 20px，每圈 8 次随机偏移
 	var radius := 20.0
 	while radius <= 200.0:
 		for _t in range(8):
@@ -404,10 +424,8 @@ func _try_squeeze_teleport() -> void:
 				return
 		radius += 20.0
 
-	# 保底：强制推离
 	_squeeze_force_push()
 
-	# 扩大搜索：220px → 300px，每圈 12 次
 	radius = 220.0
 	while radius <= 300.0:
 		for _t in range(12):
@@ -420,7 +438,6 @@ func _try_teleport_pos(space: PhysicsDirectSpaceState2D, shape: CircleShape2D, r
 	var angle := randf() * TAU
 	var test_pos := global_position + Vector2.RIGHT.rotated(angle) * radius
 
-	# 条件1：目标位置不与墙体层(1)重叠（ShapeQuery 检测）
 	var shape_query := PhysicsShapeQueryParameters2D.new()
 	shape_query.shape = shape
 	shape_query.transform = Transform2D(0.0, test_pos)
@@ -429,7 +446,6 @@ func _try_teleport_pos(space: PhysicsDirectSpaceState2D, shape: CircleShape2D, r
 	if not space.intersect_shape(shape_query).is_empty():
 		return false
 
-	# 条件2：射线检测当前→目标路径无墙体阻挡
 	var ray_query := PhysicsRayQueryParameters2D.create(global_position, test_pos, 1)
 	ray_query.exclude = [self]
 	if not space.intersect_ray(ray_query).is_empty():
@@ -461,6 +477,9 @@ func _squeeze_force_push() -> void:
 # ========== 状态切换 ==========
 
 func _switch_state(new_state: int) -> void:
+	var names := ["PATROL", "INVESTIGATE", "CHASE", "RETURN"]
+	if new_state == State.CHASE and _state != State.CHASE:
+		print("[敌人生成] ", npc_name if npc_name else name, " 进入CHASE, target=", target.name if target else "null")
 	_state = new_state
 	if new_state != State.CHASE:
 		target = null
@@ -498,13 +517,38 @@ func _on_sound_heard(sound_pos: Vector2, _sound_range: float) -> void:
 	if is_dying:
 		return
 	var dist: float = global_position.distance_to(sound_pos)
-	if dist > hear_range:
+	if dist > hearing_range:
 		return
-	# 听到枪声 → 跳过喊话，直接进入攻击状态
 	_skip_combat_bark = true
 	_investigate_pos = sound_pos
 	if _state != State.CHASE:
-		_switch_state(State.CHASE)
+		if start_hostile:
+			_switch_state(State.CHASE)
+		else:
+			_switch_state(State.INVESTIGATE)
+
+
+func _player_has_weapon(player: Node2D) -> bool:
+	var pw = player.get("weapon")
+	if not pw:
+		return false
+	return pw.get("weapon_data") != null
+
+
+func _find_faction_target() -> Node2D:
+	var opposing := "faction_police" if faction == "faction_gang" else "faction_gang"
+	var nearest: Node2D = null
+	var nearest_dist: float = hearing_range
+	for enemy in get_tree().get_nodes_in_group(opposing):
+		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+			continue
+		if enemy == self:
+			continue
+		var d := global_position.distance_to(enemy.global_position)
+		if d < nearest_dist:
+			nearest_dist = d
+			nearest = enemy
+	return nearest
 
 
 func _can_see_player(player: Node2D) -> bool:
@@ -516,8 +560,11 @@ func _can_see_player(player: Node2D) -> bool:
 func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	is_hostile = true
 	if _state != State.CHASE:
-		var p = get_tree().get_first_node_in_group("player")
-		if p:
-			_investigate_pos = p.global_position
+		if attacker_pos != Vector2.ZERO:
+			_investigate_pos = attacker_pos
+		else:
+			var p = get_tree().get_first_node_in_group("player")
+			if p:
+				_investigate_pos = p.global_position
 		_switch_state(State.CHASE)
 	super.take_damage(amount, attacker_pos, knockback_force)

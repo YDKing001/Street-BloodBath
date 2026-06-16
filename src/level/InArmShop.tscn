@@ -1,0 +1,96 @@
+[gd_scene format=3 uid="uid://ns7pkf5mf2xu"]
+
+[ext_resource type="Texture2D" uid="uid://d0ihdjbhakavh" path="res://assets/sprites/buildings/ashop.png" id="2_2ut18"]
+[ext_resource type="Script" uid="uid://dhaj270d38dfj" path="res://src/level/InArmShop.gd" id="2_script"]
+[ext_resource type="PackedScene" uid="uid://dwkq6n43iuyyc" path="res://src/player/Player.tscn" id="3_player"]
+[ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="4_region"]
+
+[sub_resource type="RectangleShape2D" id="WallLeftShape"]
+size = Vector2(20, 896)
+
+[sub_resource type="RectangleShape2D" id="WallRightShape"]
+size = Vector2(20, 896)
+
+[sub_resource type="RectangleShape2D" id="WallTopShape"]
+size = Vector2(1200, 20)
+
+[sub_resource type="RectangleShape2D" id="WallBottomLeftShape"]
+size = Vector2(540, 20)
+
+[sub_resource type="RectangleShape2D" id="WallBottomRightShape"]
+size = Vector2(540, 20)
+
+[sub_resource type="RectangleShape2D" id="ExitShape"]
+size = Vector2(586, 38)
+
+[node name="InArmShop" type="Node2D" unique_id=447837348]
+script = ExtResource("2_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1912610893]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_2ut18")
+
+[node name="WallLeft" type="StaticBody2D" parent="." unique_id=162208361]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft" unique_id=491513888]
+position = Vector2(-265, 21)
+shape = SubResource("WallLeftShape")
+
+[node name="WallRight" type="StaticBody2D" parent="." unique_id=313631303]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight" unique_id=1889722419]
+position = Vector2(288, -12)
+shape = SubResource("WallRightShape")
+
+[node name="WallTop" type="StaticBody2D" parent="." unique_id=1447823750]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallTop" unique_id=356710222]
+position = Vector2(124, -175)
+shape = SubResource("WallTopShape")
+
+[node name="WallBottomLeft" type="StaticBody2D" parent="." unique_id=968228563]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottomLeft" unique_id=1368782196]
+position = Vector2(-232, 232)
+shape = SubResource("WallBottomLeftShape")
+
+[node name="WallBottomRight" type="StaticBody2D" parent="." unique_id=102702254]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottomRight" unique_id=1530852157]
+position = Vector2(297, 225)
+shape = SubResource("WallBottomRightShape")
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=86194041]
+position = Vector2(-9, 148)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1670354710]
+zoom = Vector2(1.2, 1.2)
+limit_smoothed = true
+
+[node name="Player" parent="." unique_id=1492010798 instance=ExtResource("3_player")]
+position = Vector2(34, 120)
+
+[node name="ExitTrigger" type="Area2D" parent="." unique_id=568269918]
+collision_mask = 2
+script = ExtResource("4_region")
+target_scene = "res://scenes/street_bc.tscn"
+label_text = "离开枪店 (E)"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitTrigger" unique_id=760558995]
+position = Vector2(-8, 202)
+shape = SubResource("ExitShape")
+
+[node name="Label" type="Label" parent="ExitTrigger" unique_id=56100387]
+offset_left = -26.0
+offset_top = 188.0
+offset_right = 51.0
+offset_bottom = 209.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "离开枪店 (E)"
+horizontal_alignment = 1

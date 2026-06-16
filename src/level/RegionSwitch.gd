@@ -26,5 +26,9 @@ func _process(_delta: float) -> void:
 			var player: Node = get_tree().get_first_node_in_group("player")
 			if player and GameState:
 				GameState.save_player(player)
-			TimeManager.skip_minutes(30)
+				# 如果之前保存了入口位置（从商店出来），设标志恢复位置
+				if GameState.last_entry_position != Vector2.ZERO:
+					GameState.use_entry_position = true
+			if TimeManager:
+				TimeManager.skip_minutes(30)
 			get_tree().change_scene_to_file(target_scene)

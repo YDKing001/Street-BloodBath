@@ -14,6 +14,8 @@ var scene_path: String = "res://scenes/street_bc.tscn"
 var player_position: Vector2 = Vector2.ZERO
 var seen_items: Dictionary = {}
 var enemy_data: Array = []
+var last_entry_position: Vector2 = Vector2.ZERO
+var use_entry_position: bool = false
 
 func set_flag(flag: String, value: bool = true) -> void:
 	quest_flags[flag] = value
@@ -105,7 +107,11 @@ func apply_to_player(player: Node) -> void:
 			player.weapon.current_ammo = equipment_data.get("current_ammo", 0)
 			player.weapon.ammo_changed.emit(player.weapon.current_ammo, player.weapon.weapon_data.magazine_size)
 
-	if player_position != Vector2.ZERO:
+	# 商店入口位置恢复（优先于普通存档位置）
+	if use_entry_position and last_entry_position != Vector2.ZERO:
+		player.global_position = last_entry_position + Vector2(0, 30)
+		use_entry_position = false
+	elif player_position != Vector2.ZERO:
 		player.global_position = player_position
 
 	player.health_changed.emit(player.health, player.max_health)

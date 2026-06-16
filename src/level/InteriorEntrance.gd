@@ -28,6 +28,8 @@ func _process(_delta: float) -> void:
 				var player: Node = get_tree().get_first_node_in_group("player")
 				if player:
 					GameState.save_player(player)
+					# 保存玩家进店前的位置，出来时回到这里下面
+					GameState.last_entry_position = player.global_position
 			if TimeManager:
 				TimeManager.skip_minutes(30)
 			get_tree().change_scene_to_file(interior_scene)

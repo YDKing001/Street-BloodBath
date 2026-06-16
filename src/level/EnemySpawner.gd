@@ -1,0 +1,31 @@
+# EnemySpawner.gd — 敌人生成器（定时生成，仅数量上限）
+extends Node2D
+
+@export var enemy_scene: PackedScene
+@export var spawn_interval: float = 6.0
+@export var max_alive: int = 5
+@export var spawn_rect: Rect2 = Rect2(-250, -200, 500, 400)
+
+var _timer: float = 0.0
+
+func _process(delta: float) -> void:
+	_timer -= delta
+	if _timer <= 0.0:
+		_timer = spawn_interval
+		_try_spawn()
+
+func _try_spawn() -> void:
+	var count := 0
+	for child in get_children():
+		if child.is_in_group("enemies") and is_instance_valid(child) and not child.is_queued_for_deletion():
+			count += 1
+	if count >= max_alive:
+		return
+	var pos := Vector2(
+		randf_range(spawn_rect.position.x, spawn_rect.end.x),
+		randf_range(spawn_rect.position.y, spawn_rect.end.y)
+	)
+	var enemy := enemy_scene.instantiate()
+	enemy.global_position = global_position + pos
+	enemy.start_hostile = true
+	get_tree().current_scene.add_child(enemy)

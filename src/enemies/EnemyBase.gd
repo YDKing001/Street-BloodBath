@@ -12,7 +12,10 @@ extends CharacterBody2D
 @export var muzzle_distance: float = 28.0
 @export var loot_pool: Array[Dictionary] = []
 @export var is_hostile: bool = false
-@export var hear_range: float = 800.0
+@export var start_hostile: bool = false
+@export var ignore_unarmed_player: bool = true
+@export var hear_range: float = 5000.0
+@export var hearing_range: float = 5000.0
 @export var dialogue_lines: Array = []
 @export var npc_name: String = ""
 @export var knockback_distance: float = 25.0
@@ -135,6 +138,9 @@ func _ready() -> void:
 		name = str(get_instance_id())
 		call_deferred("add_child", _name_label)
 		_name_label.hide()
+
+	can_shoot = true
+	is_hostile = true
 
 func _on_stun_end() -> void:
 	is_stunned = false
@@ -390,8 +396,8 @@ func _on_dialogue_finished() -> void:
 func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	if is_dying or _invincible:
 		return
-	if not is_hostile:
-		hear_gunshot(global_position)
+	can_shoot = true
+	is_hostile = true
 	DamageManager.spawn(amount, global_position)
 	health -= amount
 

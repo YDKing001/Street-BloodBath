@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/GangEnemy.tscn" id="1_scene"]
+[ext_resource type="Script" path="res://src/level/EnemySpawner.gd" id="2_script"]
+
+[node name="GangSpawner" type="Node2D"]
+script = ExtResource("2_script")
+enemy_scene = ExtResource("1_scene")
+spawn_interval = 6.0
+max_alive = 5
+spawn_rect = Rect2(-250, -200, 500, 400)

@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://mrra8rfur5p"]
+
+[ext_resource type="Texture2D" uid="uid://c7pxhhps77ddi" path="res://assets/sprites/buildings/armShop.png" id="1_tdkdl"]
+[ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_tdkdl"]
+[ext_resource type="Script" uid="uid://bq2yl8jrl5co5" path="res://src/level/InteriorEntrance.gd" id="3_i6iy6"]
+
+[sub_resource type="RectangleShape2D" id="BaseShape"]
+size = Vector2(647, 68)
+
+[sub_resource type="RectangleShape2D" id="MidShape"]
+size = Vector2(651, 192.75)
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(856, 453)
+
+[sub_resource type="RectangleShape2D" id="EnterShape"]
+size = Vector2(80, 152.5)
+
+[node name="ArmShop" type="StaticBody2D" groups=["cover"]]
+collision_layer = 17
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_tdkdl")
+
+[node name="BaseCollision" type="CollisionShape2D" parent="."]
+position = Vector2(1.5, 227)
+shape = SubResource("BaseShape")
+
+[node name="MidBody" type="StaticBody2D" parent="." groups=["cover"]]
+collision_layer = 16
+collision_mask = 0
+
+[node name="MidCollision" type="CollisionShape2D" parent="MidBody"]
+position = Vector2(0.5, 163.375)
+shape = SubResource("MidShape")
+
+[node name="OcclusionZone" type="Area2D" parent="."]
+script = ExtResource("2_tdkdl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone"]
+position = Vector2(-4, -96.5)
+shape = SubResource("OcclusionRect")
+
+[node name="EnterTrigger" type="Area2D" parent="."]
+collision_mask = 2
+script = ExtResource("3_i6iy6")
+interior_scene = "res://src/level/InArmShop.tscn"
+entrance_label = "进入枪店 (E)"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnterTrigger"]
+position = Vector2(1, 187.25)
+shape = SubResource("EnterShape")
+
+[node name="Label" type="Label" parent="EnterTrigger"]
+offset_left = -134.0
+offset_top = 159.0
+offset_right = -57.0
+offset_bottom = 179.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "进入枪店 (E)"
+horizontal_alignment = 1
