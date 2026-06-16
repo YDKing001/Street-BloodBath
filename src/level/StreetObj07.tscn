@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://wvpxp7qaxj12"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/objects/oj07_NM.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://due6v01wydqvl" path="res://assets/sprites/objects/oj07_NM.png" id="1_tex"]
 [ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_lamp"]
-[ext_resource type="Script" path="res://src/level/StreetObj.gd" id="3_script"]
+[ext_resource type="Script" uid="uid://efvfkh2boyj" path="res://src/level/StreetObj.gd" id="3_script"]
 
 [sub_resource type="RectangleShape2D" id="BaseShape"]
 size = Vector2(94, 51)
@@ -14,7 +14,7 @@ size = Vector2(95.5, 74)
 size = Vector2(96, 71)
 
 [sub_resource type="CircleShape2D" id="HitShape"]
-radius = 100.0
+radius = 48.010414
 
 [sub_resource type="CircleShape2D" id="InteractShape"]
 radius = 100.0
@@ -47,16 +47,15 @@ script = ExtResource("2_lamp")
 position = Vector2(1, -14)
 shape = SubResource("OcclusionRect")
 
-[node name="HitArea" type="Area2D" parent="."]
-collision_layer = 1
+[node name="HitArea" type="Area2D" parent="." unique_id=366907853]
 collision_mask = 8
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=1343466765]
 shape = SubResource("HitShape")
 
-[node name="InteractArea" type="Area2D" parent="."]
+[node name="InteractArea" type="Area2D" parent="." unique_id=745030187]
 collision_layer = 0
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea" unique_id=2025206639]
 shape = SubResource("InteractShape")

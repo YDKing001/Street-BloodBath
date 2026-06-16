@@ -8,7 +8,7 @@ uniform vec4 start_color : source_color;
 uniform vec4 end_color : source_color;
 
 void fragment() {
-    float t = UV.x;
+    float t = 1.0 - UV.x;
     COLOR = mix(start_color, end_color, t);
 }"
 

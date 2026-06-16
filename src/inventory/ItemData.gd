@@ -21,4 +21,5 @@ enum ItemType {
 @export var armor_value: int = 0
 @export var durability: int = 0
 @export var stored_ammo: int = -1
+@export var rarity_color: Color = Color.GRAY
 @export var weapon_data: WeaponBase

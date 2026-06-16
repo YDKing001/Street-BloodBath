@@ -7,10 +7,10 @@
 size = Vector2(87, 33)
 
 [sub_resource type="RectangleShape2D" id="MidShape"]
-size = Vector2(58, 87)
+size = Vector2(58, 69.5)
 
 [sub_resource type="RectangleShape2D" id="OcclusionRect"]
-size = Vector2(343, 369)
+size = Vector2(343, 306)
 
 [node name="Tree03" type="StaticBody2D" unique_id=1450811162 groups=["cover"]]
 collision_layer = 17
@@ -20,7 +20,7 @@ collision_mask = 0
 texture = ExtResource("1_tex")
 
 [node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=1735787685]
-position = Vector2(-6.5, 157.5)
+position = Vector2(-4, 134)
 shape = SubResource("BaseShape")
 
 [node name="MidBody" type="StaticBody2D" parent="." unique_id=1934998243 groups=["cover"]]
@@ -28,12 +28,12 @@ collision_layer = 16
 collision_mask = 0
 
 [node name="MidCollision" type="CollisionShape2D" parent="MidBody" unique_id=475755043]
-position = Vector2(-6, 126.5)
+position = Vector2(-6, 101.75)
 shape = SubResource("MidShape")
 
 [node name="OcclusionZone" type="Area2D" parent="." unique_id=1043768107]
 script = ExtResource("2_lamp")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=684866131]
-position = Vector2(-4.5, -54.5)
+position = Vector2(-4.5, -23)
 shape = SubResource("OcclusionRect")

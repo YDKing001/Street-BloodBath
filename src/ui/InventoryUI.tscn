@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dfilaib8rdyl3"]
 
-[ext_resource type="Script" path="res://src/ui/InventoryUI.gd" id="1"]
+[ext_resource type="Script" uid="uid://bv435awxk7epq" path="res://src/ui/InventoryUI.gd" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="BgStyle"]
 bg_color = Color(0, 0, 0, 0.55)
@@ -13,18 +13,21 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="SidePanelStyle"]
-bg_color = Color(0.12, 0.12, 0.16, 1.0)
+bg_color = Color(0.12, 0.12, 0.16, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="EquipSlotStyle"]
-bg_color = Color(0.22, 0.2, 0.28, 1.0)
+bg_color = Color(0.22, 0.2, 0.28, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="OverlayStyle"]
+bg_color = Color(0, 0, 0, 0)
 
 [sub_resource type="StyleBoxFlat" id="PopupStyle"]
 bg_color = Color(0.15, 0.15, 0.2, 0.98)
@@ -33,24 +36,19 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="OverlayStyle"]
-bg_color = Color(0, 0, 0, 0.0)
-
-[node name="InventoryUI" type="CanvasLayer"]
+[node name="InventoryUI" type="CanvasLayer" unique_id=845625579]
 process_mode = 3
 script = ExtResource("1")
 
-[node name="Background" type="Panel" parent="."]
-layout_mode = 1
+[node name="Background" type="Panel" parent="." unique_id=1888895600]
 anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_styles/panel = SubResource("BgStyle")
 
-[node name="MainPanel" type="Panel" parent="."]
-layout_mode = 1
+[node name="MainPanel" type="Panel" parent="." unique_id=98976501]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -60,16 +58,20 @@ offset_left = -320.0
 offset_top = -240.0
 offset_right = 320.0
 offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_styles/panel = SubResource("MainPanelStyle")
 
-[node name="LeftPanel" type="Panel" parent="MainPanel"]
+[node name="LeftPanel" type="Panel" parent="MainPanel" unique_id=1378085817]
+layout_mode = 0
 offset_left = 15.0
 offset_top = 15.0
 offset_right = 195.0
 offset_bottom = 460.0
 theme_override_styles/panel = SubResource("SidePanelStyle")
 
-[node name="CharacterTitle" type="Label" parent="MainPanel/LeftPanel"]
+[node name="CharacterTitle" type="Label" parent="MainPanel/LeftPanel" unique_id=602394497]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 170.0
@@ -77,21 +79,24 @@ offset_bottom = 30.0
 text = "— 角色 —"
 horizontal_alignment = 1
 
-[node name="HealthLabel" type="Label" parent="MainPanel/LeftPanel"]
+[node name="HealthLabel" type="Label" parent="MainPanel/LeftPanel" unique_id=565558247]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 40.0
 offset_right = 170.0
 offset_bottom = 60.0
 text = "生命: 5/5"
 
-[node name="ArmorLabel" type="Label" parent="MainPanel/LeftPanel"]
+[node name="ArmorLabel" type="Label" parent="MainPanel/LeftPanel" unique_id=84482619]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 65.0
 offset_right = 170.0
 offset_bottom = 85.0
 text = "护甲: 0"
 
-[node name="EquipTitle" type="Label" parent="MainPanel/LeftPanel"]
+[node name="EquipTitle" type="Label" parent="MainPanel/LeftPanel" unique_id=502054460]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 100.0
 offset_right = 170.0
@@ -99,92 +104,136 @@ offset_bottom = 120.0
 text = "— 装备 —"
 horizontal_alignment = 1
 
-[node name="HelmetSlot" type="Panel" parent="MainPanel/LeftPanel"]
+[node name="HelmetSlot" type="Panel" parent="MainPanel/LeftPanel" unique_id=1923987649]
+layout_mode = 0
 offset_left = 50.0
 offset_top = 130.0
 offset_right = 120.0
 offset_bottom = 200.0
 theme_override_styles/panel = SubResource("EquipSlotStyle")
 
-[node name="HelmetEmpty" type="Label" parent="MainPanel/LeftPanel/HelmetSlot"]
+[node name="HelmetEmpty" type="Label" parent="MainPanel/LeftPanel/HelmetSlot" unique_id=311832633]
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 text = "头"
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="HelmetIcon" type="TextureRect" parent="MainPanel/LeftPanel/HelmetSlot"]
+[node name="HelmetIcon" type="TextureRect" parent="MainPanel/LeftPanel/HelmetSlot" unique_id=578890841]
 visible = false
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 4
-mouse_filter = 2
 
-[node name="HelmetType" type="Label" parent="MainPanel/LeftPanel"]
-offset_left = 10.0
+[node name="HelmetType" type="Label" parent="MainPanel/LeftPanel" unique_id=1841641577]
+layout_mode = 0
+offset_left = 3.0
 offset_top = 205.0
-offset_right = 170.0
-offset_bottom = 225.0
+offset_right = 163.0
+offset_bottom = 228.0
 text = "头盔"
 horizontal_alignment = 1
 
-[node name="WeaponSlot" type="Panel" parent="MainPanel/LeftPanel"]
+[node name="VestSlot" type="Panel" parent="MainPanel/LeftPanel" unique_id=952984379]
+layout_mode = 0
 offset_left = 50.0
-offset_top = 235.0
+offset_top = 231.865
 offset_right = 120.0
-offset_bottom = 305.0
+offset_bottom = 301.86523
 theme_override_styles/panel = SubResource("EquipSlotStyle")
 
-[node name="WeaponEmpty" type="Label" parent="MainPanel/LeftPanel/WeaponSlot"]
+[node name="VestEmpty" type="Label" parent="MainPanel/LeftPanel/VestSlot" unique_id=920449923]
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-text = "枪"
+grow_horizontal = 2
+grow_vertical = 2
+text = "防弹衣"
 horizontal_alignment = 1
 vertical_alignment = 1
-mouse_filter = 2
 
-[node name="WeaponIcon" type="TextureRect" parent="MainPanel/LeftPanel/WeaponSlot"]
+[node name="VestIcon" type="TextureRect" parent="MainPanel/LeftPanel/VestSlot" unique_id=367678995]
 visible = false
 layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 4
-mouse_filter = 2
 
-[node name="WeaponType" type="Label" parent="MainPanel/LeftPanel"]
-offset_left = 10.0
-offset_top = 310.0
-offset_right = 170.0
-offset_bottom = 330.0
+[node name="bulletProofVestType" type="Label" parent="MainPanel/LeftPanel" unique_id=2053660895]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 301.0
+offset_right = 165.0
+offset_bottom = 324.0
+text = "防弹衣"
+horizontal_alignment = 1
+
+[node name="WeaponSlot" type="Panel" parent="MainPanel/LeftPanel" unique_id=1299179418]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 325.86
+offset_right = 120.0
+offset_bottom = 395.86005
+theme_override_styles/panel = SubResource("EquipSlotStyle")
+
+[node name="WeaponEmpty" type="Label" parent="MainPanel/LeftPanel/WeaponSlot" unique_id=2029524344]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "枪"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WeaponIcon" type="TextureRect" parent="MainPanel/LeftPanel/WeaponSlot" unique_id=930086246]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 4
+
+[node name="WeaponType" type="Label" parent="MainPanel/LeftPanel" unique_id=1572005160]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 399.0
+offset_right = 164.0
+offset_bottom = 422.0
 text = "枪械"
 horizontal_alignment = 1
 
-[node name="RightPanel" type="Panel" parent="MainPanel"]
+[node name="RightPanel" type="Panel" parent="MainPanel" unique_id=437652187]
+layout_mode = 0
 offset_left = 205.0
 offset_top = 15.0
 offset_right = 625.0
 offset_bottom = 420.0
 theme_override_styles/panel = SubResource("SidePanelStyle")
 
-[node name="GridTitle" type="Label" parent="MainPanel/RightPanel"]
+[node name="GridTitle" type="Label" parent="MainPanel/RightPanel" unique_id=1614516907]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
 offset_right = 410.0
@@ -192,46 +241,47 @@ offset_bottom = 30.0
 text = "— 背包 —"
 horizontal_alignment = 1
 
-[node name="GridContainer" type="GridContainer" parent="MainPanel/RightPanel"]
+[node name="GridContainer" type="GridContainer" parent="MainPanel/RightPanel" unique_id=788283643]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 35.0
 offset_right = 410.0
 offset_bottom = 395.0
 columns = 5
 
-[node name="CloseBtn" type="Button" parent="MainPanel"]
+[node name="CloseBtn" type="Button" parent="MainPanel" unique_id=376395843]
+layout_mode = 0
 offset_left = 280.0
 offset_top = 430.0
 offset_right = 360.0
 offset_bottom = 460.0
 text = "关闭"
 
-[node name="PopupOverlay" type="Panel" parent="."]
+[node name="PopupOverlay" type="Panel" parent="." unique_id=1326180333]
 visible = false
-layout_mode = 1
 anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_styles/panel = SubResource("OverlayStyle")
 
-[node name="ActionPopup" type="Panel" parent="."]
+[node name="ActionPopup" type="Panel" parent="." unique_id=1071240007]
 visible = false
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 100.0
 offset_bottom = 70.0
 theme_override_styles/panel = SubResource("PopupStyle")
 
-[node name="UseBtn" type="Button" parent="ActionPopup"]
+[node name="UseBtn" type="Button" parent="ActionPopup" unique_id=810616318]
+layout_mode = 0
 offset_left = 5.0
 offset_top = 5.0
 offset_right = 95.0
 offset_bottom = 32.0
 text = "使用"
 
-[node name="CancelBtn" type="Button" parent="ActionPopup"]
+[node name="CancelBtn" type="Button" parent="ActionPopup" unique_id=1990267299]
+layout_mode = 0
 offset_left = 5.0
 offset_top = 35.0
 offset_right = 95.0

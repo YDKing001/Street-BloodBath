@@ -8,7 +8,7 @@
 size = Vector2(647, 68)
 
 [sub_resource type="RectangleShape2D" id="MidShape"]
-size = Vector2(651, 192.75)
+size = Vector2(649, 417.75)
 
 [sub_resource type="RectangleShape2D" id="OcclusionRect"]
 size = Vector2(856, 453)
@@ -16,43 +16,43 @@ size = Vector2(856, 453)
 [sub_resource type="RectangleShape2D" id="EnterShape"]
 size = Vector2(80, 152.5)
 
-[node name="ArmShop" type="StaticBody2D" groups=["cover"]]
+[node name="ArmShop" type="StaticBody2D" unique_id=1803721209 groups=["cover"]]
 collision_layer = 17
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=808809595]
 texture = ExtResource("1_tdkdl")
 
-[node name="BaseCollision" type="CollisionShape2D" parent="."]
+[node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=88434415]
 position = Vector2(1.5, 227)
 shape = SubResource("BaseShape")
 
-[node name="MidBody" type="StaticBody2D" parent="." groups=["cover"]]
+[node name="MidBody" type="StaticBody2D" parent="." unique_id=1711068725 groups=["cover"]]
 collision_layer = 16
 collision_mask = 0
 
-[node name="MidCollision" type="CollisionShape2D" parent="MidBody"]
-position = Vector2(0.5, 163.375)
+[node name="MidCollision" type="CollisionShape2D" parent="MidBody" unique_id=331501808]
+position = Vector2(-0.5, 50.875)
 shape = SubResource("MidShape")
 
-[node name="OcclusionZone" type="Area2D" parent="."]
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=922429351]
 script = ExtResource("2_tdkdl")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=513132505]
 position = Vector2(-4, -96.5)
 shape = SubResource("OcclusionRect")
 
-[node name="EnterTrigger" type="Area2D" parent="."]
+[node name="EnterTrigger" type="Area2D" parent="." unique_id=430538895]
 collision_mask = 2
 script = ExtResource("3_i6iy6")
 interior_scene = "res://src/level/InArmShop.tscn"
 entrance_label = "进入枪店 (E)"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="EnterTrigger"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnterTrigger" unique_id=2112310473]
 position = Vector2(1, 187.25)
 shape = SubResource("EnterShape")
 
-[node name="Label" type="Label" parent="EnterTrigger"]
+[node name="Label" type="Label" parent="EnterTrigger" unique_id=2132388252]
 offset_left = -134.0
 offset_top = 159.0
 offset_right = -57.0

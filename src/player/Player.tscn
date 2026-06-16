@@ -17,6 +17,9 @@ height = 22.0
 radius = 16.0
 height = 78.0
 
+[sub_resource type="CircleShape2D" id="HeadBoxShape"]
+radius = 10.0
+
 [node name="Player" type="CharacterBody2D" unique_id=1612821186]
 collision_layer = 2
 script = ExtResource("1_script")
@@ -68,5 +71,13 @@ collision_mask = 8
 visible = false
 position = Vector2(0, 1)
 shape = SubResource("HurtBoxShape")
+
+[node name="HeadBox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HeadBox"]
+position = Vector2(0, -38)
+shape = SubResource("HeadBoxShape")
 
 [connection signal="timeout" from="HurtTimer" to="." method="_on_hurt_timer_timeout"]

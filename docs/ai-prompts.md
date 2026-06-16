@@ -20,12 +20,12 @@ Unarmed, hands at sides, neutral standing pose.
 
 Row 1 (top): stand facing UP (rear view, back of jacket visible, holster on right hip, short legs, body taller than legs), 1 idle frame,
 Row 2: stand facing DOWN (front view, face and chest fully visible, hands at sides, short legs, body taller than legs), 1 idle frame,
-Row 3: stand facing RIGHT (right profile, side view, holster clearly visible on right hip, short legs, body taller than legs — mirror to LEFT), 1 idle frame,
-Row 4 (bottom): stand facing DOWN-RIGHT (diagonal toward bottom-right, body at 45° angle, short legs, body taller than legs — mirror to DOWN-LEFT), 1 idle frame.
+Row 3: stand facing RIGHT (right profile, side view, holster clearly visible on right hip, short legs, body taller than legs), 1 idle frame,
+Row 4 (bottom): stand facing DOWN-RIGHT (diagonal toward bottom-right, body at 45° angle, short legs, body taller than legs), 1 idle frame.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。徒手无武器，双手自然垂于两侧，中立站立姿态。行1（顶行）向上站立（背面，夹克背面可见，枪套在右腰，短腿，身体比腿长），1帧待机；行2向下站立（正面，面部和胸部完全可见，双手垂于两侧，短腿，身体比腿长），1帧待机；行3向右站立（右侧影，侧面可见，枪套清晰可见于右腰，短腿，身体比腿长——镜像得左），1帧待机；行4（底行）向右下站立（斜向右下，身体呈45°，短腿，身体比腿长——镜像得左下），1帧待机。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。徒手无武器，双手自然垂于两侧，中立站立姿态。行1（顶行）向上站立（背面，夹克背面可见，枪套在右腰，短腿，身体比腿长），1帧待机；行2向下站立（正面，面部和胸部完全可见，双手垂于两侧，短腿，身体比腿长），1帧待机；行3向右站立（右侧影，侧面可见，枪套清晰可见于右腰，短腿，身体比腿长），1帧待机；行4（底行）向右下站立（斜向右下，身体呈45°，短腿，身体比腿长下），1帧待机。
 
 ---
 
@@ -45,12 +45,12 @@ Unarmed, hands swinging naturally at sides, body slightly leaned forward in walk
 
 Row 1 (top): walk facing UP (rear view, keep overall character height compact so feet fit in frame), 4 frame walk cycle: frame1 - left foot forward, frame2 - feet together, frame3 - right foot forward, frame4 - feet together.
 Row 2: walk facing DOWN (front view), 4 frame walk cycle: frame1 - right foot forward, frame2 - feet together, frame3 - left foot forward, frame4 - feet together.
-Row 3: walk facing RIGHT (right profile, holster visible — mirror to LEFT), 4 frame walk cycle: frame1 - right foot forward legs apart, frame2 - feet together, frame3 - left foot forward legs apart, frame4 - feet together.
-Row 4 (bottom): walk facing DOWN-RIGHT (diagonal — mirror to DOWN-LEFT), 4 frame walk cycle: frame1 - right foot diagonally forward legs apart, frame2 - feet together, frame3 - left foot diagonally forward legs apart, frame4 - feet together.
+Row 3: walk facing RIGHT (right profile, holster visible), 4 frame walk cycle: frame1 - right foot forward legs apart, frame2 - feet together, frame3 - left foot forward legs apart, frame4 - feet together.
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal), 4 frame walk cycle: frame1 - right foot diagonally forward legs apart, frame2 - feet together, frame3 - left foot diagonally forward legs apart, frame4 - feet together.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），每行严格4帧，全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。徒手无武器，双手自然摆动，身体微前倾呈行走动态。行1（顶行）向上行走（背面，保持整体高度紧凑确保脚不被裁），4帧行走循环：帧1左脚前迈，帧2双脚并拢，帧3右脚前迈，帧4双脚并拢。行2向下行走（正面），4帧行走循环：帧1右脚前迈，帧2双脚并拢，帧3左脚前迈，帧4双脚并拢。行3向右行走（右侧影，枪套可见——镜像得左），4帧行走循环：帧1右脚前迈双腿分开，帧2双脚并拢，帧3左脚前迈双腿分开，帧4双脚并拢。行4（底行）向右下行走（斜向——镜像得左下），4帧行走循环：帧1右脚斜向前迈双腿分开，帧2双脚并拢，帧3左脚斜向前迈双腿分开，帧4双脚并拢。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），每行严格4帧，全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。徒手无武器，双手自然摆动，身体微前倾呈行走动态。行1（顶行）向上行走（背面，保持整体高度紧凑确保脚不被裁），4帧行走循环：帧1左脚前迈，帧2双脚并拢，帧3右脚前迈，帧4双脚并拢。行2向下行走（正面），4帧行走循环：帧1右脚前迈，帧2双脚并拢，帧3左脚前迈，帧4双脚并拢。行3向右行走（右侧影，枪套可见），4帧行走循环：帧1右脚前迈双腿分开，帧2双脚并拢，帧3左脚前迈双腿分开，帧4双脚并拢。行4（底行）向右下行走（斜向下），4帧行走循环：帧1右脚斜向前迈双腿分开，帧2双脚并拢，帧3左脚斜向前迈双腿分开，帧4双脚并拢。
 
 ---
 
@@ -98,7 +98,7 @@ black polished boots, stocky athletic build.
 
 **EN:**
 ```
-1376x768 pixel art, 2.5D street ground view, front view flat no perspective,
+1376x768 pixel art, 2.5D street ground view, front view flat 
 NES limited palette, clean hard pixel edges, no anti-aliasing, no gradient.
 
 Top 384 pixels (exactly the upper half): solid magenta background (RGB 255,0,255) only.
@@ -117,7 +117,7 @@ Bottom 384 pixels (exactly the lower half): road and sidewalk area:
 ```
 
 **ZH:**
-> 1376×768像素，2.5D街景地面视角，正面无透视等大比例，NES红白机配色，硬像素边缘，无抗锯齿无渐变。上半384像素：纯品红背景(255,0,255)，完全空白，无建筑无天空无云无任何建筑结构，品红区域预留给单独的建筑精灵。下半384像素：路边区域——此下半的上128像素(y=384至y=512)：干净灰色混凝土人行道，平坦整宽，小型细节包括路缘旁红色消防栓、绿色金属垃圾桶、灰色停车收费表、混凝土细微裂缝与深色修补痕迹；下256像素(y=512至y=768)：深灰柏油路面，全宽白色虚线车道中线，人行道边界实心黄色路缘线，路面细微油渍与轮胎痕迹。
+> 1376×768像素，2.5D街景地面视角，NES红白机配色，硬像素边缘，无抗锯齿无渐变。上半384像素：纯品红背景(255,0,255)，完全空白，无建筑无天空无云无任何建筑结构，品红区域预留给单独的建筑精灵。下半384像素：路边区域——此下半的上128像素(y=384至y=512)：干净灰色混凝土人行道，平坦整宽，小型细节包括路缘旁红色消防栓、绿色金属垃圾桶、灰色停车收费表、混凝土细微裂缝与深色修补痕迹；下256像素(y=512至y=768)：深灰柏油路面，全宽白色虚线车道中线，人行道边界实心黄色路缘线，路面细微油渍与轮胎痕迹。
 
 ---
 
@@ -125,7 +125,7 @@ Bottom 384 pixels (exactly the lower half): road and sidewalk area:
 
 **EN:**
 ```
-1376x768 pixel art, 2.5D T-junction street intersection, top-down view flat no perspective,
+1376x768 pixel art, 2.5D T-junction street intersection, top-down view flat 
 NES limited palette, clean hard pixel edges, no anti-aliasing, no gradient,
 solid magenta background (RGB 255,0,255) only where there are no buildings,
 designed to tile seamlessly with 1376x768 horizontal street pieces.
@@ -151,13 +151,13 @@ This is a T-shaped three-way intersection:
 ```
 
 **ZH:**
-> 1376×768像素，2.5D T字三叉路口，顶视角无透视等大比例，NES红白机配色，硬像素边缘，无抗锯齿无渐变，建筑外区域品红纯色背景(255,0,255)，设计为与1376×768水平街道块无缝拼接。T形三叉路口——底部256像素(y=512至y=768)：横向主路全宽继续延伸，深灰柏油路，白色虚线车道中线，近侧黄色路缘线，此路为主干道左右连通邻接街道块；中部(y=256至y=512)：交汇区域——横向道路继续横穿，同时竖向道路从中央向上分叉，交叉口斑马线横跨两路，向上道路约占1/3总宽居中，灰色柏油与主路一致，路口两侧建筑开始在竖向道路左右出现，交叉口四角红绿灯杆；上部(y=0至y=256)：竖向道路继续延伸至顶边，两侧排列二层建筑立面朝内面向道路，左侧仅一栋建筑——50年代Googie风格镀铬餐馆，上翘斜屋顶，大平板玻璃窗，暖红霓虹招牌；右侧仅一栋建筑——70年代粗野主义混凝土店铺，窄凹窗，敦实厚重，简洁招牌；竖向道路两侧窄人行道，道路在上部边缘干净断口以便上方继续拼接。
+> 1376×768像素，2.5D T字三叉路口，顶视角NES红白机配色，硬像素边缘，无抗锯齿无渐变，建筑外区域品红纯色背景(255,0,255)，设计为与1376×768水平街道块无缝拼接。T形三叉路口——底部256像素(y=512至y=768)：横向主路全宽继续延伸，深灰柏油路，白色虚线车道中线，近侧黄色路缘线，此路为主干道左右连通邻接街道块；中部(y=256至y=512)：交汇区域——横向道路继续横穿，同时竖向道路从中央向上分叉，交叉口斑马线横跨两路，向上道路约占1/3总宽居中，灰色柏油与主路一致，路口两侧建筑开始在竖向道路左右出现，交叉口四角红绿灯杆；上部(y=0至y=256)：竖向道路继续延伸至顶边，两侧排列二层建筑立面朝内面向道路，左侧仅一栋建筑——50年代Googie风格镀铬餐馆，上翘斜屋顶，大平板玻璃窗，暖红霓虹招牌；右侧仅一栋建筑——70年代粗野主义混凝土店铺，窄凹窗，敦实厚重，简洁招牌；竖向道路两侧窄人行道，道路在上部边缘干净断口以便上方继续拼接。
 
 ## 五、贫民窟场景背景（1920×1080）
 
 **EN:**
 ```
-1920x1080 pixel art, 2.5D street front view, no perspective equal scale flat,
+1920x1080 pixel art, 2.5D street front view, 
 layout split 50/50 buildings top half road bottom half,
 road area split 1/3 sidewalk 2/3 asphalt,
 American slum district, buildings fill top half edge to edge,
@@ -185,7 +185,7 @@ curb edge separating from road below.
 ```
 
 **ZH:**
-> 1920×1080像素，2.5D街景正面视角，无透视等大比例，画面上半建筑下半路边，路边部分上1/3人行道下2/3马路，美国贫民窟，建筑撑满上半部，看不到天空，所有元素同等大小无灭点，NES红白机配色，更深脏色调，硬像素边缘，无抗锯齿。上半50%：破建筑立面二层等高，底层并排——衰败60年代Googie餐馆斜顶破碎板玻璃尽碎、崩坏70年代粗野主义混凝土店面满墙涂鸦、废弃50年代加油站破顶棚油泵已拆板封收费亭、流浪帐篷蓝油布购物车靠涂鸦墙、破汽车旅馆60年代绿松石灰泥剥落VACANCY粉霓虹闪烁、70年代混凝土当铺三重铁栅窗现金霓虹残字、无窗煤渣砖酒馆BAR绿霓虹缺半不全、铁链围栏倒刺铁丝网段歪挂NO TRESPASSING牌。上层：破窗、掉漆墙面、木板封窗、外露红砖、破落水管、顶部平直屋檐。下半50%：路边区域，上1/3灰色裂混凝土人行道整宽，下2/3龟裂深灰柏油路坑洞积水黄色路缘线。
+> 1920×1080像素，2.5D街景正面视角，画面上半建筑下半路边，路边部分上1/3人行道下2/3马路，美国贫民窟，建筑撑满上半部，看不到天空，，NES红白机配色，更深脏色调，硬像素边缘，无抗锯齿。上半50%：破建筑立面二层等高，底层并排——衰败60年代Googie餐馆斜顶破碎板玻璃尽碎、崩坏70年代粗野主义混凝土店面满墙涂鸦、废弃50年代加油站破顶棚油泵已拆板封收费亭、流浪帐篷蓝油布购物车靠涂鸦墙、破汽车旅馆60年代绿松石灰泥剥落VACANCY粉霓虹闪烁、70年代混凝土当铺三重铁栅窗现金霓虹残字、无窗煤渣砖酒馆BAR绿霓虹缺半不全、铁链围栏倒刺铁丝网段歪挂NO TRESPASSING牌。上层：破窗、掉漆墙面、木板封窗、外露红砖、破落水管、顶部平直屋檐。下半50%：路边区域，上1/3灰色裂混凝土人行道整宽，下2/3龟裂深灰柏油路坑洞积水黄色路缘线。
 
 ---
 
@@ -797,12 +797,12 @@ shoulder, barrel tip peeks behind left waist. Rifle is IN FRONT (far from camera
 NOT on the back like a backpack. The walk cycle has 5 distinct leg positions,
 alternating lead leg clearly visible from behind.
 
-Row 3 — Walk RIGHT (side profile — mirror to LEFT): rifle barrel forward-right-down.
+Row 3 — Walk RIGHT (side profile): rifle barrel forward-right-down.
 Curved magazine prominent. In side view the leg alternation is very obvious: columns
 1 and 3 must show different legs extending forward. If all columns show the same leg,
 redraw. Both hands visible on rifle.
 
-Row 4 — Walk DOWN-RIGHT (diagonal front-right — mirror to DOWN-LEFT):
+Row 4 — Walk DOWN-RIGHT (diagonal front-right):
 This is a 3/4 angle — character faces 45° between front and right. Body is ASYMMETRIC:
 right shoulder appears larger/closer, left shoulder recedes. Rifle held at 45° across body,
 NOT horizontal like Row 1. One side of face visible, not both eyes equally.
@@ -811,7 +811,7 @@ Handguard and magazine visible at an angle. Walk cycle alternates lead leg.
 ```
 
 **ZH:**
-> 每帧192×196像素，4行×5列网格，斜45度顶视角，像素风格，NES红白机配色，品红纯色背景(255,0,255)，无渐变，硬像素边缘，帧间4px品红间隔，全帧同一角色。角色：完全相同的年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，黑色运动鞋，二头身。武器：AK风格突击步枪，深色金属机匣枪管，红棕木质护木和枪托，弧形黑色弹匣，准星座。双手低姿持握：左手握护木，右手握把握扳机，步枪斜跨胸前如"/"，枪托近右肩/腋下，枪管指左下前方。这是自然战斗持枪姿态——枪在身体前方横跨胸前。每行一个方向，每列一个行走帧（每方向5帧）。4个手绘方向（另4个flip_h镜像）：行走循环规则：每行的5帧必须像5张不同时刻的定格照片——不是同一姿态的复制品。从左到右扫视：前腿必须明显变化至少两次。如果5帧都是同一条腿在前、或腿几乎不动，行走循环就是错的。想象摄影：列1=右脚着地（腿前伸）、列2=双腿交叉（中步、膝盖靠近）、列3=左脚着地（与列1反向前腿——应明显不同）、列4=双腿再次交叉（与列2反向）、列5=右脚着地类似列1但手部或身高略有不同以形成平滑循环。列1与列3互为镜面对称（不同前腿），列2与列4互为镜面对称（不同交叉方向），列1与列5相似但不是复制品。行1—向下走（正前）：步枪横持腰间弹匣居中，脸胸全可见，5帧腿位明显不同，脚左右交替。行2—向上走（正后）：步枪斜跨胸前如"/"右肩到左髋，左手护木右手握把，背后视角身体部分遮挡枪——木枪托从右肩后露出、枪管尖从左腰侧露出。枪在身前（远离镜头）不是背在背上。5帧腿交替背后可见。行3—向右走（侧影→镜像得左）：步枪枪管指前右下，弧形弹匣突出。侧影下腿交替非常明显——列1和列3必须展示不同前腿。双手可见。行4—右下走（前斜→镜像得左下）：3/4前右视角，步枪45°斜跨身体，护木弹匣可见。腿交替变化明显。注意：右上和左上不手绘，从正上微调近似。
+> 每帧192×196像素，4行×5列网格，斜45度顶视角，像素风格，NES红白机配色，品红纯色背景(255,0,255)，无渐变，硬像素边缘，帧间4px品红间隔，全帧同一角色。角色：完全相同的年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，黑色运动鞋，二头身。武器：AK风格突击步枪，深色金属机匣枪管，红棕木质护木和枪托，弧形黑色弹匣，准星座。双手低姿持握：左手握护木，右手握把握扳机，步枪斜跨胸前如"/"，枪托近右肩/腋下，枪管指左下前方。这是自然战斗持枪姿态——枪在身体前方横跨胸前。每行一个方向，每列一个行走帧（每方向5帧）。4个手绘方向（另4个flip_h镜像）：行走循环规则：每行的5帧必须像5张不同时刻的定格照片——不是同一姿态的复制品。从左到右扫视：前腿必须明显变化至少两次。如果5帧都是同一条腿在前、或腿几乎不动，行走循环就是错的。想象摄影：列1=右脚着地（腿前伸）、列2=双腿交叉（中步、膝盖靠近）、列3=左脚着地（与列1反向前腿——应明显不同）、列4=双腿再次交叉（与列2反向）、列5=右脚着地类似列1但手部或身高略有不同以形成平滑循环。列1与列3互为镜面对称（不同前腿），列2与列4互为镜面对称（不同交叉方向），列1与列5相似但不是复制品。行1—向下走（正前）：步枪横持腰间弹匣居中，脸胸全可见，5帧腿位明显不同，脚左右交替。行2—向上走（正后）：步枪斜跨胸前如"/"右肩到左髋，左手护木右手握把，背后视角身体部分遮挡枪——木枪托从右肩后露出、枪管尖从左腰侧露出。枪在身前（远离镜头）不是背在背上。5帧腿交替背后可见。行3—向右走（侧影）：步枪枪管指前右下，弧形弹匣突出。侧影下腿交替非常明显——列1和列3必须展示不同前腿。双手可见。行4—右下走（前斜下）：3/4前右视角，步枪45°斜跨身体，护木弹匣可见。腿交替变化明显。注意：右上和左上不手绘，从正上微调近似。
 
 ---
 
@@ -859,18 +859,18 @@ Row 2 — Walk UP (facing away): rifle crosses body diagonally like "/" right sh
 Body partially hides the rifle — wooden stock peeks behind right shoulder, barrel tip behind left waist.
 Rifle is IN FRONT (far from camera), NOT on the back. 4-frame walk: RIGHT → CROSS → LEFT → CROSS.
 
-Row 3 — Walk RIGHT (side profile — mirror to LEFT): rifle barrel forward-right-down.
+Row 3 — Walk RIGHT (side profile): rifle barrel forward-right-down.
 Curved magazine prominent. In side profile the leg alternation is unmistakable —
 columns 1 and 3 MUST show different legs extending forward. RIGHT → CROSS → LEFT → CROSS.
 
-Row 4 — Walk DOWN-RIGHT (diagonal front-right — mirror to DOWN-LEFT):
+Row 4 — Walk DOWN-RIGHT (diagonal front-right):
 3/4 angle, body ASYMMETRIC: right shoulder larger/closer, left shoulder recedes.
 Rifle at 45° across body, NOT horizontal. One side of face visible, not both eyes.
 RIGHT forward → CROSS → LEFT forward → CROSS.
 ```
 
 **ZH:**
-> 1024×1040像素精灵表，固定4行×4列（16格），斜45度顶视角，像素风格，NES红白机配色，品红纯色背景(255,0,255)，无渐变，硬像素边缘，帧间4px品红间隔，全帧同一角色。禁止增减行列。角色+武器同十八A。每行一个方向，每列一个行走帧（每方向4帧）。4帧行走循环：4帧步态无歧义。列1=右腿前迈（着地）、列2=双腿交叉（中步膝盖靠近）、列3=左腿前迈（着地，与列1反向前腿）、列4=双腿反向交叉（与列2反向）。列4→回列1自然循环，刚好一整个步幅。列1与列3必须明显不同（不同前腿/不同摆臂），列2与列4必须明显不同（不同交叉方向）。相邻两列同腿在前就算错。行1—向下走（正前非斜角）：两肩等宽双眼可见左右对称，步枪水平横持腰间弹匣居中枪管指左。行2—向上走（正后）：步枪斜跨胸前如"/"右肩到左髋，身体遮挡枪中间，枪在身前非背后。行3—向右走（侧影→镜像得左）：步枪枪管指前右下，侧影下腿交替无歧义。行4—右下走（前斜→镜像得左下）：3/4前右视角身体不对称，步枪45°斜持非水平。
+> 1024×1040像素精灵表，固定4行×4列（16格），斜45度顶视角，像素风格，NES红白机配色，品红纯色背景(255,0,255)，无渐变，硬像素边缘，帧间4px品红间隔，全帧同一角色。禁止增减行列。角色+武器同十八A。每行一个方向，每列一个行走帧（每方向4帧）。4帧行走循环：4帧步态无歧义。列1=右腿前迈（着地）、列2=双腿交叉（中步膝盖靠近）、列3=左腿前迈（着地，与列1反向前腿）、列4=双腿反向交叉（与列2反向）。列4→回列1自然循环，刚好一整个步幅。列1与列3必须明显不同（不同前腿/不同摆臂），列2与列4必须明显不同（不同交叉方向）。相邻两列同腿在前就算错。行1—向下走（正前非斜角）：两肩等宽双眼可见左右对称，步枪水平横持腰间弹匣居中枪管指左。行2—向上走（正后）：步枪斜跨胸前如"/"右肩到左髋，身体遮挡枪中间，枪在身前非背后。行3—向右走（侧影）：步枪枪管指前右下，侧影下腿交替无歧义。行4—右下走（前斜下）：3/4前右视角身体不对称，步枪45°斜持非水平。
 
 ---
 
@@ -928,17 +928,17 @@ clearly visible in front view, noticeably shorter/wider silhouette than rifle.
 Row 2 — Walk UP (5 frames): shotgun visible behind body, walnut stock identifiable
 from behind, thicker body silhouette vs rifle.
 
-Row 3 — Walk RIGHT (5 frames — mirror to LEFT): side profile, short thick barrel
+Row 3 — Walk RIGHT (5 frames): side profile, short thick barrel
 and brass bead sight prominent, pump forend visible.
 
-Row 4 — Walk DOWN-RIGHT (5 frames — mirror to DOWN-LEFT): 3/4 front-right,
+Row 4 — Walk DOWN-RIGHT (5 frames): 3/4 front-right,
 shotgun at 45° angle, pump forend and thick body clearly visible.
 
 NOTE: UP-RIGHT and UP-LEFT NOT drawn, approximated from UP.
 ```
 
 **ZH:**
-> 每帧192×196像素，4行×5列网格，规格同上。角色同主角，泵动式霰弹枪：深色金属机匣，深胡桃木色木质泵动护木和枪托，粗短枪管，枪口黄铜珠准星。双手低姿持握：右手握把，左手握泵动护木，枪身明显比步枪更粗更短。行1—向下走（5帧）：霰弹枪横持腰间，粗枪管和泵动护木正面清晰，比步枪轮廓更粗短。行2—向上走（5帧）：身后可见，胡桃木枪托背影可辨，比步枪轮廓更粗。行3—向右走（5帧→镜像得左）：侧影，短粗枪管和黄铜珠准星突出，泵动护木可见。行4—右下走（5帧→镜像得左下）：3/4前右，霰弹枪斜45°，泵动护木和粗枪身清晰。注意：右上左上不手绘，从正上近似。
+> 每帧192×196像素，4行×5列网格，规格同上。角色同主角，泵动式霰弹枪：深色金属机匣，深胡桃木色木质泵动护木和枪托，粗短枪管，枪口黄铜珠准星。双手低姿持握：右手握把，左手握泵动护木，枪身明显比步枪更粗更短。行1—向下走（5帧）：霰弹枪横持腰间，粗枪管和泵动护木正面清晰，比步枪轮廓更粗短。行2—向上走（5帧）：身后可见，胡桃木枪托背影可辨，比步枪轮廓更粗。行3—向右走（5帧）：侧影，短粗枪管和黄铜珠准星突出，泵动护木可见。行4—右下走（5帧下）：3/4前右，霰弹枪斜45°，泵动护木和粗枪身清晰。注意：右上左上不手绘，从正上近似。
 
 ---
 
@@ -996,16 +996,16 @@ Row 2 — Idle UP (facing away): body partially hides the rifle —
 wooden stock peeks behind right shoulder, barrel tip behind left waist.
 Rifle held IN FRONT (far from camera), NOT on the back.
 
-Row 3 — Idle RIGHT (side profile — mirror to LEFT): rifle barrel forward-right-down.
+Row 3 — Idle RIGHT (side profile): rifle barrel forward-right-down.
 Curved magazine prominent. Standing upright, feet slightly apart, both hands on rifle.
 
-Row 4 — Idle DOWN-RIGHT (diagonal front-right — mirror to DOWN-LEFT):
+Row 4 — Idle DOWN-RIGHT (diagonal front-right):
 3/4 angle, body asymmetric: right shoulder larger/closer, left shoulder recedes.
 Rifle at 45° across body, NOT horizontal. One side of face visible, not both eyes.
 ```
 
 **ZH:**
-> 1024×1040像素精灵表，固定4行×4列（16格），斜45度顶视角，像素风格，NES红白机配色，品红纯色背景(255,0,255)，无渐变，硬像素边缘，帧间4px品红间隔，禁止增减行列。比例铁律：二头身=头顶到脚底=恰好2个头部高度，腿占下半身（不低于总高40%），否则就错了。角色+武器同十八A。每行一个方向，每列一个idle帧（4帧）。静态站立双脚开立与肩同宽，不是走路。腿脚在所有列中完全不移动——完全一致。仅躯干4帧微变：帧1自然呼气、帧2微吸气（身体升1px肩微抬）、帧3微左移重心、帧4微右移重心回落。步枪全程不动物。行1正下（纯正面非斜）、行2正上（背后）、行3正右（侧影→镜像得左）、行4右下（3/4斜→镜像得左下）。
+> 1024×1040像素精灵表，固定4行×4列（16格），斜45度顶视角，像素风格，NES红白机配色，品红纯色背景(255,0,255)，无渐变，硬像素边缘，帧间4px品红间隔，禁止增减行列。比例铁律：二头身=头顶到脚底=恰好2个头部高度，腿占下半身（不低于总高40%），否则就错了。角色+武器同十八A。每行一个方向，每列一个idle帧（4帧）。静态站立双脚开立与肩同宽，不是走路。腿脚在所有列中完全不移动——完全一致。仅躯干4帧微变：帧1自然呼气、帧2微吸气（身体升1px肩微抬）、帧3微左移重心、帧4微右移重心回落。步枪全程不动物。行1正下（纯正面非斜）、行2正上（背后）、行3正右（侧影）、行4右下（3/4斜下）。
 ```
 
 ---
@@ -1029,12 +1029,12 @@ curved black magazine, muzzle flash at barrel tip.
 
 Row 1 (top): shoot facing STRAIGHT UP (rear view, barrel points directly upward, both hands holding rifle, only the muzzle tip visible just above the head — rifle is heavily foreshortened from this angle, keep the overall character height compact so feet fit in frame, muzzle flash at barrel tip), 4 recoil frames,
 Row 2: shoot facing DOWN (front view, both hands holding rifle shouldered, barrel points down toward viewer — rifle foreshortened, muzzle opening visible facing camera, muzzle flash at barrel tip), 4 recoil frames,
-Row 3: shoot facing RIGHT (right profile, both hands holding rifle shouldered pointing right, muzzle flash at barrel tip — mirror to LEFT), 4 recoil frames,
-Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, both hands holding rifle shouldered, barrel points diagonally down-right, muzzle flash at barrel tip — mirror to DOWN-LEFT), 4 recoil frames.
+Row 3: shoot facing RIGHT (right profile, both hands holding rifle shouldered pointing right, muzzle flash at barrel tip), 4 recoil frames,
+Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, both hands holding rifle shouldered, barrel points diagonally down-right, muzzle flash at barrel tip), 4 recoil frames.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持AK风格突击步枪抵肩，深色金属机匣和枪管，红棕木质护木和枪托，弧形黑色弹匣，枪口有火光。行1（顶行）向上射击（背面，枪管指正上方，双手持步枪，仅见枪口在头顶上方——步枪大幅透视缩短，保持整体高度紧凑确保脚不被裁，枪口火光），4帧后座；行2向下射击（正面，双手持步枪抵肩，枪管指向下方朝向镜头——步枪透视缩短，枪口正对镜头可见，枪口火光），4帧后座；行3向右射击（右侧影，双手持步枪抵肩指向右，枪口火光——镜像得左），4帧后座；行4（底行）向右下射击（斜向右下，双手持步枪抵肩，枪管斜指右下，枪口火光——镜像得左下），4帧后座。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持AK风格突击步枪抵肩，深色金属机匣和枪管，红棕木质护木和枪托，弧形黑色弹匣，枪口有火光。行1（顶行）向上射击（背面，枪管指正上方，双手持步枪，仅见枪口在头顶上方——步枪大幅透视缩短，保持整体高度紧凑确保脚不被裁，枪口火光），4帧后座；行2向下射击（正面，双手持步枪抵肩，枪管指向下方朝向镜头——步枪透视缩短，枪口正对镜头可见，枪口火光），4帧后座；行3向右射击（右侧影，双手持步枪抵肩指向右，枪口火光），4帧后座；行4（底行）向右下射击（斜向右下，双手持步枪抵肩，枪管斜指右下，枪口火光下），4帧后座。
 
 ---
 
@@ -1057,12 +1057,12 @@ curved black magazine. Rifle held diagonally across body like "/" from right sho
 
 Row 1 (top): walk facing UP (rear view, rifle held low-ready, barrel points up and away, only muzzle tip and stock visible — body blocks middle of rifle), 4 walk frames,
 Row 2: walk facing DOWN (front view, rifle held low-ready horizontal across waist, magazine centered), 4 walk frames,
-Row 3: walk facing RIGHT (right profile, rifle held low-ready pointing forward-right, full rifle visible in side view — mirror to LEFT), 4 walk frames,
-Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, rifle held low-ready at 45° angle across body — mirror to DOWN-LEFT), 4 walk frames.
+Row 3: walk facing RIGHT (right profile, rifle held low-ready pointing forward-right, full rifle visible in side view), 4 walk frames,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, rifle held low-ready at 45° angle across body), 4 walk frames.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持AK风格突击步枪低姿，深色金属机匣和枪管，红棕木质护木和枪托，弧形黑色弹匣。步枪斜跨胸前如"/"从右肩到左髋。行1（顶行）向上走（背面，步枪低姿，枪管指向上方远处，仅见枪口和枪托——身体遮挡步枪中间），4行走帧；行2向下走（正面，步枪低姿水平横持腰间，弹匣居中），4行走帧；行3向右走（右侧影，步枪低姿指前右下，全枪侧影可见——镜像得左），4行走帧；行4（底行）向右下走（斜向右下，步枪低姿45°斜跨身体——镜像得左下），4行走帧。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持AK风格突击步枪低姿，深色金属机匣和枪管，红棕木质护木和枪托，弧形黑色弹匣。步枪斜跨胸前如"/"从右肩到左髋。行1（顶行）向上走（背面，步枪低姿，枪管指向上方远处，仅见枪口和枪托——身体遮挡步枪中间），4行走帧；行2向下走（正面，步枪低姿水平横持腰间，弹匣居中），4行走帧；行3向右走（右侧影，步枪低姿指前右下，全枪侧影可见），4行走帧；行4（底行）向右下走（斜向右下，步枪低姿45°斜跨身体下），4行走帧。
 
 ---
 
@@ -1091,12 +1091,12 @@ frame 4: right hand reaches up to rack charging handle on right side of receiver
 
 Row 1 (top): reload facing UP (rear view, only upper back and partial arm motion visible, rifle mostly hidden), 4 reload frames,
 Row 2: reload facing DOWN (front view, hands and magazine clearly visible in front of body, curved mag prominent), 4 reload frames,
-Row 3: reload facing RIGHT (right profile, full side view of reload motion — mirror to LEFT), 4 reload frames,
-Row 4 (bottom): reload facing DOWN-RIGHT (diagonal toward bottom-right, 3/4 angle — mirror to DOWN-LEFT), 4 reload frames.
+Row 3: reload facing RIGHT (right profile, full side view of reload motion), 4 reload frames,
+Row 4 (bottom): reload facing DOWN-RIGHT (diagonal toward bottom-right, 3/4 angle), 4 reload frames.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持AK风格突击步枪，深色金属机匣和枪管，红棕木质护木和枪托，弧形黑色弹匣。4帧换弹序列——右手始终握把，左手操作：帧1左手伸向步枪空弹匣，帧2空弹匣拔出丢弃弹匣井空虚可见，帧3左手从腰间取新弧形弹匣插入弹匣井，帧4右手上伸拉机匣右侧拉机柄完成换弹。行1（顶行）向上换弹（背面，仅见上背和部分手臂动作，步枪大部分被遮挡），4换弹帧；行2向下换弹（正面，手和弹匣在身前清晰可见，弧形弹匣突出），4换弹帧；行3向右换弹（右侧影，换弹动作全侧可见——镜像得左），4换弹帧；行4（底行）向右下换弹（斜向右下，3/4斜角——镜像得左下），4换弹帧。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持AK风格突击步枪，深色金属机匣和枪管，红棕木质护木和枪托，弧形黑色弹匣。4帧换弹序列——右手始终握把，左手操作：帧1左手伸向步枪空弹匣，帧2空弹匣拔出丢弃弹匣井空虚可见，帧3左手从腰间取新弧形弹匣插入弹匣井，帧4右手上伸拉机匣右侧拉机柄完成换弹。行1（顶行）向上换弹（背面，仅见上背和部分手臂动作，步枪大部分被遮挡），4换弹帧；行2向下换弹（正面，手和弹匣在身前清晰可见，弧形弹匣突出），4换弹帧；行3向右换弹（右侧影，换弹动作全侧可见），4换弹帧；行4（底行）向右下换弹（斜向右下，3/4斜角下），4换弹帧。
 
 ---
 
@@ -1340,12 +1340,12 @@ muzzle flash at barrel tip.
 
 Row 1 (top): shoot facing STRAIGHT UP (rear view, barrel points directly upward, both hands holding carbine, only the muzzle tip visible just above the head — rifle is heavily foreshortened from this angle, keep the overall character height compact so feet fit in frame, muzzle flash at barrel tip), 4 recoil frames,
 Row 2: shoot facing DOWN (front view, both hands holding carbine shouldered, barrel points down toward viewer — rifle foreshortened, muzzle opening visible facing camera, muzzle flash at barrel tip), 4 recoil frames,
-Row 3: shoot facing RIGHT (right profile, both hands holding carbine shouldered pointing right, muzzle flash at barrel tip — mirror to LEFT), 4 recoil frames,
-Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, both hands holding carbine shouldered, barrel points diagonally down-right, muzzle flash at barrel tip — mirror to DOWN-LEFT), 4 recoil frames.
+Row 3: shoot facing RIGHT (right profile, both hands holding carbine shouldered pointing right, muzzle flash at barrel tip), 4 recoil frames,
+Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, both hands holding carbine shouldered, barrel points diagonally down-right, muzzle flash at barrel tip), 4 recoil frames.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持M4A1卡宾枪抵肩，全黑金属机匣和枪管，黑色聚合物护木带散热孔，可折叠黑色枪托，直形黑色弹匣，护木下方垂直前握把，枪口有火光。行1（顶行）向上射击（背面，枪管指正上方，双手持卡宾枪，仅见枪口在头顶上方——步枪大幅透视缩短，保持整体高度紧凑确保脚不被裁，枪口火光），4帧后座；行2向下射击（正面，双手持卡宾枪抵肩，枪管指向下方朝向镜头——步枪透视缩短，枪口正对镜头可见，枪口火光），4帧后座；行3向右射击（右侧影，双手持卡宾枪抵肩指向右，枪口火光——镜像得左），4帧后座；行4（底行）向右下射击（斜向右下，双手持卡宾枪抵肩，枪管斜指右下，枪口火光——镜像得左下），4帧后座。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持M4A1卡宾枪抵肩，全黑金属机匣和枪管，黑色聚合物护木带散热孔，可折叠黑色枪托，直形黑色弹匣，护木下方垂直前握把，枪口有火光。行1（顶行）向上射击（背面，枪管指正上方，双手持卡宾枪，仅见枪口在头顶上方——步枪大幅透视缩短，保持整体高度紧凑确保脚不被裁，枪口火光），4帧后座；行2向下射击（正面，双手持卡宾枪抵肩，枪管指向下方朝向镜头——步枪透视缩短，枪口正对镜头可见，枪口火光），4帧后座；行3向右射击（右侧影，双手持卡宾枪抵肩指向右，枪口火光），4帧后座；行4（底行）向右下射击（斜向右下，双手持卡宾枪抵肩，枪管斜指右下，枪口火光下），4帧后座。
 
 ---
 
@@ -1369,12 +1369,12 @@ Carbine held diagonally across body like "/" from right shoulder to left hip.
 
 Row 1 (top): walk facing UP (rear view, carbine held low-ready, barrel points up and away, only muzzle tip and stock visible — body blocks middle of rifle, keep the overall character height compact so feet fit in frame), 4 walk frames: frame1 - left foot steps forward, frame2 - feet together, frame3 - right foot steps forward, frame4 - feet together,
 Row 2: walk facing DOWN (front view, carbine held low-ready horizontal across waist, magazine centered), 4 walk frames: frame1 - right foot steps forward, frame2 - feet together, frame3 - left foot steps forward, frame4 - feet together,
-Row 3: walk facing RIGHT (right profile, carbine held low-ready pointing forward-right, full rifle visible in side view, legs foreshortened from top-down angle keeping thighs visible and upper body prominent, pronounced walk stride with feet clearly apart and alternating — mirror to LEFT), 4 walk frames: frame1 - right foot strides forward, legs wide apart, weight shifted, frame2 - left foot meets right, legs closer, frame3 - left foot strides forward, legs wide apart, frame4 - right foot meets left, legs closer,
-Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, carbine held low-ready at 45° angle across body, legs foreshortened from top-down diagonal angle keeping thighs visible and upper body prominent, pronounced diagonal walk stride with feet clearly apart and alternating — mirror to DOWN-LEFT), 4 walk frames: frame1 - right foot strides forward diagonally, legs wide apart, frame2 - left foot meets right, legs closer, frame3 - left foot strides forward diagonally, legs wide apart, frame4 - right foot meets left, legs closer.
+Row 3: walk facing RIGHT (right profile, carbine held low-ready pointing forward-right, full rifle visible in side view, legs foreshortened from top-down angle keeping thighs visible and upper body prominent, pronounced walk stride with feet clearly apart and alternating), 4 walk frames: frame1 - right foot strides forward, legs wide apart, weight shifted, frame2 - left foot meets right, legs closer, frame3 - left foot strides forward, legs wide apart, frame4 - right foot meets left, legs closer,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, carbine held low-ready at 45° angle across body, legs foreshortened from top-down diagonal angle keeping thighs visible and upper body prominent, pronounced diagonal walk stride with feet clearly apart and alternating), 4 walk frames: frame1 - right foot strides forward diagonally, legs wide apart, frame2 - left foot meets right, legs closer, frame3 - left foot strides forward diagonally, legs wide apart, frame4 - right foot meets left, legs closer.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持M4A1卡宾枪低姿戒备，全黑金属机匣和枪管，黑色聚合物护木带散热孔，可折叠黑色枪托，直形黑色弹匣，护木下方垂直前握把。卡宾枪斜挎身体如"/"从右肩到左腰。行1（顶行）向上行走（背面，卡宾枪低姿戒备，枪管指向上方远离身体，仅见枪口和枪托——身体遮挡枪身中部），4帧行走；行2向下行走（正面，卡宾枪低姿戒备横于腰间，弹匣居中），4帧行走；行3向右行走（右侧影，卡宾枪低姿戒备指向前右方，侧面可见完整枪身——镜像得左），4帧行走；行4（底行）向右下行走（斜向右下，卡宾枪低姿戒备45°横跨身体——镜像得左下），4帧行走。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持M4A1卡宾枪低姿戒备，全黑金属机匣和枪管，黑色聚合物护木带散热孔，可折叠黑色枪托，直形黑色弹匣，护木下方垂直前握把。卡宾枪斜挎身体如"/"从右肩到左腰。行1（顶行）向上行走（背面，卡宾枪低姿戒备，枪管指向上方远离身体，仅见枪口和枪托——身体遮挡枪身中部），4帧行走；行2向下行走（正面，卡宾枪低姿戒备横于腰间，弹匣居中），4帧行走；行3向右行走（右侧影，卡宾枪低姿戒备指向前右方，侧面可见完整枪身），4帧行走；行4（底行）向右下行走（斜向右下，卡宾枪低姿戒备45°横跨身体下），4帧行走。
 
 ---
 
@@ -1400,12 +1400,12 @@ muzzle flash at barrel tip, wider and more explosive than rifle flash.
 
 Row 1 (top): shoot facing STRAIGHT UP (rear view, barrel points directly upward, both hands holding shotgun, pump forend visible, only the muzzle tip and stock visible — shotgun is heavily foreshortened, keep overall character height compact so feet fit in frame, wide muzzle flash at barrel tip), 4 recoil frames,
 Row 2: shoot facing DOWN (front view, both hands holding shotgun shouldered, barrel points down toward viewer — shotgun foreshortened, muzzle opening visible facing camera, wide muzzle flash at barrel tip), 4 recoil frames,
-Row 3: shoot facing RIGHT (right profile, both hands holding shotgun shouldered pointing right, full shotgun visible in side view, pump forend and stock clearly visible, wide muzzle flash at barrel tip — mirror to LEFT), 4 recoil frames,
-Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, both hands holding shotgun shouldered, barrel points diagonally down-right, wide muzzle flash at barrel tip — mirror to DOWN-LEFT), 4 recoil frames.
+Row 3: shoot facing RIGHT (right profile, both hands holding shotgun shouldered pointing right, full shotgun visible in side view, pump forend and stock clearly visible, wide muzzle flash at barrel tip), 4 recoil frames,
+Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, both hands holding shotgun shouldered, barrel points diagonally down-right, wide muzzle flash at barrel tip), 4 recoil frames.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持泵动霰弹枪抵肩，粗黑金属枪管，黑色聚合物泵动前握把带防滑纹，深色金属机匣，木质枪托，枪管下方管状弹仓，枪口有宽大火光（比步枪枪火更爆裂）。行1（顶行）向上射击（背面，枪管指正上方，双手持霰弹枪，泵动前握把可见，仅见枪口和枪托——霰弹枪大幅透视缩短，保持整体高度紧凑确保脚不被裁，宽大火光），4帧后座；行2向下射击（正面，双手持霰弹枪抵肩，枪管指向下方朝向镜头——霰弹枪透视缩短，枪口正对镜头可见，宽大火光），4帧后座；行3向右射击（右侧影，双手持霰弹枪抵肩指向右，侧面可见完整枪身，泵动前握把和枪托清晰可见，宽大火光——镜像得左），4帧后座；行4（底行）向右下射击（斜向右下，双手持霰弹枪抵肩，枪管斜指右下，宽大火光——镜像得左下），4帧后座。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持泵动霰弹枪抵肩，粗黑金属枪管，黑色聚合物泵动前握把带防滑纹，深色金属机匣，木质枪托，枪管下方管状弹仓，枪口有宽大火光（比步枪枪火更爆裂）。行1（顶行）向上射击（背面，枪管指正上方，双手持霰弹枪，泵动前握把可见，仅见枪口和枪托——霰弹枪大幅透视缩短，保持整体高度紧凑确保脚不被裁，宽大火光），4帧后座；行2向下射击（正面，双手持霰弹枪抵肩，枪管指向下方朝向镜头——霰弹枪透视缩短，枪口正对镜头可见，宽大火光），4帧后座；行3向右射击（右侧影，双手持霰弹枪抵肩指向右，侧面可见完整枪身，泵动前握把和枪托清晰可见，宽大火光），4帧后座；行4（底行）向右下射击（斜向右下，双手持霰弹枪抵肩，枪管斜指右下，宽大火光下），4帧后座。
 
 ---
 
@@ -1429,12 +1429,12 @@ Shotgun held diagonally across body like "/" from right shoulder to left hip.
 
 Row 1 (top): walk facing UP (rear view, shotgun held low-ready, barrel points up and away, only muzzle tip and stock visible — body blocks middle of shotgun), 4 walk frames,
 Row 2: walk facing DOWN (front view, shotgun held low-ready horizontal across waist, receiver centered), 4 walk frames,
-Row 3: walk facing RIGHT (right profile, shotgun held low-ready pointing forward-right, full shotgun visible in side view, pump forend and wooden stock clearly visible — mirror to LEFT), 4 walk frames,
-Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, shotgun held low-ready at 45-degree angle across body — mirror to DOWN-LEFT), 4 walk frames.
+Row 3: walk facing RIGHT (right profile, shotgun held low-ready pointing forward-right, full shotgun visible in side view, pump forend and wooden stock clearly visible), 4 walk frames,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, shotgun held low-ready at 45-degree angle across body), 4 walk frames.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持泵动霰弹枪低姿戒备，粗黑金属枪管，黑色聚合物泵动前握把带防滑纹，深色金属机匣，木质枪托，枪管下方管状弹仓。霰弹枪斜挎身体如"/"从右肩到左腰。行1（顶行）向上行走（背面，霰弹枪低姿戒备，枪管指向上方远离身体，仅见枪口和枪托——身体遮挡枪身中部），4帧行走；行2向下行走（正面，霰弹枪低姿戒备横于腰间，机匣居中），4帧行走；行3向右行走（右侧影，霰弹枪低姿戒备指向前右方，侧面可见完整枪身，泵动前握把和木质枪托清晰可见——镜像得左），4帧行走；行4（底行）向右下行走（斜向右下，霰弹枪低姿戒备45°横跨身体——镜像得左下），4帧行走。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。年轻矫健白人男性，棕短发神情坚毅，深灰战术夹克，白T恤，深蓝修身牛仔裤，纯黑运动鞋(#1a1a1a无绿色偏色)，右腰黑色枪套。双手持泵动霰弹枪低姿戒备，粗黑金属枪管，黑色聚合物泵动前握把带防滑纹，深色金属机匣，木质枪托，枪管下方管状弹仓。霰弹枪斜挎身体如"/"从右肩到左腰。行1（顶行）向上行走（背面，霰弹枪低姿戒备，枪管指向上方远离身体，仅见枪口和枪托——身体遮挡枪身中部），4帧行走；行2向下行走（正面，霰弹枪低姿戒备横于腰间，机匣居中），4帧行走；行3向右行走（右侧影，霰弹枪低姿戒备指向前右方，侧面可见完整枪身，泵动前握把和木质枪托清晰可见），4帧行走；行4（底行）向右下行走（斜向右下，霰弹枪低姿戒备45°横跨身体下），4帧行走。
 
 ---
 
@@ -1540,7 +1540,7 @@ authoritative solid presence:
 **EN:**
 ```
 1024x768 pixel art, spacious gun shop interior,
-top-down flat view, no perspective, equal scale throughout,
+top-down view,
 looking straight down into the room from entrance,
 no ceiling visible, solid magenta background (RGB 255,0,255),
 NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
@@ -1568,7 +1568,7 @@ leaving at least 60% of the floor area as empty walking space in the center.
 ```
 
 **ZH:**
-> 1024×768像素，宽敞枪店室内，正面俯视平面视角，无透视全图等大比例，从入口正面直视室内，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格枪店室内，明亮色彩缤纷，无人。房间感觉宽敞开阔，所有家具和陈列品靠墙摆放，中央至少60%的地板面积为空旷行走区。天花中央悬挂人造卫星星爆形吊灯投下暖光照亮开阔地板；左墙——紧凑抛光木制枪架水平陈列枪械——一把M4A1步枪、一把AK-47步枪、一把泵动式霰弹枪，每把挂白色小价签，深色木架配红色毡垫，奶油色灰泥墙面带绿松石色菱形装饰带，枪架窄小贴墙不延伸至房间中央；右墙——细长钉板展示架挂枪械配件——枪带、弹匣、吸塑包装清洁套装，下方镀铬钢丝层架整齐叠放纸板弹药盒标签"9mm""5.56""7.62"，玻璃与镀铬展示柜台内手枪置于灰色泡沫托盘，右侧所有家具保持浅贴墙；远处墙面小柜台上放复古收银机；中央地面——宽敞开阔的灰色亚麻油地毡地砖带淡绿松石条纹纹样，大部分空旷供行走，所有物件相对于画布尺寸较小。
+> 1024×768像素，宽敞枪店室内，正面俯视平面视角，从入口正面直视室内，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1950-60年代Googie风格枪店室内，明亮色彩缤纷，无人。房间感觉宽敞开阔，所有家具和陈列品靠墙摆放，中央至少60%的地板面积为空旷行走区。天花中央悬挂人造卫星星爆形吊灯投下暖光照亮开阔地板；左墙——紧凑抛光木制枪架水平陈列枪械——一把M4A1步枪、一把AK-47步枪、一把泵动式霰弹枪，每把挂白色小价签，深色木架配红色毡垫，奶油色灰泥墙面带绿松石色菱形装饰带，枪架窄小贴墙不延伸至房间中央；右墙——细长钉板展示架挂枪械配件——枪带、弹匣、吸塑包装清洁套装，下方镀铬钢丝层架整齐叠放纸板弹药盒标签"9mm""5.56""7.62"，玻璃与镀铬展示柜台内手枪置于灰色泡沫托盘，右侧所有家具保持浅贴墙；远处墙面小柜台上放复古收银机；中央地面——宽敞开阔的灰色亚麻油地毡地砖带淡绿松石条纹纹样，大部分空旷供行走，所有物件相对于画布尺寸较小。
 
 ---
 
@@ -1577,32 +1577,32 @@ leaving at least 60% of the floor area as empty walking space in the center.
 **EN:**
 ```
 1024x768 pixel art, bank lobby interior,
-2.5D top-down perspective — upper part larger (close to camera), lower part smaller (farther), no side view, looking straight into the lobby from entrance,
+top-down view, looking straight down into the lobby,
 no ceiling visible, solid magenta background (RGB 255,0,255),
 NES limited palette, clean hard pixel edges, no gradient, no anti-aliasing.
 
-1970s Brutalist bank lobby, warm wood against raw concrete, earthy palette:
+1970s Brutalist bank lobby, warm wood against raw concrete, earthy palette, no people, spacious and open:
 - The interior walls are the same exposed concrete as the exterior, but softened
   by warm interior lighting and natural materials.
 - Left side: a long teller counter made of dark walnut wood with a polished granite top,
-  three teller stations separated by low frosted glass dividers,
-  bronze transaction trays at each station, incandescent pendant lights above,
-  tellers in earth-tone attire — rust, olive, brown.
-- Right side: waiting lounge with low-slung brown leather and chrome chairs,
-  a sunken conversation pit area with indoor plants — large monstera and ferns,
+  kept shallow against the wall, incandescent pendant lights above,
+  leaving most of the left floor area open.
+- Right side: waiting lounge with low-slung brown leather and chrome chairs
+  pushed against the wall, indoor plants — large monstera and ferns in corners,
   a textured concrete accent wall with a large abstract geometric wall tapestry
-  in rust orange and avocado green, indoor planter boxes with tropical foliage.
+  in rust orange and avocado green, all kept close to the wall.
 - Center rear: the vault door visible — a massive circular polished steel door
   with spokes and a large combination dial, set into the concrete back wall,
   dramatically lit, a small "SAFE DEPOSIT" sign in bronze above it.
-- Floor: dark brown quarry tile with subtle earth-tone variation,
+- Center floor: spacious open dark brown quarry tile floor
+  with subtle earth-tone variation, mostly empty for walking,
   the narrow horizontal ribbon windows from the exterior cast dramatic
   horizontal bands of natural light across the lobby.
 - Matches the exterior: the narrow ribbon window is the source of interior light.
 ```
 
 **ZH:**
-> 1024×768像素，银行大堂室内，2.5D正面俯视角——上大下小近大远小无侧面，从入口正面直视大堂内部，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义银行大堂，暖木与粗混凝土对撞，大地色系：室内墙面与外立面同为裸露混凝土，但被温暖室内灯光和天然材料柔化。左侧——长条深胡桃木柜员柜台配抛光花岗岩台面，三个柜员站位由低矮磨砂玻璃隔板分隔，每站配青铜交易托盘，头顶白炽吊灯，柜员穿大地色系服装——铁锈红、橄榄绿、棕色；右侧——等候休息区配低矮棕色皮革镀铬椅，一个下沉式谈话区栽室内植物——大型龟背竹和蕨类，一面肌理混凝土装饰墙挂大型抽象几何挂毯铁锈橙与鳄梨绿色调，室内花槽种热带观叶植物；中央后方——可见金库门——一扇巨大的圆形抛光钢门带辐条和大号密码转盘嵌入混凝土后墙，戏剧化照明，上方小青铜牌"SAFE DEPOSIT"；地面——深棕色方形陶土地砖带微妙大地色变化，外立面的窄横向带状窗将自然光以戏剧化水平光带投洒大堂。与外观一致：窄带状窗即为室内光源。
+> 1024×768像素，银行大堂室内，正面俯视平面视角，从上方俯视大堂内部，无天花板，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。1970年代粗野主义银行大堂，暖木与粗混凝土对撞，大地色系，无人，宽敞开阔：室内墙面与外立面同为裸露混凝土，但被温暖室内灯光和天然材料柔化。左侧——长条深胡桃木柜员柜台配抛光花岗岩台面，紧贴墙壁不占用中央空间，头顶白炽吊灯，左侧大部分地板留空；右侧——等候休息区配低矮棕色皮革镀铬椅紧靠墙壁，角落栽大型龟背竹和蕨类，一面肌理混凝土装饰墙挂大型抽象几何挂毯铁锈橙与鳄梨绿色调，所有家具贴近墙壁；中央后方——可见金库门——一扇巨大的圆形抛光钢门带辐条和大号密码转盘嵌入混凝土后墙，戏剧化照明，上方小青铜牌"SAFE DEPOSIT"；中央地面——宽敞开阔的深棕色方形陶土地砖带微妙大地色变化，大部分空旷供行走，外立面的窄横向带状窗将自然光以戏剧化水平光带投洒大堂。与外观一致：窄带状窗即为室内光源。
 
 ---
 
@@ -1633,17 +1633,17 @@ Row 2: facing UP (rear view, helicopter points toward top of canvas,
   tail rotor visible in front, engine exhaust above cabin, back of skids),
   4 rotor animation frames
 Row 3: facing RIGHT (right profile, helicopter points right, full side silhouette,
-  long tail boom extending right, sliding door visible on near side — mirror to LEFT),
+  long tail boom extending right, sliding door visible on near side),
   4 rotor animation frames
 Row 4 (bottom): facing DOWN-RIGHT (diagonal toward bottom-right, helicopter at 45°,
-  body diagonal, both skids partially visible — mirror to DOWN-LEFT),
+  body diagonal, both skids partially visible),
   4 rotor animation frames
 
 The helicopter should be about 2/3 the canvas height, leaving room for the rotor disc.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），斜45度顶视角，全帧同一架直升机，品红纯色背景(255,0,255)，帧间4px品红间隔，NES红白机配色，硬像素边缘，无渐变无抗锯齿。民用通用直升机，白色机身配深蓝条纹，贝尔206风格，圆形机头配温室式挡风玻璃，两片主旋翼形成模糊旋转圆盘罩于顶部，细长尾梁向后延伸末端小型尾旋翼，底部两条金属滑橇式起落架，侧舱窗可见内部座椅，无武装无军用标记。每行为一个朝向每列为旋翼动画帧（4帧旋翼模糊略微不同旋转角度产生旋转效果）：行1（顶行）——向下面朝下（正面，机头朝向画布下方朝观众，驾驶舱挡风玻璃居中，底部可见滑橇），4帧旋翼动画；行2——向上面朝上（背面，机头朝向画布上方，前方可见尾旋翼，机舱上方引擎排气口，滑橇后部），4帧旋翼动画；行3——向右面朝右（右侧面，机头朝右，全长侧面剪影，长尾梁右伸，近侧舱窗可见——镜像得左），4帧旋翼动画；行4（底行）——向右下（斜向右下，机身45°斜角，双滑橇部分可见——镜像得左下），4帧旋翼动画。直升机约占画布高度2/3为旋翼圆盘留出空间。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），斜45度顶视角，全帧同一架直升机，品红纯色背景(255,0,255)，帧间4px品红间隔，NES红白机配色，硬像素边缘，无渐变无抗锯齿。民用通用直升机，白色机身配深蓝条纹，贝尔206风格，圆形机头配温室式挡风玻璃，两片主旋翼形成模糊旋转圆盘罩于顶部，细长尾梁向后延伸末端小型尾旋翼，底部两条金属滑橇式起落架，侧舱窗可见内部座椅，无武装无军用标记。每行为一个朝向每列为旋翼动画帧（4帧旋翼模糊略微不同旋转角度产生旋转效果）：行1（顶行）——向下面朝下（正面，机头朝向画布下方朝观众，驾驶舱挡风玻璃居中，底部可见滑橇），4帧旋翼动画；行2——向上面朝上（背面，机头朝向画布上方，前方可见尾旋翼，机舱上方引擎排气口，滑橇后部），4帧旋翼动画；行3——向右面朝右（右侧面，机头朝右，全长侧面剪影，长尾梁右伸，近侧舱窗可见），4帧旋翼动画；行4（底行）——向右下（斜向右下，机身45°斜角，双滑橇部分可见下），4帧旋翼动画。直升机约占画布高度2/3为旋翼圆盘留出空间。
 
 ---
 
@@ -1668,17 +1668,17 @@ Row 1 (top): facing DOWN (front view, nose toward viewer, chin gun centered,
 Row 2: facing UP (rear view, tail rotor visible in front, engine exhaust above,
   back of tandem canopies, rocket pods on wing stubs), 4 rotor animation frames
 Row 3: facing RIGHT (right profile, full side silhouette, long tail boom right,
-  cockpit profile, wing stub with rocket pod clearly visible — mirror to LEFT),
+  cockpit profile, wing stub with rocket pod clearly visible),
   4 rotor animation frames
 Row 4 (bottom): facing DOWN-RIGHT (diagonal toward bottom-right, body at 45°,
-  both wing stubs partially visible, aggressive stance — mirror to DOWN-LEFT),
+  both wing stubs partially visible, aggressive stance),
   4 rotor animation frames
 
 Helicopter about 2/3 canvas height, rotor disc filling upper portion.
 ```
 
 **ZH:**
-> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），斜45度顶视角，全帧同一架武装直升机，品红纯色背景(255,0,255)，帧间4px品红间隔，NES红白机配色，硬像素边缘，无渐变无抗锯齿。军用武装直升机，AH-1"眼镜蛇"风格，银黑配色，流线型窄机身，银色金属机身配黑色虎纹迷彩条纹，尖头机鼻下方颏部安装加特林机枪炮塔，串列双座座舱配深色气泡式舱盖，两侧短翼挂架各带两具火箭发射巢，两片主旋翼形成模糊旋转圆盘罩于顶部，细长尾梁末端小型尾旋翼，底部双金属滑橇起落架。行1（顶行）——向下（正面，机头朝观众，颏部机枪居中，短翼两侧可见，滑橇下方），4帧旋翼动画；行2——向上（背面，前方可见尾旋翼，引擎排气口上方，串列座舱后部，短翼挂火箭巢），4帧旋翼动画；行3——向右（右侧面，全长剪影，尾梁右伸，座舱侧面轮廓，短翼挂火箭巢清晰可见——镜像得左），4帧旋翼动画；行4（底行）——向右下（斜向右下，机身45°，双短翼部分可见，攻击姿态——镜像得左下），4帧旋翼动画。直升机约占画布高度2/3旋翼圆盘填充上部。
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），斜45度顶视角，全帧同一架武装直升机，品红纯色背景(255,0,255)，帧间4px品红间隔，NES红白机配色，硬像素边缘，无渐变无抗锯齿。军用武装直升机，AH-1"眼镜蛇"风格，银黑配色，流线型窄机身，银色金属机身配黑色虎纹迷彩条纹，尖头机鼻下方颏部安装加特林机枪炮塔，串列双座座舱配深色气泡式舱盖，两侧短翼挂架各带两具火箭发射巢，两片主旋翼形成模糊旋转圆盘罩于顶部，细长尾梁末端小型尾旋翼，底部双金属滑橇起落架。行1（顶行）——向下（正面，机头朝观众，颏部机枪居中，短翼两侧可见，滑橇下方），4帧旋翼动画；行2——向上（背面，前方可见尾旋翼，引擎排气口上方，串列座舱后部，短翼挂火箭巢），4帧旋翼动画；行3——向右（右侧面，全长剪影，尾梁右伸，座舱侧面轮廓，短翼挂火箭巢清晰可见），4帧旋翼动画；行4（底行）——向右下（斜向右下，机身45°，双短翼部分可见，攻击姿态下），4帧旋翼动画。直升机约占画布高度2/3旋翼圆盘填充上部。
 
 ---
 
@@ -1708,6 +1708,230 @@ Helicopter fills canvas horizontally, facing right, centered.
 
 **ZH:**
 > 1024×512像素，单张无武装直升机，2.5D微俯视角，观众同时看到直升机顶部和右侧面，面朝右，品红纯色背景(255,0,255)，NES红白机配色，硬像素边缘，无渐变无抗锯齿。停泊的民用直升机，旋翼静止微微下垂，银黑配色——银色金属机身全长亮黑腰线，俯视角可见机身顶部和引擎整流罩顶面，圆形机头气泡式挡风玻璃黑色窗框，两根长主旋翼静止从上方可见向左微前伸展可见叶片顶面，黑色细尾梁右伸可见尾梁顶部末端小黑尾旋翼，底部双金属滑橇下方投影，机身右侧侧滑门关闭。直升机横向撑满画布朝右居中。
+
+---
+
+## 三十九点五、全副武装特警持M4A1行走（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+Fully armed SWAT tactical officer, muscular but lean build:
+black tactical helmet with flip-down visor, slight reflection,
+black ballistic vest with "POLICE" in white across chest,
+shoulder pauldrons, knee pads, tactical belt with magazine pouches,
+dark navy/black uniform, heavy black tactical boots.
+
+Both hands holding a black M4A1 carbine rifle at low-ready:
+M4A1 has a RIS handguard with rails, vertical foregrip, collapsible stock,
+30-round curved magazine, A2 flash hider, black finish throughout.
+Rifle held diagonally across body at low-ready position.
+
+Row 1 (top): walk facing UP (rear view, M4A1 held low-ready, barrel points up and away — body blocks middle of rifle, only muzzle and stock visible), 4 walk frames,
+Row 2: walk facing DOWN (front view, M4A1 held low-ready horizontal across waist, receiver centered), 4 walk frames,
+Row 3: walk facing RIGHT (right profile, M4A1 held low-ready pointing forward-right, full rifle visible in side view, RIS handguard and collapsible stock clearly visible), 4 walk frames,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, M4A1 held low-ready at 45-degree angle across body), 4 walk frames.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，正面俯视平面视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。全副武装特警战术人员，肌肉结实但精瘦：黑色战术头盔带可翻下护目镜微反光，黑色防弹背心胸印白色"POLICE"字样，护肩、护膝、战术腰带宽配弹匣包，深藏青/黑色制服，重型黑色战术靴。双手持黑色M4A1卡宾步枪低姿戒备：M4A1带RIS四面导轨护木、垂直前握把、伸缩枪托、30发弯曲弹匣、A2消焰器，全黑涂装。步枪低姿斜挎身体。行1（顶行）向上行走（背面，M4A1低姿戒备，枪管指向上方远离身体——身体遮挡枪身中部，仅见枪口和枪托），4帧行走；行2向下行走（正面，M4A1低姿戒备横于腰间，机匣居中），4帧行走；行3向右行走（右侧影，M4A1低姿戒备指向前右方，侧面可见完整枪身，RIS护木和伸缩枪托清晰可见），4帧行走；行4（底行）向右下行走（斜向右下，M4A1低姿戒备45°横跨身体下），4帧行走。
+
+## 三十九点六、全副武装特警持M4A1射击（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+Fully armed SWAT tactical officer, muscular but lean build:
+black tactical helmet with flip-down visor, slight reflection,
+black ballistic vest with "POLICE" in white across chest,
+shoulder pauldrons, knee pads, tactical belt with magazine pouches,
+dark navy/black uniform, heavy black tactical boots.
+
+Both hands holding a black M4A1 carbine rifle at shoulder, firing stance:
+M4A1 has a RIS handguard with rails, vertical foregrip, collapsible stock,
+30-round curved magazine, A2 flash hider, black finish throughout.
+Rifle shouldered, stock against shoulder, barrel pointing forward.
+
+Row 1 (top): shoot facing UP (rear view, rifle aligned with the vertical centerline of the body, barrel points straight forward away from viewer — body completely blocks the gun, only the muzzle tip peeks out directly above center of shoulders, no other gun parts visible, gun strictly vertical not angled), 4 shoot frames with recoil,
+Row 2: shoot facing DOWN (front view, rifle aligned with the vertical centerline of the body, barrel points straight forward — extreme foreshortening along the vertical axis, barrel appears as a short vertical stub centered on the chest, receiver compressed to a squat block directly below chin, hands on grip and foregrip visible, gun strictly vertical not angled), 4 shoot frames with recoil,
+Row 3: shoot facing RIGHT (right profile, M4A1 fully visible at full length — long barrel, RIS handguard, receiver, collapsible stock all clearly shown, rifle parallel to ground), 4 shoot frames with recoil,
+Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, M4A1 at 45-degree angle across body, barrel slightly foreshortened but most of rifle visible, stock tucked into shoulder), 4 shoot frames with recoil.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，正面俯视平面视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。全副武装特警战术人员，肌肉结实但精瘦：黑色战术头盔带可翻下护目镜微反光，黑色防弹背心胸印白色"POLICE"字样，护肩、护膝、战术腰带宽配弹匣包，深藏青/黑色制服，重型黑色战术靴。双手持黑色M4A1卡宾步枪抵肩射击姿势：M4A1带RIS四面导轨护木、垂直前握把、伸缩枪托、30发弯曲弹匣、A2消焰器，全黑涂装。步枪抵肩，枪托贴肩，枪管指向前方。行1（顶行）向上射击（背面，步枪对齐身体竖直中线，枪管直指前方远离观众——身体完全遮挡枪身，仅枪口尖端从双肩正中上方露出，看不见其他枪身部件，枪身严格竖直不偏斜），4帧射击带后坐力；行2向下射击（正面，步枪对齐身体竖直中线，枪管直指前方——沿竖直轴极度透视缩短，枪管呈现为胸前正中短竖柱，机匣压缩为矮方块紧贴下巴下方，双手握把和前握把可见，枪身严格竖直不偏斜），4帧射击带后坐力；行3向右射击（右侧影，M4A1全长完整可见——长枪管、RIS护木、机匣、伸缩枪托全部清晰展示，枪身平行地面），4帧射击带后坐力；行4（底行）向右下射击（斜向右下，M4A1 45°斜挎身体，枪管微透视缩短但大部分枪身可见，枪托抵肩下），4帧射击带后坐力。
+
+---
+
+## 三十九点七、雇佣兵持M4A1行走（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+Veteran mercenary, rugged experienced fighter:
+black tactical cap, stubble beard, dark aviator sunglasses,
+black tactical vest over a dark grey shirt, no markings or insignia,
+cargo pants, black combat boots,
+utility belt with mixed pouches, a machete strapped to one leg,
+rolled sleeves showing forearm tattoos — military designs.
+
+Both hands holding a black M4A1 carbine rifle at low-ready:
+M4A1 has a RIS handguard with rails, vertical foregrip, collapsible stock,
+30-round curved magazine, worn black finish with minor scratches.
+Rifle held diagonally across body at low-ready position.
+
+Row 1 (top): walk facing UP (rear view, M4A1 held low-ready, barrel points up and away — body blocks middle of rifle, only muzzle and stock visible), 4 walk frames,
+Row 2: walk facing DOWN (front view, M4A1 held low-ready horizontal across waist, receiver centered), 4 walk frames,
+Row 3: walk facing RIGHT (right profile, M4A1 held low-ready pointing forward-right, full rifle visible in side view), 4 walk frames,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, M4A1 held low-ready at 45-degree angle across body), 4 walk frames.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，正面俯视平面视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。老练雇佣兵，饱经风霜的战士：黑色战术帽，胡茬脸，深色飞行员墨镜，黑色战术背心内衬深灰衬衫，无任何徽章标识，多袋工装裤，黑色作战靴，多功能腰带混搭弹匣包，单腿绑一把砍刀，卷袖露前臂纹身——军旅图案。双手持黑色M4A1卡宾步枪低姿戒备：M4A1带RIS四面导轨护木、垂直前握把、伸缩枪托、30发弯曲弹匣，磨损黑色涂装带细小划痕。步枪低姿斜挎身体。行1（顶行）向上行走（背面，M4A1低姿戒备，枪管指向上方远离身体——身体遮挡枪身中部，仅见枪口和枪托），4帧行走；行2向下行走（正面，M4A1低姿戒备横于腰间，机匣居中），4帧行走；行3向右行走（右侧影，M4A1低姿戒备指向前右方，侧面可见完整枪身），4帧行走；行4（底行）向右下行走（斜向右下，M4A1低姿戒备45°横跨身体下），4帧行走。
+
+## 三十九点八、雇佣兵持M4A1射击（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+Veteran mercenary, rugged experienced fighter:
+black tactical cap, stubble beard, dark aviator sunglasses,
+black tactical vest over a dark grey shirt, no markings or insignia,
+cargo pants, black combat boots,
+utility belt with mixed pouches, a machete strapped to one leg,
+rolled sleeves showing forearm tattoos — military designs.
+
+Both hands holding a black M4A1 carbine rifle at shoulder, firing stance:
+M4A1 has a RIS handguard with rails, vertical foregrip, collapsible stock,
+30-round curved magazine, worn black finish with minor scratches.
+Rifle shouldered, stock against shoulder, barrel pointing forward.
+
+Row 1 (top): shoot facing UP (rear view, rifle aligned with the vertical centerline of the body, barrel points straight forward away from viewer — body completely blocks the gun, only the muzzle tip peeks out directly above center of shoulders, no other gun parts visible, gun strictly vertical not angled), 4 shoot frames with recoil,
+Row 2: shoot facing DOWN (front view, rifle aligned with the vertical centerline of the body, barrel points straight forward — extreme foreshortening along the vertical axis, barrel appears as a short vertical stub centered on the chest, receiver compressed to a squat block directly below chin, hands on grip and foregrip visible, gun strictly vertical not angled), 4 shoot frames with recoil,
+Row 3: shoot facing RIGHT (right profile, M4A1 fully visible at full length — long barrel, RIS handguard, receiver, collapsible stock all clearly shown, rifle parallel to ground), 4 shoot frames with recoil,
+Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, M4A1 at 45-degree angle across body, barrel slightly foreshortened but most of rifle visible, stock tucked into shoulder), 4 shoot frames with recoil.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，正面俯视平面视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。老练雇佣兵，饱经风霜的战士：黑色战术帽，胡茬脸，深色飞行员墨镜，黑色战术背心内衬深灰衬衫，无任何徽章标识，多袋工装裤，黑色作战靴，多功能腰带混搭弹匣包，单腿绑一把砍刀，卷袖露前臂纹身——军旅图案。双手持黑色M4A1卡宾步枪抵肩射击姿势：M4A1带RIS四面导轨护木、垂直前握把、伸缩枪托、30发弯曲弹匣，磨损黑色涂装带细小划痕。步枪抵肩，枪托贴肩，枪管指向前方。行1（顶行）向上射击（背面，步枪对齐身体竖直中线，枪管直指前方远离观众——身体完全遮挡枪身，仅枪口尖端从双肩正中上方露出，看不见其他枪身部件，枪身严格竖直不偏斜），4帧射击带后坐力；行2向下射击（正面，步枪对齐身体竖直中线，枪管直指前方——沿竖直轴极度透视缩短，枪管呈现为胸前正中短竖柱，机匣压缩为矮方块紧贴下巴下方，双手握把和前握把可见，枪身严格竖直不偏斜），4帧射击带后坐力；行3向右射击（右侧影，M4A1全长完整可见——长枪管、RIS护木、机匣、伸缩枪托全部清晰展示，枪身平行地面），4帧射击带后坐力；行4（底行）向右下射击（斜向右下，M4A1 45°斜挎身体，枪管微透视缩短但大部分枪身可见，枪托抵肩下），4帧射击带后坐力。
+
+---
+
+## 三十九点九、帮派分子持AK47行走（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+Street gang member, rough urban look:
+black bandana or durag on head, gold chain visible on neck,
+white tank top or loose basketball jersey, baggy jeans sagging slightly,
+black sneakers, no armor or tactical gear,
+sleeve tattoos on both arms — gang symbols and script text.
+
+Both hands holding an AK-47 assault rifle at low-ready:
+AK-47 has a distinctive curved 30-round banana magazine, wooden foregrip and stock,
+exposed gas tube above barrel, dark metal receiver, sling hanging loose.
+Rifle held diagonally across body at low-ready position, gangster style.
+
+Row 1 (top): walk facing UP (rear view, AK-47 held low-ready, barrel points up and away — body blocks middle of rifle, only muzzle and wooden stock visible), 4 walk frames,
+Row 2: walk facing DOWN (front view, AK-47 held low-ready horizontal across waist, curved magazine clearly visible), 4 walk frames,
+Row 3: walk facing RIGHT (right profile, AK-47 held low-ready pointing forward-right, full rifle visible — wooden stock, curved magazine, exposed gas tube), 4 walk frames,
+Row 4 (bottom): walk facing DOWN-RIGHT (diagonal toward bottom-right, AK-47 held low-ready at 45-degree angle across body), 4 walk frames.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，正面俯视平面视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。街头帮派分子，粗犷城市风：黑色头巾或杜拉格包头，金链露颈，白色工字背心或宽松篮球背心，松垮牛仔裤微露腰，黑色运动鞋，无护甲战术装备，双臂花臂纹身——帮派符号和草写文字。双手持AK-47突击步枪低姿戒备：AK-47带标志性弯曲30发香蕉弹匣，木质前护木和枪托，枪管上方裸露导气管，深色金属机匣，枪背带松散垂挂。步枪低姿斜挎身体帮派风格。行1（顶行）向上行走（背面，AK-47低姿戒备，枪管指向上方远离身体——身体遮挡枪身中部，仅见枪口和木质枪托），4帧行走；行2向下行走（正面，AK-47低姿戒备横于腰间，弯曲弹匣清晰可见），4帧行走；行3向右行走（右侧影，AK-47低姿戒备指向前右方，完整枪身可见——木质枪托、弯曲弹匣、裸露导气管），4帧行走；行4（底行）向右下行走（斜向右下，AK-47低姿戒备45°横跨身体下），4帧行走。
+
+## 三十九点十、帮派分子持AK47射击（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+Street gang member, rough urban look:
+black bandana or durag on head, gold chain visible on neck,
+white tank top or loose basketball jersey, baggy jeans sagging slightly,
+black sneakers, no armor or tactical gear,
+sleeve tattoos on both arms — gang symbols and script text.
+
+Both hands holding an AK-47 assault rifle at shoulder, firing stance:
+AK-47 has a distinctive curved 30-round banana magazine, wooden foregrip and stock,
+exposed gas tube above barrel, dark metal receiver, sling hanging loose.
+Rifle shouldered, wooden stock against shoulder, barrel pointing forward.
+
+Row 1 (top): shoot facing UP (rear view, rifle aligned with the vertical centerline of the body, barrel points straight forward away from viewer — body completely blocks the gun, only the muzzle tip peeks out directly above center of shoulders, no other gun parts visible, gun strictly vertical not angled), 4 shoot frames with recoil,
+Row 2: shoot facing DOWN (front view, rifle aligned with the vertical centerline of the body, barrel points straight forward — extreme foreshortening along the vertical axis, barrel appears as a short vertical stub centered on the chest, curved magazine compressed to a squat block below, hands on grip and foregrip visible, gun strictly vertical not angled), 4 shoot frames with recoil,
+Row 3: shoot facing RIGHT (right profile, AK-47 fully visible at full length — wooden stock, dark receiver, exposed gas tube, curved banana magazine, wooden foregrip all clearly shown, rifle parallel to ground), 4 shoot frames with recoil,
+Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, AK-47 at 45-degree angle across body, curved magazine and wooden stock clearly visible), 4 shoot frames with recoil.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，正面俯视平面视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。街头帮派分子，粗犷城市风：黑色头巾或杜拉格包头，金链露颈，白色工字背心或宽松篮球背心，松垮牛仔裤微露腰，黑色运动鞋，无护甲战术装备，双臂花臂纹身——帮派符号和草写文字。双手持AK-47突击步枪抵肩射击姿势：AK-47带标志性弯曲30发香蕉弹匣，木质前护木和枪托，枪管上方裸露导气管，深色金属机匣，枪背带松散垂挂。步枪抵肩，木质枪托贴肩，枪管指向前方。行1（顶行）向上射击（背面，步枪对齐身体竖直中线，枪管直指前方远离观众——身体完全遮挡枪身，仅枪口尖端从双肩正中上方露出，看不见其他枪身部件，枪身严格竖直不偏斜），4帧射击带后坐力；行2向下射击（正面，步枪对齐身体竖直中线，枪管直指前方——沿竖直轴极度透视缩短，枪管呈现为胸前正中短竖柱，弯曲弹匣压缩为下方矮方块，双手握把和前握把可见，枪身严格竖直不偏斜），4帧射击带后坐力；行3向右射击（右侧影，AK-47全长完整可见——木质枪托、深色机匣、裸露导气管、弯曲香蕉弹匣、木质前护木全部清晰展示，枪身平行地面），4帧射击带后坐力；行4（底行）向右下射击（斜向右下，AK-47 45°斜挎身体，弯曲弹匣和木质枪托清晰可见下），4帧射击带后坐力。
+
+---
+
+## 四十、废弃工业工地野外地图（单张，品红边界）
+
+**EN:**
+```
+1024x768 pixel art, abandoned industrial construction yard exterior map scene,
+top-down view, NES limited palette, dirty industrial earth tones,
+clean hard pixel edges, no gradient, no anti-aliasing,
+solid magenta background (RGB 255,0,255) for map boundary edges.
+
+An open outdoor industrial wasteland with multiple dirt roads crisscrossing:
+- Multiple dirt paths winding through the area — wide enough for vehicle travel,
+  tire tracks in dried mud, some paths overgrown with weeds reclaiming the edges,
+  one main road cutting diagonally across, smaller paths branching off
+- Upper area: the exterior of a massive abandoned factory dominates — tall red brick
+  walls with broken windows, a collapsed section of roof visible, smokestack leaning,
+  large roll-up doors rusted shut, "DANGER" and "CONDEMNED" signs faded on walls,
+  barbed wire fence partially torn down around the perimeter
+- Left side: stacks of rusted steel pipes and I-beams, a pile of gravel and sand
+  half-covered by weathered blue tarp, a parked rusted-out bulldozer with flat tires,
+  orange construction cones faded and cracked
+- Right side: concrete foundation of an unfinished building — rebar sticking up,
+  wooden construction forms rotting, piles of broken bricks and cinder blocks,
+  a cement mixer covered in rust, scattered hard hats and tools among weeds
+- Center: a large open dirt clearing where dirt roads intersect — dried mud puddles,
+  scattered debris from the factory, a burned-out vehicle shell on cinder blocks,
+  makeshift fire barrel with ash around it
+- Lower area: chain-link fence perimeter with a torn-open gate barely hanging,
+  a small guard shack with smashed windows and graffiti, beyond the fence —
+  overgrown field with tall dry grass and scrub bushes, more dirt paths leading off
+- Small details: scattered oil drums, wooden cable spools used as tables,
+  a tipped-over porta-potty, garbage bags torn open by animals, weeds growing
+  through cracks everywhere, crows on the fence
+
+The factory exterior is the landmark — visible from all paths converging toward it.
+At least 50% of the area is open paths and clearings for combat movement.
+```
+
+**ZH:**
+> 1024×768像素，废弃工业工地野外地图场景，俯视视角，NES红白机配色，脏工业土色系，硬像素边缘，无渐变无抗锯齿，品红纯色背景(255,0,255)作地图边界。开阔户外工业废土，多条土路交错纵横——多条土路蜿蜒穿越区域，宽可通车，干泥上轮胎印迹，部分路面被野草蚕食边缘，一条主路斜穿对角，小路分支出去；上方区域：巨型废弃工厂外观占据——高红砖墙破窗遍布，一段屋顶塌陷可见，烟囱倾斜，大型卷帘门锈死，"危险""已查封"标识褪色贴墙，刺铁丝围栏部分拉倒绕周边；左侧：成堆锈蚀钢管与工字钢，碎石沙堆被风化蓝防水布半盖，一辆锈烂推土机轮胎全瘪停着，橙色施工锥褪色开裂；右侧：未完工建筑混凝土地基——钢筋直立参差，木模板腐朽，碎砖与煤渣砖堆，水泥搅拌机满锈，散落安全帽和工具掩于杂草；中央：土路交汇处大块空地——干涸泥水坑，工厂散落碎屑，一辆烧毁车壳架在煤渣砖上，临时火桶周围落灰；下方区域：链环围栏边界配被扯开半挂的铁门，小警卫亭玻璃碎裂满涂鸦，围栏外——杂草丛生野地高枯草与灌丛，更多土路延伸出去；小细节：散落油桶、木电缆盘当桌子、侧翻移动厕所、动物撕开的垃圾袋、野草从各处裂缝钻出、乌鸦停围栏上。工厂外观是地标——所有路径汇聚引向它。至少50%区域为开阔路径和空地供战斗移动。
 
 ---
 

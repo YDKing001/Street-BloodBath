@@ -1,8 +1,16 @@
 # src/ui/InventoryUI.gd
 extends CanvasLayer
 
+const RARITY_COLORS: Dictionary = {
+	"gray": Color(0.22, 0.22, 0.28, 0.5),
+	"purple": Color(0.4, 0.1, 0.4, 0.5),
+	"blue": Color(0.1, 0.3, 0.5, 0.5),
+	"gold": Color(0.5, 0.4, 0.1, 0.5),
+}
+
 var _player: Node
 var _slot_panels: Array = []
+var _slot_styles: Array[StyleBoxFlat] = []
 var _db_slot: int = -1
 var _db_timer: float = 0.0
 var _db_pos: Vector2 = Vector2.ZERO
@@ -11,6 +19,8 @@ var _drag_slot: int = -1
 var _loot_mode: bool = false
 var _loot_items: Array[Dictionary] = []
 
+var _equip_styles: Dictionary = {}
+
 @onready var background: Panel = $Background
 @onready var health_label: Label = $MainPanel/LeftPanel/HealthLabel
 @onready var armor_label: Label = $MainPanel/LeftPanel/ArmorLabel
@@ -18,6 +28,8 @@ var _loot_items: Array[Dictionary] = []
 @onready var helmet_icon: TextureRect = $MainPanel/LeftPanel/HelmetSlot/HelmetIcon
 @onready var weapon_empty: Label = $MainPanel/LeftPanel/WeaponSlot/WeaponEmpty
 @onready var weapon_icon: TextureRect = $MainPanel/LeftPanel/WeaponSlot/WeaponIcon
+@onready var vest_empty: Label = $MainPanel/LeftPanel/VestSlot/VestEmpty
+@onready var vest_icon: TextureRect = $MainPanel/LeftPanel/VestSlot/VestIcon
 @onready var grid_container: GridContainer = $MainPanel/RightPanel/GridContainer
 @onready var grid_title: Label = $MainPanel/RightPanel/GridTitle
 @onready var popup_overlay: Panel = $PopupOverlay
@@ -32,12 +44,24 @@ func _ready() -> void:
 		_player.backpack_changed.connect(_on_player_backpack_changed)
 		_player.equipment_changed.connect(_on_player_equipment_changed)
 
+	for slot_name in ["HelmetSlot", "VestSlot", "WeaponSlot"]:
+		var style := StyleBoxFlat.new()
+		style.corner_radius_top_left = 4
+		style.corner_radius_top_right = 4
+		style.corner_radius_bottom_right = 4
+		style.corner_radius_bottom_left = 4
+		style.bg_color = RARITY_COLORS["gray"]
+		var panel: Panel = $MainPanel/LeftPanel.get_node(slot_name)
+		panel.add_theme_stylebox_override("panel", style)
+		_equip_styles[slot_name] = style
+
 	_build_grid()
 	_refresh_all()
 
 	if _player:
 		$MainPanel/LeftPanel/HelmetSlot.gui_input.connect(_on_helmet_slot_input)
 		$MainPanel/LeftPanel/WeaponSlot.gui_input.connect(_on_weapon_slot_input)
+		$MainPanel/LeftPanel/VestSlot.gui_input.connect(_on_vest_slot_input)
 
 	_hide_crosshair()
 	# paused removed for HUD animations
@@ -62,6 +86,7 @@ func open_as_loot(items: Array) -> void:
 		_player.equipment_changed.connect(_on_player_equipment_changed)
 		$MainPanel/LeftPanel/HelmetSlot.gui_input.connect(_on_helmet_slot_input)
 		$MainPanel/LeftPanel/WeaponSlot.gui_input.connect(_on_weapon_slot_input)
+		$MainPanel/LeftPanel/VestSlot.gui_input.connect(_on_vest_slot_input)
 
 	_build_grid()
 	_refresh_all()
@@ -70,26 +95,43 @@ func open_as_loot(items: Array) -> void:
 	# paused removed for HUD animations
 
 
+# ========== 品质颜色 ==========
+
+func _rarity_bg(item: ItemData) -> Color:
+	if not item:
+		return RARITY_COLORS["gray"]
+	var rc: Color = item.rarity_color
+	if abs(rc.r - 0.5) < 0.01 and rc.g < 0.01 and abs(rc.b - 0.5) < 0.01:
+		return RARITY_COLORS["purple"]
+	elif rc.b > 0.4 and rc.r < 0.3 and rc.g < 0.3:
+		return RARITY_COLORS["blue"]
+	elif rc.r > 0.4 and rc.g > 0.3 and rc.b < 0.2:
+		return RARITY_COLORS["gold"]
+	return RARITY_COLORS["gray"]
+
+
 # ========== 网格构建 ==========
 
 func _build_grid() -> void:
 	for c in grid_container.get_children():
 		c.queue_free()
 	_slot_panels.clear()
+	_slot_styles.clear()
 
 	var count: int = _loot_items.size() if _loot_mode else _player.backpack_size
-
-	var slot_style := StyleBoxFlat.new()
-	slot_style.bg_color = Color(0.22, 0.22, 0.28)
-	slot_style.corner_radius_top_left = 4
-	slot_style.corner_radius_top_right = 4
-	slot_style.corner_radius_bottom_right = 4
-	slot_style.corner_radius_bottom_left = 4
 
 	for i in range(count):
 		var panel := Panel.new()
 		panel.custom_minimum_size = Vector2(72, 64)
+
+		var slot_style := StyleBoxFlat.new()
+		slot_style.bg_color = RARITY_COLORS["gray"]
+		slot_style.corner_radius_top_left = 4
+		slot_style.corner_radius_top_right = 4
+		slot_style.corner_radius_bottom_right = 4
+		slot_style.corner_radius_bottom_left = 4
 		panel.add_theme_stylebox_override("panel", slot_style)
+		_slot_styles.append(slot_style)
 
 		var icon := TextureRect.new()
 		icon.name = "Icon"
@@ -125,31 +167,60 @@ func _refresh_stats() -> void:
 	if not _player:
 		return
 	health_label.text = "生命: %d/%d" % [_player.health, _player.max_health]
-	armor_label.text = "护甲: %d  耐久: %d" % [_player.player_armor, _player.helmet_durability]
+	armor_label.text = "头部: %d/%d  身体: %d/%d" % [_player.head_armor, _player.head_armor_max, _player.body_armor, _player.body_armor_max]
 
 
 func _refresh_equipment() -> void:
 	if not _player:
 		return
+
+	# Helmet
 	var helmet = _player.equipment.get("helmet")
 	if helmet:
 		helmet_icon.texture = helmet.icon
 		helmet_icon.show()
 		helmet_empty.hide()
+		_set_equip_style("HelmetSlot", helmet)
 	else:
 		helmet_icon.texture = null
 		helmet_icon.hide()
 		helmet_empty.show()
+		_set_equip_style("HelmetSlot", null)
 
+	# Vest
+	var vest = _player.equipment.get("vest")
+	if vest:
+		vest_icon.texture = vest.icon
+		vest_icon.show()
+		vest_empty.hide()
+		_set_equip_style("VestSlot", vest)
+	else:
+		vest_icon.texture = null
+		vest_icon.hide()
+		vest_empty.show()
+		_set_equip_style("VestSlot", null)
+
+	# Weapon
 	var weapon = _player.equipment.get("weapon")
 	if weapon:
 		weapon_icon.texture = weapon.icon
 		weapon_icon.show()
 		weapon_empty.hide()
+		_set_equip_style("WeaponSlot", weapon)
 	else:
 		weapon_icon.texture = null
 		weapon_icon.hide()
 		weapon_empty.show()
+		_set_equip_style("WeaponSlot", null)
+
+
+func _set_equip_style(slot_name: String, item: ItemData) -> void:
+	if not _equip_styles.has(slot_name):
+		return
+	var style: StyleBoxFlat = _equip_styles[slot_name]
+	style.bg_color = _rarity_bg(item)
+	var panel: Panel = $MainPanel/LeftPanel.get_node(slot_name)
+	panel.add_theme_stylebox_override("panel", style)
 
 
 func _refresh_grid() -> void:
@@ -181,10 +252,16 @@ func _refresh_grid() -> void:
 				qty_label.show()
 			else:
 				qty_label.hide()
+			if i < _slot_styles.size():
+				_slot_styles[i].bg_color = _rarity_bg(item_data)
+				panel.add_theme_stylebox_override("panel", _slot_styles[i])
 		else:
 			icon.texture = null
 			icon.hide()
 			qty_label.hide()
+			if i < _slot_styles.size():
+				_slot_styles[i].bg_color = RARITY_COLORS["gray"]
+				panel.add_theme_stylebox_override("panel", _slot_styles[i])
 
 
 func _refresh_loot_grid() -> void:
@@ -210,10 +287,16 @@ func _refresh_loot_grid() -> void:
 				qty_label.show()
 			else:
 				qty_label.hide()
+			if i < _slot_styles.size():
+				_slot_styles[i].bg_color = _rarity_bg(item_data)
+				panel.add_theme_stylebox_override("panel", _slot_styles[i])
 		else:
 			icon.texture = null
 			icon.hide()
 			qty_label.hide()
+			if i < _slot_styles.size():
+				_slot_styles[i].bg_color = RARITY_COLORS["gray"]
+				panel.add_theme_stylebox_override("panel", _slot_styles[i])
 
 
 func _on_player_backpack_changed(_slot_index: int) -> void:
@@ -335,6 +418,16 @@ func _on_helmet_slot_input(event: InputEvent) -> void:
 		return
 	if _player and _player.equipment.get("helmet"):
 		_player._unequip("helmet")
+
+
+func _on_vest_slot_input(event: InputEvent) -> void:
+	if _loot_mode:
+		return
+	if not (event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if _player and _player.equipment.get("vest"):
+		_player._unequip("vest")
 
 
 func _on_weapon_slot_input(event: InputEvent) -> void:

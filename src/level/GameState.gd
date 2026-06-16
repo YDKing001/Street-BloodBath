@@ -14,6 +14,10 @@ var scene_path: String = "res://scenes/street_bc.tscn"
 var player_position: Vector2 = Vector2.ZERO
 var seen_items: Dictionary = {}
 var enemy_data: Array = []
+var head_armor: int = 0
+var head_armor_max: int = 30
+var body_armor: int = 0
+var body_armor_max: int = 60
 var last_entry_position: Vector2 = Vector2.ZERO
 var use_entry_position: bool = false
 
@@ -51,9 +55,12 @@ func save_player(player: Node) -> void:
 	equipment_data = {}
 	equipment_data["helmet"] = player.equipment.helmet.resource_path if player.equipment.helmet else null
 	equipment_data["weapon"] = player.equipment.weapon.resource_path if player.equipment.weapon else null
-	equipment_data["player_armor"] = player.player_armor
-	equipment_data["helmet_durability"] = player.helmet_durability
+	equipment_data["head_armor"] = player.head_armor
+	equipment_data["head_armor_max"] = player.head_armor_max
+	equipment_data["body_armor"] = player.body_armor
+	equipment_data["body_armor_max"] = player.body_armor_max
 	equipment_data["current_ammo"] = player.weapon.current_ammo if player.weapon else 0
+	equipment_data["vest"] = player.equipment.vest.resource_path if player.equipment.vest else null
 
 func save_world(player: Node) -> void:
 	if not player:
@@ -92,13 +99,20 @@ func apply_to_player(player: Node) -> void:
 			if item:
 				player.backpack[i] = { "item": item, "quantity": entry.qty }
 
-	player.player_armor = equipment_data.get("player_armor", 0)
-	player.helmet_durability = equipment_data.get("helmet_durability", 0)
+	player.head_armor = equipment_data.get("head_armor", 0)
+	player.head_armor_max = equipment_data.get("head_armor_max", 30)
+	player.body_armor = equipment_data.get("body_armor", 0)
+	player.body_armor_max = equipment_data.get("body_armor_max", 60)
 
 	if equipment_data.has("helmet") and equipment_data.helmet:
 		var item = load(equipment_data.helmet) as ItemData
 		if item:
 			player.equipment.helmet = item
+
+	if equipment_data.has("vest") and equipment_data.vest:
+		var item = load(equipment_data.vest) as ItemData
+		if item:
+			player.equipment.vest = item
 
 	if equipment_data.has("weapon") and equipment_data.weapon:
 		var item = load(equipment_data.weapon) as ItemData

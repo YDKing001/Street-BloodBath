@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://d24k8wmpl0dfl"]
+
+[ext_resource type="Script" uid="uid://5qsbagmwunru" path="res://src/level/WorldItem.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://deunkrelnueh3" path="res://assets/sprites/waterBottle.png" id="2_tex"]
+[ext_resource type="Resource" uid="uid://44cajjxcqw3l" path="res://resources/items/water_bottle.tres" id="3_item"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 44.04543
+
+[node name="WorldItem_WaterBottle" type="Area2D" unique_id=706622819]
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_script")
+item_data = ExtResource("3_item")
+item_qty = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=765819037]
+shape = SubResource("CircleShape2D_pickup")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=969952920]
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("2_tex")
+
+[node name="Label" type="Label" parent="." unique_id=181185601]
+offset_top = -50.0
+offset_bottom = -50.0
+horizontal_alignment = 1

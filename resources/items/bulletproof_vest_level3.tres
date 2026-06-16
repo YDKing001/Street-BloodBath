@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bulletProofVest_level3.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+item_name = "3级防弹衣"
+icon = ExtResource("2")
+item_type = 4
+description = "军用级3级防弹衣，提供60点身体护甲"
+stackable = false
+armor_value = 60
+durability = 0
+rarity_color = Color(0.5, 0, 0.5, 1)

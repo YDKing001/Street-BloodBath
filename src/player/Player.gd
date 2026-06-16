@@ -21,9 +21,11 @@ var _shoot_triggered: bool = false
 const FOOTSTEP_INTERVAL: float = 0.35
 
 var backpack: Array = []
-var equipment: Dictionary = { "helmet": null, "weapon": null }
-var player_armor: int = 0
-var helmet_durability: int = 0
+var equipment: Dictionary = { "helmet": null, "weapon": null, "vest": null }
+var head_armor: int = 0
+var head_armor_max: int = 30
+var body_armor: int = 0
+var body_armor_max: int = 60
 @export var backpack_size: int = 25
 
 var weapon: Node2D
@@ -35,6 +37,8 @@ var weapon: Node2D
 var reload_elapsed: float = 0.0
 var reload_duration: float = 0.0
 var reload_progress: TextureProgressBar
+
+var _next_hit_is_head: bool = false
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -56,13 +60,20 @@ func _ready() -> void:
 	var pistol_item: ItemData = load("res://resources/items/pistol.tres")
 	var ammo_item: ItemData = load("res://resources/items/pistol_ammo.tres")
 	var helmet_item: ItemData = load("res://resources/items/helmet_basic.tres")
+	var vest_item: ItemData = load("res://resources/items/bulletproof_vest_level3.tres")
 	_try_add_item(pistol_item, 1)
 	_try_add_item(ammo_item, 30)
 	_try_add_item(helmet_item, 1)
+	_try_add_item(vest_item, 1)
 
 	if GameState:
 		GameState.apply_to_player(self)
 		call_deferred("_restore_enemies")
+
+	if has_node("HeadBox"):
+		$HeadBox.area_entered.connect(_on_headbox_area_entered)
+	if has_node("HurtBox"):
+		$HurtBox.area_entered.connect(_on_hurtbox_area_entered)
 
 	health_changed.emit(health, max_health)
 	money_changed.emit(money)
@@ -235,6 +246,14 @@ func _near_interactable() -> bool:
 	return false
 
 
+func _on_headbox_area_entered(_area: Area2D) -> void:
+	_next_hit_is_head = true
+
+
+func _on_hurtbox_area_entered(_area: Area2D) -> void:
+	_next_hit_is_head = false
+
+
 func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, _knockback_force: float = 5.0) -> void:
 	if is_invincible or is_dead:
 		return
@@ -242,15 +261,34 @@ func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, _knockback_
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud and hud.has_method("flash_damage"):
 		hud.flash_damage()
-	var actual = amount
-	if player_armor > 0:
-		actual = int(ceil(amount * (1.0 - player_armor / 100.0)))
-		helmet_durability -= amount
-		if helmet_durability <= 0:
-			helmet_durability = 0
-			player_armor = 0
-			equipment["helmet"] = null
-		equipment_changed.emit("helmet")
+
+	var is_head: bool = _next_hit_is_head
+	_next_hit_is_head = false
+
+	var actual: int = amount
+	if is_head:
+		if head_armor > 0:
+			var reduction_cap: float = 0.30
+			var armor_ratio: float = float(head_armor) / float(head_armor_max)
+			var reduction: float = armor_ratio * reduction_cap
+			actual = int(ceil(float(amount) * (1.0 - reduction)))
+			head_armor = max(0, head_armor - amount)
+			if head_armor <= 0:
+				head_armor = 0
+				equipment["helmet"] = null
+			equipment_changed.emit("helmet")
+	else:
+		if body_armor > 0:
+			var reduction_cap: float = 0.60
+			var armor_ratio: float = float(body_armor) / float(body_armor_max)
+			var reduction: float = armor_ratio * reduction_cap
+			actual = int(ceil(float(amount) * (1.0 - reduction)))
+			body_armor = max(0, body_armor - amount)
+			if body_armor <= 0:
+				body_armor = 0
+				equipment["vest"] = null
+			equipment_changed.emit("vest")
+
 	DamageManager.spawn(actual, global_position)
 	health -= actual
 	is_invincible = true
@@ -390,13 +428,23 @@ func _use_item(slot_index: int) -> void:
 					weapon.ammo_changed.emit(weapon.current_ammo, capacity)
 					_remove_item(slot_index, 1)
 		ItemData.ItemType.ARMOR:
-			if equipment["helmet"] != null:
-				_unequip("helmet")
-			equipment["helmet"] = item
-			player_armor = item.armor_value
-			helmet_durability = item.durability
-			_remove_item(slot_index, 1)
-			equipment_changed.emit("helmet")
+			# armor_value <= 30 → 头盔（头部护甲），> 30 → 防弹衣（身体护甲）
+			if item.armor_value <= 30:
+				if equipment["helmet"] != null:
+					_unequip("helmet")
+				equipment["helmet"] = item
+				head_armor = item.armor_value
+				head_armor_max = item.armor_value
+				_remove_item(slot_index, 1)
+				equipment_changed.emit("helmet")
+			else:
+				if equipment["vest"] != null:
+					_unequip("vest")
+				equipment["vest"] = item
+				body_armor = item.armor_value
+				body_armor_max = item.armor_value
+				_remove_item(slot_index, 1)
+				equipment_changed.emit("vest")
 		ItemData.ItemType.WEAPON:
 			if equipment["weapon"] != null:
 				_unequip("weapon")
@@ -440,7 +488,6 @@ func pickup_weapon(data: WeaponBase, saved_ammo: int = -1) -> void:
 		weapon = null
 		anim.weapon_prefix = ""
 		equipment["weapon"] = null
-	# cleaned
 	var item := ItemData.new()
 	item.item_name = data.weapon_name
 	item.item_type = ItemData.ItemType.WEAPON
@@ -540,8 +587,12 @@ func _unequip(slot_type: String) -> void:
 		"helmet":
 			if _try_add_item(item, 1):
 				equipment[slot_type] = null
-				player_armor = 0
-				helmet_durability = 0
+				head_armor = 0
+				equipment_changed.emit(slot_type)
+		"vest":
+			if _try_add_item(item, 1):
+				equipment[slot_type] = null
+				body_armor = 0
 				equipment_changed.emit(slot_type)
 
 

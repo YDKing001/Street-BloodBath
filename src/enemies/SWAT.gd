@@ -14,7 +14,7 @@ func _ready() -> void:
 	money_drop = 25
 	var d1: DialogueData = DialogueData.new()
 	d1.speaker_name = "特警"
-	d1.text = "SWAT！不许动！"
+	d1.text = "正在执行清场任务，请勿靠近！"
 	d1.next_id = -1
 	var d2: DialogueData = DialogueData.new()
 	d2.speaker_name = "特警"

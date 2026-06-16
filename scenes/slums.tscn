@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://cu3pb4v5o8p57" path="res://src/enemies/GangEnemy.tscn" id="2_enemy"]
 [ext_resource type="PackedScene" uid="uid://cvhfrlciqhrdh" path="res://src/enemies/PoliceEnemy.tscn" id="3_police"]
 [ext_resource type="PackedScene" uid="uid://dccwhpqlbcfvf" path="res://src/level/Cover.tscn" id="4_cover"]
-[ext_resource type="PackedScene" path="res://src/ui/HUD.tscn" id="5_hud"]
+[ext_resource type="PackedScene" uid="uid://dbxv1qq3jt6ei" path="res://src/ui/HUD.tscn" id="5_hud"]
 [ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="6_switch"]
 [ext_resource type="Texture2D" uid="uid://coipcteovucmi" path="res://assets/sprites/wall_v.png" id="7_wallv"]
 [ext_resource type="Texture2D" uid="uid://i6m6we0xfucu" path="res://assets/sprites/wall_h.png" id="8_wallh"]
@@ -67,7 +67,7 @@ position = Vector2(1395, 394)
 [node name="PauseMenu" parent="." unique_id=1997752349 instance=ExtResource("12_menu")]
 visible = false
 
-[node name="BoundaryLeft" type="StaticBody2D" parent="." groups=["boundary"] unique_id=386357254]
+[node name="BoundaryLeft" type="StaticBody2D" parent="." unique_id=386357254 groups=["boundary"]]
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryLeft" unique_id=1409939718]
@@ -79,7 +79,7 @@ position = Vector2(-10, 270)
 scale = Vector2(1, 0.6)
 texture = ExtResource("7_wallv")
 
-[node name="BoundaryRight" type="StaticBody2D" parent="." groups=["boundary"] unique_id=1050447742]
+[node name="BoundaryRight" type="StaticBody2D" parent="." unique_id=1050447742 groups=["boundary"]]
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryRight" unique_id=1748059639]
@@ -91,7 +91,7 @@ position = Vector2(2010, 270)
 scale = Vector2(1, 0.6)
 texture = ExtResource("7_wallv")
 
-[node name="BoundaryTop" type="StaticBody2D" parent="." groups=["boundary"] unique_id=1049045882]
+[node name="BoundaryTop" type="StaticBody2D" parent="." unique_id=1049045882 groups=["boundary"]]
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryTop" unique_id=341183790]
@@ -102,7 +102,7 @@ shape = SubResource("WallH")
 position = Vector2(1000, 2)
 texture = ExtResource("8_wallh")
 
-[node name="BoundaryBottom" type="StaticBody2D" parent="." groups=["boundary"] unique_id=2141873962]
+[node name="BoundaryBottom" type="StaticBody2D" parent="." unique_id=2141873962 groups=["boundary"]]
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryBottom" unique_id=2111430227]
@@ -143,7 +143,7 @@ interior_scene = "res://scenes/interiors/gang_den.tscn"
 entrance_label = "帮派巢穴 (按E)"
 
 [node name="Sprite2D" type="Sprite2D" parent="GangDenEntrance" unique_id=1361346523]
-position = Vector2(100, 260)
+position = Vector2(128, 431)
 texture = ExtResource("11_gang_icon")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GangDenEntrance" unique_id=577257337]
@@ -151,10 +151,10 @@ position = Vector2(126, 449)
 shape = SubResource("EntranceShape")
 
 [node name="Label" type="Label" parent="GangDenEntrance" unique_id=1240715703]
-offset_left = 100.0
-offset_top = 230.0
-offset_right = 100.0
-offset_bottom = 230.0
+offset_left = 86.0
+offset_top = 396.0
+offset_right = 190.0
+offset_bottom = 419.0
 text = "帮派巢穴 (按E)"
 
 [node name="BuildingWallDemo" type="StaticBody2D" parent="." unique_id=387657077]

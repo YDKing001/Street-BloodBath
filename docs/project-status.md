@@ -2,7 +2,7 @@
 
 > 更新日期：2026-06-16  
 > 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**原型期** — 三类新敌人（雇佣兵/特警/持AK帮派分子）
+> 阶段：**原型期** — 分部位护甲 + 防弹衣 + 世界物品系统 + 品质颜色
 
 ---
 
@@ -56,7 +56,7 @@
 | 对话系统 | 70% | DialogueBubble 世界气泡/按E推进/CivilianNPC状态机 |
 | 搜刮系统 | 70% | LootPanel左右分屏/单击拾取/美元直接加钱/护甲耐久实时 |
 | 伤害数字 | 80% | FloatingDamageNumber+DmageManager/canvas_transform转换 |
-| 护甲系统 | 70% | 百分比减伤/耐久消耗/碎甲自动卸下/HUD实时显示 |
+| 护甲系统 | 85% | 头/身分部位减伤（30%/60%）/护甲值消耗/碎甲卸下/HUD实时/品质色 |
 | 经济商店 | 70% | 捡钱/武器店买卖 |
 | 存档 | 80% | ESC菜单/保存读取/武器弹药护甲跨场景恢复 |
 | 音效 | 40% | AudioManager/手枪脚步换弹/reload音效 |
@@ -1724,3 +1724,88 @@ src/enemies/GangAK.tscn     (12KB) — 持AK帮派场景 + SpriteFrames
 - `res://src/enemies/Mercenary.tscn`
 - `res://src/enemies/SWAT.tscn`
 - `res://src/enemies/GangAK.tscn`
+
+## 七十四、分部位护甲系统（2026-06-16）
+
+### 概述
+
+将旧的单一护甲值拆分为头部（head_armor）和身体（body_armor），各自独立减伤和消耗。
+
+### 核心数值
+
+| 部位 | 变量 | 最大值 | 减伤上限 | 满护甲减伤 | 来源装备 |
+|------|------|:---:|:---:|:---:|------|
+| 头部 | `head_armor` | 30 | 30% | 30% | 头盔 (helmet) |
+| 身体 | `body_armor` | 60 | 60% | 60% | 防弹衣 (vest) |
+
+### 减伤公式
+
+```
+reduction = (current_armor / max_armor) × reduction_cap
+actual_damage = ceil(original × (1.0 - reduction))
+armor_consumed = original（原始伤害，不打折）
+```
+
+- 头部满护甲 (30/30)：reduction = 1.0 × 0.30 = 30%
+- 身体满护甲 (60/60)：reduction = 1.0 × 0.60 = 60%
+- 护甲归零 → 自动卸下装备 → 该部位不再减伤
+
+### 伤害判定
+
+- Player.tscn 新增 HeadBox Area2D（碰撞层 32，位置 y=-38）
+- HurtBox.area_entered → `_next_hit_is_head = false` → body_armor 减伤
+- HeadBox.area_entered → `_next_hit_is_head = true` → head_armor 减伤
+
+### 修改文件
+
+| 文件 | 改动 |
+|------|------|
+| `Player.gd` | `player_armor`/`helmet_durability` → `head_armor`/`body_armor`/`head_armor_max`/`body_armor_max`；`take_damage()` 分部位减伤；`equipment` 新增 `"vest"`；`_use_item()` ARMOR 按 armor_value 区分头/身；`_unequip()` 新增 vest；开局放防弹衣测试 |
+| `Player.tscn` | 新增 HeadBox Area2D + CircleShape2D(radius=10, y=-38) |
+| `InventoryUI.gd` | 防弹衣槽位 `VestSlot` + 品质颜色系统（`RARITY_COLORS` + `_rarity_bg()` + `_slot_styles`） |
+| `InventoryUI.tscn` | 节点改名 VestSlot/VestEmpty/VestIcon |
+| `GameState.gd` | 新增 `head_armor`/`body_armor` 存档字段 + vest 装备持久化 |
+| `HUD.gd` | 护甲显示改为 `"头部:%d/%d 身体:%d/%d"` |
+| `ItemData.gd` | 新增 `@export var rarity_color: Color = Color.GRAY` |
+| `bulletproof_vest_level3.tres` | 新建，armor_value=60，rarity_color=Color.PURPLE |
+| `RareItemPopup.gd` | 新增 `color_purple` + `$Bg.show()` 修复 + 紫色字符串匹配 |
+| `RareItemPopup.tscn` | Shader `UV.x` → `1.0 - UV.x`（渐变右→左） |
+
+## 七十五、世界物品系统（2026-06-16）
+
+### WorldItem.gd
+
+通用世界拾取脚本，对标 `WorldWeapon.gd`：
+
+- `@export item_data: ItemData` + `item_qty: int`
+- `set_process_input(true)` + `_input()` E 键拾取
+- 浮动动画（bob_height/bob_speed）
+- 逐个 `_try_add_item`，统计成功数
+- 首次拾取 → NotificationManager 中央弹窗（品质色）
+- 重复拾取 → 右下角小提示
+- 背包满 → "Backpack Full" 提示
+- 拾取音效
+
+### 测试场景
+
+| 场景 | 物品 | 数量 |
+|------|------|:---:|
+| `WorldItem_BulletProofVest.tscn` | 3级防弹衣 | 1 |
+| `WorldItem_WaterBottle.tscn` | 水瓶 | 3 |
+| `WorldItem.tscn` | 通用模板 | — |
+
+### 品质颜色系统
+
+`InventoryUI.gd` 中：
+
+- `RARITY_COLORS` 字典：gray/purple/blue/gold 四种半透明色 (alpha=0.5)
+- `_rarity_bg(item)`：根据 `item.rarity_color` 返回对应背景色
+- `_slot_styles[]`：每个格子独立 StyleBoxFlat，刷新时设色 + 强制重绘
+- `_equip_styles{}`：装备槽同样逻辑，共用 `_rarity_bg()`
+- RareItemPopup 弹窗背景渐变方向改为右→左
+
+### 路径修复
+
+- `weapon_ak.tres`：`sound_effect/sprites/` → `sprites/`
+- `weapon_pistol.tres`：同上
+- 删除 `.godot` 清除 UID 缓存

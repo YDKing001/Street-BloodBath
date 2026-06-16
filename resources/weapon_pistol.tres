@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponBase" format=3 uid="uid://cpcr48qwuvoee"]
 
 [ext_resource type="Script" uid="uid://dme10jt5xphp6" path="res://src/weapons/WeaponBase.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://ci0np8cikfamd" path="res://assets/sound_effect/sprites/pistol_UI.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://ci0np8cikfamd" path="res://assets/sprites/pistol_UI.png" id="2_icon"]
 [ext_resource type="Resource" path="res://resources/items/pistol_ammo.tres" id="3_ammo"]
 
 [resource]

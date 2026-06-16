@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://bm3k5ji0tiuwt"]
+
+[ext_resource type="Script" uid="uid://5qsbagmwunru" path="res://src/level/WorldItem.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bovp0midg4cub" path="res://assets/sprites/bulletProofVest_level3.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/items/bulletproof_vest_level3.tres" id="3_vest"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 43.104523
+
+[node name="WorldItem_BulletProofVest" type="Area2D" unique_id=1948104227]
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_script")
+item_data = ExtResource("3_vest")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1305152735]
+shape = SubResource("CircleShape2D_pickup")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1219412453]
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("2_tex")
+
+[node name="Label" type="Label" parent="." unique_id=927314384]
+offset_left = -26.0
+offset_top = -44.0
+offset_right = 31.0
+offset_bottom = -21.0
+text = "按E拾取"
+horizontal_alignment = 1

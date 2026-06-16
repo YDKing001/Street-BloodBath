@@ -11,6 +11,7 @@ signal popup_closed
 @export var color_epic: Color = Color(0.6, 0.3, 1.0)
 @export var color_legend: Color = Color(1.0, 0.85, 0.2)
 @export var color_special: Color = Color(1.0, 0.2, 0.2)
+@export var color_purple: Color = Color(0.5, 0.0, 0.5)
 @export var anim_start_scale: float = 0.8
 
 var _auto_close: float = 5.0
@@ -55,6 +56,7 @@ func setup(item_name: String, icon: Texture2D, rarity_or_quality = "common") -> 
 	var mat: ShaderMaterial = $Bg.material
 	mat.set_shader_parameter("start_color", start_color)
 	mat.set_shader_parameter("end_color", end_color)
+	$Bg.show()
 
 	# 1秒后才显示"按E继续"，防止误触跳过
 	$HintDelay.start()
@@ -69,6 +71,7 @@ func _get_quality_color(quality: String) -> Color:
 		"epic":    return color_epic
 		"legend":  return color_legend
 		"special": return color_special
+		"purple":  return color_purple
 		_:         return color_common
 
 
