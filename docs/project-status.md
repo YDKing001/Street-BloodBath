@@ -1,8 +1,8 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-06-16  
+> 更新日期：2026-06-17  
 > 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**原型期** — 分部位护甲 + 防弹衣 + 世界物品系统 + 品质颜色
+> 阶段：**原型期** — 敌人AI深度完善（连射+闪避+护甲+阵营+掉落）
 
 ---
 
@@ -1809,3 +1809,108 @@ armor_consumed = original（原始伤害，不打折）
 - `weapon_ak.tres`：`sound_effect/sprites/` → `sprites/`
 - `weapon_pistol.tres`：同上
 - 删除 `.godot` 清除 UID 缓存
+
+## 七十六、敌人护甲系统（2026-06-17）
+
+### 概述
+
+为敌人（特警/雇佣兵）添加护甲减伤，和玩家同样的分部位逻辑。
+
+### 新增 @export
+
+| 变量 | 默认值 | 说明 |
+|------|:---:|------|
+| `body_armor` | 0 | 身体护甲值（减伤用） |
+| `body_armor_durability` | 0 | 身体护甲耐久 |
+| `head_armor` | 0 | 头部护甲值 |
+| `head_armor_durability` | 0 | 头部护甲耐久 |
+
+### 命中检测
+
+- EnemyBase._ready() 连接 HeadBox/HurtBox `area_entered`
+- `_next_hit_is_head` 标记头部命中
+- take_damage() 中根据标记选择头/身护甲减伤
+
+### 敌人护甲配置
+
+| 敌人 | body_armor | body_durability | head_armor | head_durability |
+|------|:---:|:---:|:---:|:---:|
+| 特警 | 60 | 200 | 30 | 100 |
+| 雇佣兵 | 60 | 200 | 0 | 0 |
+| GangAK | 0 | 0 | 0 | 0 |
+
+## 七十七、横向冲刺闪避（2026-06-17）
+
+### 技能规格
+
+- `@export enable_combat_dash: bool` — 启用开关
+- 受击时 `dash_chance` 概率触发（跳过硬直/受击动画）
+- 随机左/右垂直方向冲刺 `dash_distance` 像素
+- 速度 `move_speed × dash_speed_mult`（默认 2.5x）
+- 冲刺期间 `_invincible = true`
+- 冷却 `dash_cooldown` 秒
+
+### 配置
+
+| 敌人 | enable | chance | 说明 |
+|------|:---:|:---:|------|
+| 特警 | true | 0.6 | 最精锐 |
+| 雇佣兵 | true | 0.5 | |
+| 其他 | false | — | 保留翻滚 |
+
+### 实现
+
+- `_process_dash(delta)` 独立方法，EnemyBase._physics_process 和 ChaseEnemy._physics_process 各自调用
+- `_start_dash(attacker_pos)` 初始化冲刺方向和计时器
+- ChaseEnemy._physics_process 加 `_is_dashing` early return
+
+## 七十八、短连射系统（2026-06-17）
+
+### 技能规格
+
+- `@export burst_chance` — 触发概率（0=仅点射）
+- `@export burst_count_min/max` — 连射弹数范围
+- `@export burst_fire_rate` — 连射间隔
+
+### 逻辑
+
+```
+开火 → randf()<burst_chance? → 连射(burst_count发, burst_fire_rate间隔)
+                               → 连射完冷却 shoot_interval×1.5
+                      → 单发点射 → 冷却 shoot_interval
+```
+
+### 配置
+
+| 敌人 | chance | 弹数 | 射速 | shoot_interval |
+|------|:---:|:---:|:---:|:---:|
+| 特警 | 0.6 | 3~6 | 0.08s | 0.35s |
+| 雇佣兵 | 0.5 | 3~5 | 0.10s | 0.40s |
+| GangAK | 0.4 | 2~4 | 0.12s | 0.50s |
+| 普通警察/帮派 | 0 | — | — | 0.8~1.0s |
+
+### 动画
+
+连射间隙保持 `play_shoot(dir)` 姿势，不闪回 idle。
+
+## 七十九、敌人死亡掉落 & 阵营系统（2026-06-17）
+
+### 掉落重写
+
+- EnemyLootBag.gd 去掉硬编码手枪，全部由 `loot_pool` 驱动
+- GangEnemy/PoliceEnemy 补 `loot_pool`（手枪+子弹）
+- 护甲耐久继承：`_cleanup()` 中 ARMOR 物品 `.duplicate()` + 注入 `current_durability`
+- ItemData 新增 `current_durability: int = -1`
+- Player._use_item() ARMOR：`current_durability >= 0` 则用该值
+
+### 新武器 ItemData
+
+- `m4a1_weapon.tres` / `ak_weapon.tres` — ItemData 包装 WeaponBase
+
+### 雇佣兵独立阵营
+
+- `faction = "faction_mercenary"`
+- ChaseEnemy._find_faction_target() 三方互敌：
+  - mercenary → gang + police
+  - gang → police + mercenary
+  - police → gang + mercenary

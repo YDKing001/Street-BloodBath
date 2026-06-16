@@ -6,12 +6,23 @@ func _ready() -> void:
 	move_speed = 120.0
 	detect_range = 600.0
 	shoot_range = 1000
-	shoot_interval = 0.8
+	shoot_interval = 0.40
 	damage = 45
-	faction = "faction_police"
+	faction = "faction_mercenary"
 	is_hostile = false
 	npc_name = "雇佣兵"
 	money_drop = 20
+	body_armor = 60
+	body_armor_durability = 200
+	enable_combat_dash = true
+	dash_chance = 0.5
+	burst_chance = 0.5
+	burst_count_min = 3
+	burst_count_max = 5
+	burst_fire_rate = 0.10
+
+	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
+
 	var d1: DialogueData = DialogueData.new()
 	d1.speaker_name = "雇佣兵"
 	d1.text = "目标确认，准备交火。"
@@ -25,6 +36,16 @@ func _ready() -> void:
 	d3.text = "这是最后的警告！"
 	d3.next_id = -1
 	dialogue_lines = [d1, d2, d3]
+
+	var m4_ammo: ItemData = load("res://resources/items/m4a1_ammo.tres")
+	var m4_weapon: ItemData = load("res://resources/items/m4a1_weapon.tres")
+	var vest: ItemData = load("res://resources/items/bulletproof_vest_level3.tres")
+	loot_pool = [
+		{ "item": m4_ammo, "min_qty": 1, "max_qty": 30, "chance": 1.0 },
+		{ "item": vest, "min_qty": 1, "max_qty": 1, "chance": 1.0 },
+		{ "item": m4_weapon, "min_qty": 1, "max_qty": 1, "chance": 1.0 },
+	]
+
 	super._ready()
 	if has_node("AnimationController"):
 		$AnimationController.weapon_prefix = "M4"

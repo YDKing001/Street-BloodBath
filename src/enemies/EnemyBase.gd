@@ -22,6 +22,20 @@ extends CharacterBody2D
 @export var hit_stun_duration: float = 0.15
 @export var attack_windup: float = 0.25
 @export var hit_sounds: Array[AudioStream] = []
+@export var muzzle_flash_texture: Texture2D
+@export var body_armor: int = 0
+@export var body_armor_durability: int = 0
+@export var head_armor: int = 0
+@export var head_armor_durability: int = 0
+@export var enable_combat_dash: bool = false
+@export var dash_chance: float = 0.6
+@export var dash_distance: float = 70.0
+@export var dash_speed_mult: float = 2.5
+@export var dash_cooldown: float = 3.0
+@export var burst_chance: float = 0.0
+@export var burst_count_min: int = 3
+@export var burst_count_max: int = 6
+@export var burst_fire_rate: float = 0.1
 
 var health: int = max_health
 var can_shoot: bool = true
@@ -46,6 +60,14 @@ var _stun_timer: Timer
 var _last_attacker_pos: Vector2 = Vector2.ZERO
 var _windup_remaining: float = 0.0
 var _windup_active: bool = false
+var _next_hit_is_head: bool = false
+var _is_dashing: bool = false
+var _dash_dir: Vector2 = Vector2.ZERO
+var _dash_timer: float = 0.0
+var _dash_cooldown_timer: float = 0.0
+var _burst_remaining: int = 0
+var _burst_timer: float = 0.0
+var _fire_timer: float = 0.0
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -81,9 +103,12 @@ func _ready() -> void:
 	_mflash.explosiveness = 1.0
 	_mflash.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_mflash.emitting = false
-	var ftex := load("res://assets/sprites/pistolFlash.png")
-	if ftex:
-		_mflash.texture = ftex
+	if muzzle_flash_texture:
+		_mflash.texture = muzzle_flash_texture
+	else:
+		var ftex := load("res://assets/sprites/pistolFlash.png")
+		if ftex:
+			_mflash.texture = ftex
 	var fmat := ParticleProcessMaterial.new()
 	fmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINT
 	fmat.direction = Vector3(1, 0, 0)
@@ -139,8 +164,25 @@ func _ready() -> void:
 		call_deferred("add_child", _name_label)
 		_name_label.hide()
 
+	if has_node("HeadBox") and $HeadBox.area_entered.is_connected(_on_headbox_hit):
+		pass
+	else:
+		if has_node("HeadBox"):
+			$HeadBox.area_entered.connect(_on_headbox_hit)
+	if has_node("HurtBox") and $HurtBox.area_entered.is_connected(_on_hurtbox_hit):
+		pass
+	else:
+		if has_node("HurtBox"):
+			$HurtBox.area_entered.connect(_on_hurtbox_hit)
+
 	can_shoot = true
 	is_hostile = true
+
+func _on_headbox_hit(_area: Area2D) -> void:
+	_next_hit_is_head = true
+
+func _on_hurtbox_hit(_area: Area2D) -> void:
+	_next_hit_is_head = false
 
 func _on_stun_end() -> void:
 	is_stunned = false
@@ -164,7 +206,11 @@ func _process(_delta: float) -> void:
 		if _name_label:
 			_name_label.hide()
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_process_dash(delta)
+	if _is_dashing:
+		return
+
 	if is_dying or _rolling or _reloading or is_stunned:
 		return
 
@@ -398,8 +444,28 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 		return
 	can_shoot = true
 	is_hostile = true
-	DamageManager.spawn(amount, global_position)
-	health -= amount
+
+	# 护甲减伤
+	var actual: int = amount
+	var is_head: bool = _next_hit_is_head
+	_next_hit_is_head = false
+	if is_head and head_armor > 0 and head_armor_durability > 0:
+		var ratio: float = float(head_armor) / 30.0
+		actual = int(ceil(float(amount) * (1.0 - ratio * 0.30)))
+		head_armor_durability = max(0, head_armor_durability - amount)
+		if head_armor_durability <= 0:
+			head_armor_durability = 0
+			head_armor = 0
+	elif not is_head and body_armor > 0 and body_armor_durability > 0:
+		var ratio: float = float(body_armor) / 60.0
+		actual = int(ceil(float(amount) * (1.0 - ratio * 0.60)))
+		body_armor_durability = max(0, body_armor_durability - amount)
+		if body_armor_durability <= 0:
+			body_armor_durability = 0
+			body_armor = 0
+
+	DamageManager.spawn(actual, global_position)
+	health -= actual
 
 	AudioManager.play("enemy_hit1" if randf() < 0.5 else "enemy_hit2", global_position, 0.0, false)
 
@@ -422,16 +488,58 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 		die()
 		return
 
+	# 横向冲刺闪避（特警/雇佣兵）
+	if enable_combat_dash and _dash_cooldown_timer <= 0.0 and randf() < dash_chance:
+		_start_dash(attacker_pos)
+		return
+
 	anim.play_hit()
 	_flash_red()
 	if randf() < 0.6 and anim.sprite.sprite_frames.has_animation("fangun_right"):
 		_do_roll(kb_dir if kb_dir != Vector2.ZERO else Vector2(1, 0))
 
 
+func _process_dash(delta: float) -> void:
+	if _dash_cooldown_timer > 0.0:
+		_dash_cooldown_timer = max(0.0, _dash_cooldown_timer - delta)
+
+	if not _is_dashing:
+		return
+
+	_dash_timer -= delta
+	if _dash_timer <= 0.0:
+		_is_dashing = false
+		_invincible = false
+		velocity = Vector2.ZERO
+		_dash_cooldown_timer = dash_cooldown
+	else:
+		velocity = _dash_dir * move_speed * dash_speed_mult
+		move_and_slide()
+		anim.play_walk(_dash_dir)
+
+
+func _start_dash(attacker_pos: Vector2) -> void:
+	_is_dashing = true
+	_invincible = true
+	is_stunned = false
+	_windup_active = false
+	_windup_remaining = 0.0
+
+	var dir: Vector2 = Vector2.RIGHT
+	if attacker_pos != Vector2.ZERO:
+		dir = (global_position - attacker_pos).normalized()
+
+	var side := Vector2(-dir.y, dir.x) if randf() < 0.5 else Vector2(dir.y, -dir.x)
+	_dash_dir = side
+	_dash_timer = dash_distance / (move_speed * dash_speed_mult)
+	_dash_cooldown_timer = 0.0
+
+
+
 func _flash_red() -> void:
 	anim.sprite.modulate = Color.RED
 	var t := create_tween()
-	t.tween_property(anim.sprite, "modulate", Color.WHITE, 0.15)
+	t.tween_property(anim.sprite, "modulate", Color.WHITE, 0.80)
 
 func _do_roll(dir: Vector2) -> void:
 	_rolling = true
@@ -441,6 +549,8 @@ func _do_roll(dir: Vector2) -> void:
 	const ROLL_TIME: float = 0.45
 	const ROLL_SPEED: float = 180.0
 	while elapsed < ROLL_TIME:
+		if is_queued_for_deletion() or not is_inside_tree():
+			return
 		var step = dir * ROLL_SPEED * get_physics_process_delta_time()
 		move_and_collide(step)
 		elapsed += get_physics_process_delta_time()
@@ -475,12 +585,24 @@ func _cleanup() -> void:
 	bag.money_amount = money_drop
 	bag.faction = faction
 
-	if target and target.is_in_group("player"):
-		for entry in loot_pool:
-			if randf() < entry.get("chance", 1.0):
-				var qty: int = randi_range(entry.get("min_qty", 1), entry.get("max_qty", 1))
-				if qty > 0:
-					bag.loot_items.append({ "item": entry.get("item"), "quantity": qty })
+	for entry in loot_pool:
+		if randf() < entry.get("chance", 1.0):
+			var qty: int = randi_range(entry.get("min_qty", 1), entry.get("max_qty", 1))
+			if qty > 0:
+				var item: ItemData = entry.get("item")
+				var bag_entry: Dictionary = { "item": item, "quantity": qty }
+				# 防弹衣/头盔继承敌人当前护甲耐久
+				if item and item.item_type == ItemData.ItemType.ARMOR:
+					var dur: int = -1
+					if item.armor_value <= 30:
+						dur = head_armor_durability
+					else:
+						dur = body_armor_durability
+					if dur > 0:
+						var dup_item: ItemData = item.duplicate(true)
+						dup_item.current_durability = dur
+						bag_entry["item"] = dup_item
+				bag.loot_items.append(bag_entry)
 
 	get_tree().current_scene.add_child(bag)
 

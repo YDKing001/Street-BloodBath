@@ -14,7 +14,6 @@ config/name="StreetBloodbath"
 run/main_scene="uid://v1wg3n1radkm"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
-
 file_logging/enable_file_logging=true
 file_logging/log_path="user://logs/game.log"
 

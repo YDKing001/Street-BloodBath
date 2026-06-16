@@ -439,7 +439,7 @@ func _use_item(slot_index: int) -> void:
 				equipment["helmet"] = item
 				head_armor = item.armor_value
 				head_armor_max = item.armor_value
-				head_armor_durability = item.durability
+				head_armor_durability = item.current_durability if item.current_durability >= 0 else item.durability
 				_remove_item(slot_index, 1)
 				equipment_changed.emit("helmet")
 			else:
@@ -448,7 +448,7 @@ func _use_item(slot_index: int) -> void:
 				equipment["vest"] = item
 				body_armor = item.armor_value
 				body_armor_max = item.armor_value
-				body_armor_durability = item.durability
+				body_armor_durability = item.current_durability if item.current_durability >= 0 else item.durability
 				_remove_item(slot_index, 1)
 				equipment_changed.emit("vest")
 		ItemData.ItemType.WEAPON:

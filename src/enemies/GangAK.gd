@@ -6,12 +6,19 @@ func _ready() -> void:
 	move_speed = 100.0
 	detect_range = 400.0
 	shoot_range = 900
-	shoot_interval = 1.0
+	shoot_interval = 0.50
 	damage = 50
 	faction = "faction_gang"
 	is_hostile = false
 	npc_name = "帮派枪手"
 	money_drop = 15
+
+	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
+	burst_chance = 0.4
+	burst_count_min = 2
+	burst_count_max = 4
+	burst_fire_rate = 0.12
+
 	var d1: DialogueData = DialogueData.new()
 	d1.speaker_name = "帮派枪手"
 	d1.text = "你他妈谁啊？"
@@ -25,6 +32,14 @@ func _ready() -> void:
 	d3.text = "去死吧！"
 	d3.next_id = -1
 	dialogue_lines = [d1, d2, d3]
+
+	var ak_ammo: ItemData = load("res://resources/items/ak_ammo.tres")
+	var ak_weapon: ItemData = load("res://resources/items/ak_weapon.tres")
+	loot_pool = [
+		{ "item": ak_ammo, "min_qty": 1, "max_qty": 30, "chance": 1.0 },
+		{ "item": ak_weapon, "min_qty": 1, "max_qty": 1, "chance": 1.0 },
+	]
+
 	super._ready()
 	if has_node("AnimationController"):
 		$AnimationController.weapon_prefix = "AK"

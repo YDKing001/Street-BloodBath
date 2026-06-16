@@ -55,7 +55,7 @@ func _ready() -> void:
 	if not SoundManager.sound_heard.is_connected(_on_sound_heard):
 		SoundManager.sound_heard.connect(_on_sound_heard)
 
-	if faction == "faction_gang" or faction == "faction_police":
+	if faction == "faction_gang" or faction == "faction_police" or faction == "faction_mercenary":
 		is_hostile = true
 		var t := _find_faction_target()
 		if t:
@@ -68,13 +68,15 @@ func hear_gunshot(origin: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_process_dash(delta)
+
 	if _bark_cooldown > 0.0:
 		_bark_cooldown -= delta
 	if _stuck_cooldown > 0.0:
 		_stuck_cooldown -= delta
 	_debug_repl_alpha = max(0.0, _debug_repl_alpha - delta / 2.0)
 
-	if is_dying or _rolling or _reloading or is_stunned:
+	if is_dying or _rolling or _reloading or is_stunned or _is_dashing:
 		return
 
 	match _state:
@@ -208,7 +210,7 @@ func _chase_update(delta: float) -> void:
 	if _handle_push(delta):
 		return
 
-	if faction == "faction_gang" or faction == "faction_police":
+	if faction == "faction_gang" or faction == "faction_police" or faction == "faction_mercenary":
 		target = _find_faction_target()
 		if target == null:
 			velocity = Vector2.ZERO
@@ -265,19 +267,45 @@ func _chase_update(delta: float) -> void:
 		anim.play_walk(dir)
 	elif to_player <= shoot_range and can_see:
 		can_shoot = true
-		print("[ATTACK] 开火, can_shoot=", can_shoot, " can_see=", can_see, " dist=", int(to_player))
 		velocity = Vector2.ZERO
 		move_and_slide()
-		if not _windup_active:
-			_windup_active = true
-			_windup_remaining = attack_windup
-		if _windup_remaining > 0.0:
-			_windup_remaining -= delta
+
+		# 连射中：按 burst 射速连续开火
+		if _burst_remaining > 0:
+			_burst_timer -= delta
+			if _burst_timer <= 0.0:
+				_burst_timer = burst_fire_rate
+				anim.play_shoot(dir)
+				_shoot()
+				_burst_remaining -= 1
+				if _burst_remaining <= 0:
+					_fire_timer = shoot_interval * 1.5
+				else:
+					_fire_timer = burst_fire_rate
+			else:
+				anim.play_shoot(dir)
+		elif _fire_timer > 0.0:
+			_fire_timer -= delta
 			anim.play_idle()
 		else:
-			_windup_active = false
-			anim.play_shoot(dir)
-			_shoot()
+			if not _windup_active:
+				_windup_active = true
+				_windup_remaining = attack_windup
+			if _windup_remaining > 0.0:
+				_windup_remaining -= delta
+				anim.play_idle()
+			else:
+				_windup_active = false
+				if burst_chance > 0.0 and randf() < burst_chance:
+					_burst_remaining = randi_range(burst_count_min, burst_count_max) - 1
+					_burst_timer = 0.0
+					anim.play_shoot(dir)
+					_shoot()
+					_fire_timer = burst_fire_rate
+				else:
+					anim.play_shoot(dir)
+					_shoot()
+					_fire_timer = shoot_interval
 	elif to_player <= shoot_range and not can_see:
 		if _lock_move_frames <= 0:
 			var flank = Vector2(-dir.y, dir.x) * _strafe_dir
@@ -536,18 +564,27 @@ func _player_has_weapon(player: Node2D) -> bool:
 
 
 func _find_faction_target() -> Node2D:
-	var opposing := "faction_police" if faction == "faction_gang" else "faction_gang"
+	# mercenary 敌对所有人，gang 敌对 police+mercenary，police 敌对 gang+mercenary
+	var opposing_groups: Array[String] = []
+	if faction == "faction_mercenary":
+		opposing_groups = ["faction_police", "faction_gang"]
+	elif faction == "faction_gang":
+		opposing_groups = ["faction_police", "faction_mercenary"]
+	else:
+		opposing_groups = ["faction_gang", "faction_mercenary"]
+
 	var nearest: Node2D = null
 	var nearest_dist: float = hearing_range
-	for enemy in get_tree().get_nodes_in_group(opposing):
-		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
-			continue
-		if enemy == self:
-			continue
-		var d := global_position.distance_to(enemy.global_position)
-		if d < nearest_dist:
-			nearest_dist = d
-			nearest = enemy
+	for group_name in opposing_groups:
+		for enemy in get_tree().get_nodes_in_group(group_name):
+			if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+				continue
+			if enemy == self:
+				continue
+			var d := global_position.distance_to(enemy.global_position)
+			if d < nearest_dist:
+				nearest_dist = d
+				nearest = enemy
 	return nearest
 
 

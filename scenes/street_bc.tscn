@@ -80,7 +80,7 @@ position = Vector2(4096, 1024)
 texture = ExtResource("7_bg")
 
 [node name="Player" parent="." unique_id=1425848047 instance=ExtResource("1_player")]
-position = Vector2(94, 870)
+position = Vector2(4478, 1409)
 
 [node name="HUD" parent="." unique_id=445422631 instance=ExtResource("4_hud")]
 
@@ -393,6 +393,9 @@ position = Vector2(627, 1674)
 [node name="Tree01" parent="." unique_id=1765899336 instance=ExtResource("36_8ffmy")]
 position = Vector2(2343, 725)
 
+[node name="Tree02" parent="." unique_id=956307149 instance=ExtResource("36_8ffmy")]
+position = Vector2(4961, 751)
+
 [node name="Tree04" parent="." unique_id=1996707344 instance=ExtResource("37_4ydmd")]
 position = Vector2(1453, 683)
 
@@ -410,6 +413,11 @@ tree_positions = Array[Vector2]([Vector2(1350, 1400), Vector2(1350, 1500), Vecto
 script = ExtResource("38_rmi4d")
 tree_scene = ExtResource("39_61jgs")
 tree_positions = Array[Vector2]([Vector2(1500, 1350), Vector2(1800, 1350), Vector2(2100, 1350), Vector2(2400, 1350), Vector2(2700, 1350), Vector2(3000, 1350), Vector2(3300, 1350), Vector2(1500, 2000), Vector2(1800, 2000), Vector2(2100, 2000), Vector2(2400, 2000), Vector2(2700, 2000), Vector2(3000, 2000), Vector2(3300, 2000), Vector2(2200, 1600), Vector2(2200, 1800), Vector2(2400, 1600), Vector2(2400, 1800)])
+
+[node name="TreeSpwaner04" type="Node2D" parent="." unique_id=653592928]
+script = ExtResource("38_rmi4d")
+tree_scene = ExtResource("39_61jgs")
+tree_positions = Array[Vector2]([Vector2(4500, 1350), Vector2(4800, 1350), Vector2(5100, 1350), Vector2(5400, 1350), Vector2(5700, 1350), Vector2(6000, 1350), Vector2(6300, 1350), Vector2(6700, 1350), Vector2(7000, 1350), Vector2(4500, 1800), Vector2(4800, 1800), Vector2(5100, 1800), Vector2(5400, 1800), Vector2(5700, 1800), Vector2(6000, 1800), Vector2(6300, 1800), Vector2(6700, 1800), Vector2(7000, 1800)])
 
 [node name="ArmShop" parent="." unique_id=1939116519 instance=ExtResource("40_61jgs")]
 position = Vector2(3312, 626)
@@ -443,19 +451,19 @@ offset_bottom = 847.0
 text = "警察局 (按E)"
 
 [node name="PoliceSpawner" parent="PoliceStationEntrance" unique_id=1676213871 instance=ExtResource("45_t13nw")]
-position = Vector2(4121, 880)
+position = Vector2(3972, 953)
 enemy_scene = ExtResource("46_t13nw")
 
 [node name="PoliceSpawner2" parent="PoliceStationEntrance" unique_id=1511686864 instance=ExtResource("45_t13nw")]
-position = Vector2(3620, 935)
+position = Vector2(3738, 961)
 enemy_scene = ExtResource("47_ibl2p")
 
 [node name="PoliceSpawner3" parent="PoliceStationEntrance" unique_id=1222560716 instance=ExtResource("45_t13nw")]
-position = Vector2(2523, 1248)
+position = Vector2(2550, 1236)
 enemy_scene = ExtResource("48_xouxd")
 
 [node name="PoliceSpawner4" parent="PoliceStationEntrance" unique_id=2042483397 instance=ExtResource("45_t13nw")]
-position = Vector2(2993, 1248)
+position = Vector2(3065, 1249)
 enemy_scene = ExtResource("48_xouxd")
 
 [node name="GangDenEntrance" type="Area2D" parent="." unique_id=92020186]
@@ -481,10 +489,10 @@ offset_bottom = 815.0
 text = "帮派巢穴 (按E)"
 
 [node name="GangSpawner" parent="GangDenEntrance" unique_id=1615630586 instance=ExtResource("47_d0qmm")]
-position = Vector2(1800, 893)
+position = Vector2(1803, 924)
 
 [node name="GangSpawner2" parent="GangDenEntrance" unique_id=1592400772 instance=ExtResource("47_d0qmm")]
-position = Vector2(1843, 893)
+position = Vector2(2082, 925)
 enemy_scene = ExtResource("46_t13nw")
 
 [node name="WorldItem_BulletProofVest" parent="." unique_id=382948432 instance=ExtResource("51_xouxd")]
