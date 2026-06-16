@@ -1,0 +1,561 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/enemies/SWAT.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/effects/DropShadow.tscn" id="2_shadow"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/swat/swatWalk.png" id="3_walk"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/swat/swatShoot.png" id="4_shoot"]
+[ext_resource type="Texture2D" path="res://pixel sprite/actor/swat/swatReload.png" id="5_reload"]
+[ext_resource type="Script" path="res://src/animation/AnimationController.gd" id="6_anim"]
+
+[sub_resource type="CapsuleShape2D" id="BodyShape"]
+radius = 8.0
+height = 16.0
+
+[sub_resource type="AtlasTexture" id="w00"]
+atlas = ExtResource("3_walk")
+region = Rect2(0, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w01"]
+atlas = ExtResource("3_walk")
+region = Rect2(256, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w02"]
+atlas = ExtResource("3_walk")
+region = Rect2(512, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w03"]
+atlas = ExtResource("3_walk")
+region = Rect2(768, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w10"]
+atlas = ExtResource("3_walk")
+region = Rect2(0, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w11"]
+atlas = ExtResource("3_walk")
+region = Rect2(256, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w12"]
+atlas = ExtResource("3_walk")
+region = Rect2(512, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w13"]
+atlas = ExtResource("3_walk")
+region = Rect2(768, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w20"]
+atlas = ExtResource("3_walk")
+region = Rect2(0, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w21"]
+atlas = ExtResource("3_walk")
+region = Rect2(256, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w22"]
+atlas = ExtResource("3_walk")
+region = Rect2(512, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w23"]
+atlas = ExtResource("3_walk")
+region = Rect2(768, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w30"]
+atlas = ExtResource("3_walk")
+region = Rect2(0, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w31"]
+atlas = ExtResource("3_walk")
+region = Rect2(256, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w32"]
+atlas = ExtResource("3_walk")
+region = Rect2(512, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="w33"]
+atlas = ExtResource("3_walk")
+region = Rect2(768, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s00"]
+atlas = ExtResource("4_shoot")
+region = Rect2(0, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s01"]
+atlas = ExtResource("4_shoot")
+region = Rect2(256, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s02"]
+atlas = ExtResource("4_shoot")
+region = Rect2(512, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s03"]
+atlas = ExtResource("4_shoot")
+region = Rect2(768, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s10"]
+atlas = ExtResource("4_shoot")
+region = Rect2(0, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s11"]
+atlas = ExtResource("4_shoot")
+region = Rect2(256, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s12"]
+atlas = ExtResource("4_shoot")
+region = Rect2(512, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s13"]
+atlas = ExtResource("4_shoot")
+region = Rect2(768, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s20"]
+atlas = ExtResource("4_shoot")
+region = Rect2(0, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s21"]
+atlas = ExtResource("4_shoot")
+region = Rect2(256, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s22"]
+atlas = ExtResource("4_shoot")
+region = Rect2(512, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s23"]
+atlas = ExtResource("4_shoot")
+region = Rect2(768, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s30"]
+atlas = ExtResource("4_shoot")
+region = Rect2(0, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s31"]
+atlas = ExtResource("4_shoot")
+region = Rect2(256, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s32"]
+atlas = ExtResource("4_shoot")
+region = Rect2(512, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="s33"]
+atlas = ExtResource("4_shoot")
+region = Rect2(768, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r00"]
+atlas = ExtResource("5_reload")
+region = Rect2(0, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r01"]
+atlas = ExtResource("5_reload")
+region = Rect2(256, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r02"]
+atlas = ExtResource("5_reload")
+region = Rect2(512, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r03"]
+atlas = ExtResource("5_reload")
+region = Rect2(768, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r10"]
+atlas = ExtResource("5_reload")
+region = Rect2(0, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r11"]
+atlas = ExtResource("5_reload")
+region = Rect2(256, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r12"]
+atlas = ExtResource("5_reload")
+region = Rect2(512, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r13"]
+atlas = ExtResource("5_reload")
+region = Rect2(768, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r20"]
+atlas = ExtResource("5_reload")
+region = Rect2(0, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r21"]
+atlas = ExtResource("5_reload")
+region = Rect2(256, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r22"]
+atlas = ExtResource("5_reload")
+region = Rect2(512, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r23"]
+atlas = ExtResource("5_reload")
+region = Rect2(768, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r30"]
+atlas = ExtResource("5_reload")
+region = Rect2(0, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r31"]
+atlas = ExtResource("5_reload")
+region = Rect2(256, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r32"]
+atlas = ExtResource("5_reload")
+region = Rect2(512, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="r33"]
+atlas = ExtResource("5_reload")
+region = Rect2(768, 780, 256, 260)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_main"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("s20")
+}, {
+"duration": 1.0,
+"texture": SubResource("s21")
+}],
+"loop": false,
+"name": &"be_shot_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("s20")
+}, {
+"duration": 1.0,
+"texture": SubResource("s21")
+}],
+"loop": false,
+"name": &"be_shot_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("s10")
+}, {
+"duration": 2.0,
+"texture": SubResource("s11")
+}, {
+"duration": 2.0,
+"texture": SubResource("s12")
+}, {
+"duration": 2.0,
+"texture": SubResource("s13")
+}],
+"loop": false,
+"name": &"dead_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("s10")
+}, {
+"duration": 2.0,
+"texture": SubResource("s11")
+}, {
+"duration": 2.0,
+"texture": SubResource("s12")
+}, {
+"duration": 2.0,
+"texture": SubResource("s13")
+}],
+"loop": false,
+"name": &"dead_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("w20")
+}, {
+"duration": 1.0,
+"texture": SubResource("w21")
+}],
+"loop": false,
+"name": &"fangun_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("w20")
+}, {
+"duration": 1.0,
+"texture": SubResource("w21")
+}],
+"loop": false,
+"name": &"fangun_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("w10")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("s20")
+}],
+"loop": true,
+"name": &"idle_shoot_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("s20")
+}],
+"loop": true,
+"name": &"idle_shoot_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("r00")
+}, {
+"duration": 2.0,
+"texture": SubResource("r01")
+}, {
+"duration": 2.0,
+"texture": SubResource("r02")
+}, {
+"duration": 2.0,
+"texture": SubResource("r03")
+}],
+"loop": false,
+"name": &"M4reload_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("r10")
+}, {
+"duration": 2.0,
+"texture": SubResource("r11")
+}, {
+"duration": 2.0,
+"texture": SubResource("r12")
+}, {
+"duration": 2.0,
+"texture": SubResource("r13")
+}],
+"loop": false,
+"name": &"M4reload_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("r20")
+}, {
+"duration": 2.0,
+"texture": SubResource("r21")
+}, {
+"duration": 2.0,
+"texture": SubResource("r22")
+}, {
+"duration": 2.0,
+"texture": SubResource("r23")
+}],
+"loop": false,
+"name": &"M4reload_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("r30")
+}, {
+"duration": 2.0,
+"texture": SubResource("r31")
+}, {
+"duration": 2.0,
+"texture": SubResource("r32")
+}, {
+"duration": 2.0,
+"texture": SubResource("r33")
+}],
+"loop": false,
+"name": &"M4reload_rightdown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("s00")
+}, {
+"duration": 1.0,
+"texture": SubResource("s01")
+}, {
+"duration": 1.0,
+"texture": SubResource("s02")
+}, {
+"duration": 1.0,
+"texture": SubResource("s03")
+}],
+"loop": false,
+"name": &"M4shoot_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("s10")
+}, {
+"duration": 1.0,
+"texture": SubResource("s11")
+}, {
+"duration": 1.0,
+"texture": SubResource("s12")
+}, {
+"duration": 1.0,
+"texture": SubResource("s13")
+}],
+"loop": false,
+"name": &"M4shoot_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": SubResource("s20")
+}, {
+"duration": 0.5,
+"texture": SubResource("s21")
+}, {
+"duration": 1.0,
+"texture": SubResource("s22")
+}, {
+"duration": 1.0,
+"texture": SubResource("s23")
+}],
+"loop": false,
+"name": &"M4shoot_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": SubResource("s30")
+}, {
+"duration": 0.5,
+"texture": SubResource("s31")
+}, {
+"duration": 1.0,
+"texture": SubResource("s32")
+}, {
+"duration": 1.0,
+"texture": SubResource("s33")
+}],
+"loop": false,
+"name": &"M4shoot_rightdown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("w00")
+}, {
+"duration": 2.0,
+"texture": SubResource("w01")
+}, {
+"duration": 2.0,
+"texture": SubResource("w02")
+}, {
+"duration": 2.0,
+"texture": SubResource("w03")
+}],
+"loop": true,
+"name": &"M4walk_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("w10")
+}, {
+"duration": 2.0,
+"texture": SubResource("w11")
+}, {
+"duration": 2.0,
+"texture": SubResource("w12")
+}, {
+"duration": 2.0,
+"texture": SubResource("w13")
+}],
+"loop": true,
+"name": &"M4walk_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("w20")
+}, {
+"duration": 2.0,
+"texture": SubResource("w21")
+}, {
+"duration": 2.0,
+"texture": SubResource("w22")
+}, {
+"duration": 2.0,
+"texture": SubResource("w23")
+}],
+"loop": true,
+"name": &"M4walk_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("w30")
+}, {
+"duration": 2.0,
+"texture": SubResource("w31")
+}, {
+"duration": 2.0,
+"texture": SubResource("w32")
+}, {
+"duration": 2.0,
+"texture": SubResource("w33")
+}],
+"loop": true,
+"name": &"M4walk_rightdown",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="HurtBoxShape"]
+radius = 16.0
+height = 62.0
+
+[sub_resource type="CircleShape2D" id="HeadBoxShape"]
+radius = 9.0
+
+[node name="SWAT" type="CharacterBody2D"]
+collision_layer = 4
+script = ExtResource("1_script")
+
+[node name="DropShadow" parent="." instance=ExtResource("2_shadow")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 37)
+shape = SubResource("BodyShape")
+
+[node name="MuzzleMarker" type="Marker2D" parent="."]
+position = Vector2(16, 0)
+
+[node name="ShootTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.35, 0.35)
+sprite_frames = SubResource("SpriteFrames_main")
+animation = &"M4walk_down"
+
+[node name="HurtBox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox"]
+position = Vector2(-1, 11)
+shape = SubResource("HurtBoxShape")
+
+[node name="HeadBox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HeadBox"]
+position = Vector2(-1, -29)
+shape = SubResource("HeadBoxShape")
+
+[node name="AnimationController" type="Node" parent="."]
+script = ExtResource("6_anim")
+directional_idle = false

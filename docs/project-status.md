@@ -1,8 +1,8 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-06-14  
+> 更新日期：2026-06-16  
 > 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**原型期** — 车辆系统全面修复、霰弹枪NM物件摧毁
+> 阶段：**原型期** — 三类新敌人（雇佣兵/特警/持AK帮派分子）
 
 ---
 
@@ -60,7 +60,7 @@
 | 经济商店 | 70% | 捡钱/武器店买卖 |
 | 存档 | 80% | ESC菜单/保存读取/武器弹药护甲跨场景恢复 |
 | 音效 | 40% | AudioManager/手枪脚步换弹/reload音效 |
-| 敌人AI | 85% | 四状态机/射线视线/侧移绕障/方向锁/换弹/翻滚/掉包/爆头/中立对话 |
+| 敌人AI | 88% | 四状态机/射线视线/侧移绕障/方向锁/换弹/翻滚/掉包/爆头/中立对话/三类新敌人 |
 | 准心系统 | 90% | 动态扩散/累加衰减/开枪扩散停火恢复 |
 | 枪线特效 | 90% | 2px亮金线从枪口瞬间画出/独立GunFX解耦 |
 | 声音事件 | 80% | SoundManager全局信号/emit_sound/连锁反应 |
@@ -1638,3 +1638,89 @@ CHASE 状态下被车挡住时，绕障逻辑从共用 `_lock_move_frames` 改�
 ```
 
 其他枪（手枪/步枪）的 Bullet 是 Area2D 物理节点，自带 `damage` 属性，进入 HitArea 自动触发 `area_entered`，不受此问题影响。
+
+## 七十三、三类新敌人（2026-06-16）
+
+### 概述
+
+新增三个敌人类型，各自使用独立手绘精灵表（4×4 网格，4 方向手绘 + 镜像得另外 4 方向）。
+
+| 敌人 | 场景文件 | 阵营 | 武器前缀 | HP | 伤害 | 射程 | 移速 |
+|------|----------|------|----------|----|------|------|------|
+| 雇佣兵 | `Mercenary.tscn` | police | M4 | 120 | 45 | 1000 | 120 |
+| 特警 | `SWAT.tscn` | police | M4 | 150 | 45 | 1000 | 100 |
+| 持AK帮派分子 | `GangAK.tscn` | gang | AK | 100 | 50 | 900 | 100 |
+
+### 精灵表来源
+
+```
+pixel sprite/actor/mercenary/mercenaryWalk.png   (1024×1040, 4×4)
+                            mercenaryShoot.png
+                            mercenaryReload.png
+pixel sprite/actor/swat/swatWalk.png
+                        swatShoot.png
+                        swatReload.png
+pixel sprite/actor/gangAK/gangWalkAK.png
+                         gangShootAK.png
+                         gangReloadAK.png
+```
+
+每张精灵表 4 行对应 4 个手绘方向：第1行 UP / 第2行 DOWN / 第3行 RIGHT / 第4行 DOWN-RIGHT。
+
+### 动画配置
+
+每个敌人 21 个动画（全部内联 SpriteFrames 在 .tscn 中）：
+
+**带武器前缀的动作（AnimationController weapon_prefix 驱动）：**
+
+| 动画组 | 命名 | 方向数 | 来源精灵表 |
+|--------|------|:---:|-----------|
+| 行走 | `M4/AKwalk_up/down/right/rightdown` | 4 | walk |
+| 射击 | `M4/AKshoot_up/down/right/rightdown` | 4 | shoot |
+| 换弹 | `M4/AKreload_up/down/right/rightdown` | 4 | reload |
+
+**通用动作（无前缀）：**
+
+| 动画名 | 帧数 | 来源 |
+|--------|:---:|------|
+| `be_shot_left/right` | 2 | shoot RIGHT 行 |
+| `dead_left/right` | 4 | shoot DOWN 行 |
+| `fangun_left/right` | 2 | walk RIGHT 行 |
+| `idle` | 1 | walk DOWN 行 1帧 |
+| `idle_shoot_left/right` | 1 | shoot RIGHT 行 1帧 |
+
+### 镜像回退
+
+AnimationController 自动处理：
+- LEFT → RIGHT + `flip_h = true`
+- LEFT-DOWN → RIGHT-DOWN + `flip_h = true`
+- LEFT-UP → RIGHT-UP → UP + `flip_h = true`
+- RIGHT-UP → UP（近似回退）
+
+### 架构设计
+
+- `.gd` 脚本继承 `ChaseEnemy.gd`，`_ready()` 中设 stats + `weapon_prefix`
+- `.tscn` 场景结构与其他敌人完全一致：CharacterBody2D → DropShadow / CollisionShape2D / MuzzleMarker / ShootTimer / AnimatedSprite2D / HurtBox / HeadBox / AnimationController
+- 死亡背包由 `EnemyLootBag` 根据 `faction` 自动选择（police→警察包，gang→帮派包）
+- `ChaseEnemy._ready()` 自动将 gang/police 阵营设为敌对，寻找敌对阵营目标
+- 射击音效沿用 EnemyBase 默认 `AudioManager.play("pistol", ...)`（需修改 EnemyBase 才能切换 M4/AK 专属音效）
+
+### 文件清单（6 个新文件）
+
+```
+src/enemies/Mercenary.gd    (827B) — 雇佣兵脚本
+src/enemies/Mercenary.tscn  (12KB) — 雇佣兵场景 + SpriteFrames
+src/enemies/SWAT.gd         (784B) — 特警脚本
+src/enemies/SWAT.tscn       (12KB) — 特警场景 + SpriteFrames
+src/enemies/GangAK.gd       (803B) — 持AK帮派脚本
+src/enemies/GangAK.tscn     (12KB) — 持AK帮派场景 + SpriteFrames
+```
+
+未修改任何现有文件。
+
+### 使用方式
+
+在 `EnemySpawner` 中将 `enemy_scene` 指向对应的 `.tscn` 即可生成：
+- `res://src/enemies/Mercenary.tscn`
+- `res://src/enemies/SWAT.tscn`
+- `res://src/enemies/GangAK.tscn`
