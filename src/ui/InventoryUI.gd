@@ -167,7 +167,7 @@ func _refresh_stats() -> void:
 	if not _player:
 		return
 	health_label.text = "生命: %d/%d" % [_player.health, _player.max_health]
-	armor_label.text = "头部: %d/%d  身体: %d/%d" % [_player.head_armor, _player.head_armor_max, _player.body_armor, _player.body_armor_max]
+	armor_label.text = "头: %d(%d)  身: %d(%d)" % [_player.head_armor, _player.head_armor_durability, _player.body_armor, _player.body_armor_durability]
 
 
 func _refresh_equipment() -> void:

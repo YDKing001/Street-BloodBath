@@ -11,5 +11,5 @@ item_type = 4
 description = "军用级3级防弹衣，提供60点身体护甲"
 stackable = false
 armor_value = 60
-durability = 0
+durability = 200
 rarity_color = Color(0.5, 0, 0.5, 1)

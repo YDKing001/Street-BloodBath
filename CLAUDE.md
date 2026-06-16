@@ -251,6 +251,26 @@ Godot 可执行文件路径：`C:\Users\liuzh\Downloads\Godot_v4.6.2-stable_win6
 & “C:\Users\liuzh\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe” --headless --path “D:\GodotStudy\game-001” --quit
 ```
 
+## 🔴 铁律：三步验证法（每次改代码后必须执行）
+
+由于 Claude 无法看到 Godot 编辑器”调试器”面板的错误，所有排查以日志文件为准。每次修改代码后，必须执行以下流程：
+
+**Step 1 — Run**：用 Godot CLI 运行项目，触发可能的错误。
+
+```powershell
+& “C:\Users\liuzh\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe” --headless --path “D:\GodotStudy\game-001” --quit
+```
+
+**Step 2 — Read**：读取日志文件（磁盘路径 `%APPDATA%\Godot\app_userdata\StreetBloodbath\logs\godot.log`）。
+
+```powershell
+Get-Content “$env:APPDATA\Godot\app_userdata\StreetBloodbath\logs\godot.log” -Tail 100
+```
+
+**Step 3 — Fix**：分析日志中的 ERROR 和 WARNING，修复代码后重新从 Step 1 开始，直到日志无错误。
+
+> 日志配置已写入 `project.godot`：`file_logging/enable_file_logging=true`，`file_logging/log_path=”user://logs/game.log”`。Godot 编辑器输出面板和调试器的所有信息（错误、警告、print）会同步写入此文件。
+
 ## 注意事项
 每句话后面都要加一句”喵~”
 例：好的 -> 好的喵~

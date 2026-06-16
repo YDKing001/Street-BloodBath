@@ -16,8 +16,10 @@ var seen_items: Dictionary = {}
 var enemy_data: Array = []
 var head_armor: int = 0
 var head_armor_max: int = 30
+var head_armor_durability: int = 0
 var body_armor: int = 0
 var body_armor_max: int = 60
+var body_armor_durability: int = 0
 var last_entry_position: Vector2 = Vector2.ZERO
 var use_entry_position: bool = false
 
@@ -57,8 +59,10 @@ func save_player(player: Node) -> void:
 	equipment_data["weapon"] = player.equipment.weapon.resource_path if player.equipment.weapon else null
 	equipment_data["head_armor"] = player.head_armor
 	equipment_data["head_armor_max"] = player.head_armor_max
+	equipment_data["head_armor_durability"] = player.head_armor_durability
 	equipment_data["body_armor"] = player.body_armor
 	equipment_data["body_armor_max"] = player.body_armor_max
+	equipment_data["body_armor_durability"] = player.body_armor_durability
 	equipment_data["current_ammo"] = player.weapon.current_ammo if player.weapon else 0
 	equipment_data["vest"] = player.equipment.vest.resource_path if player.equipment.vest else null
 
@@ -101,8 +105,10 @@ func apply_to_player(player: Node) -> void:
 
 	player.head_armor = equipment_data.get("head_armor", 0)
 	player.head_armor_max = equipment_data.get("head_armor_max", 30)
+	player.head_armor_durability = equipment_data.get("head_armor_durability", 0)
 	player.body_armor = equipment_data.get("body_armor", 0)
 	player.body_armor_max = equipment_data.get("body_armor_max", 60)
+	player.body_armor_durability = equipment_data.get("body_armor_durability", 0)
 
 	if equipment_data.has("helmet") and equipment_data.helmet:
 		var item = load(equipment_data.helmet) as ItemData

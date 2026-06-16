@@ -24,8 +24,10 @@ var backpack: Array = []
 var equipment: Dictionary = { "helmet": null, "weapon": null, "vest": null }
 var head_armor: int = 0
 var head_armor_max: int = 30
+var head_armor_durability: int = 0
 var body_armor: int = 0
 var body_armor_max: int = 60
+var body_armor_durability: int = 0
 @export var backpack_size: int = 25
 
 var weapon: Node2D
@@ -267,24 +269,26 @@ func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, _knockback_
 
 	var actual: int = amount
 	if is_head:
-		if head_armor > 0:
+		if head_armor > 0 and head_armor_durability > 0:
 			var reduction_cap: float = 0.30
 			var armor_ratio: float = float(head_armor) / float(head_armor_max)
 			var reduction: float = armor_ratio * reduction_cap
 			actual = int(ceil(float(amount) * (1.0 - reduction)))
-			head_armor = max(0, head_armor - amount)
-			if head_armor <= 0:
+			head_armor_durability = max(0, head_armor_durability - amount)
+			if head_armor_durability <= 0:
+				head_armor_durability = 0
 				head_armor = 0
 				equipment["helmet"] = null
 			equipment_changed.emit("helmet")
 	else:
-		if body_armor > 0:
+		if body_armor > 0 and body_armor_durability > 0:
 			var reduction_cap: float = 0.60
 			var armor_ratio: float = float(body_armor) / float(body_armor_max)
 			var reduction: float = armor_ratio * reduction_cap
 			actual = int(ceil(float(amount) * (1.0 - reduction)))
-			body_armor = max(0, body_armor - amount)
-			if body_armor <= 0:
+			body_armor_durability = max(0, body_armor_durability - amount)
+			if body_armor_durability <= 0:
+				body_armor_durability = 0
 				body_armor = 0
 				equipment["vest"] = null
 			equipment_changed.emit("vest")
@@ -435,6 +439,7 @@ func _use_item(slot_index: int) -> void:
 				equipment["helmet"] = item
 				head_armor = item.armor_value
 				head_armor_max = item.armor_value
+				head_armor_durability = item.durability
 				_remove_item(slot_index, 1)
 				equipment_changed.emit("helmet")
 			else:
@@ -443,6 +448,7 @@ func _use_item(slot_index: int) -> void:
 				equipment["vest"] = item
 				body_armor = item.armor_value
 				body_armor_max = item.armor_value
+				body_armor_durability = item.durability
 				_remove_item(slot_index, 1)
 				equipment_changed.emit("vest")
 		ItemData.ItemType.WEAPON:
@@ -588,11 +594,13 @@ func _unequip(slot_type: String) -> void:
 			if _try_add_item(item, 1):
 				equipment[slot_type] = null
 				head_armor = 0
+				head_armor_durability = 0
 				equipment_changed.emit(slot_type)
 		"vest":
 			if _try_add_item(item, 1):
 				equipment[slot_type] = null
 				body_armor = 0
+				body_armor_durability = 0
 				equipment_changed.emit(slot_type)
 
 

@@ -11,4 +11,4 @@ item_type = 4
 description = "提供30点护甲减伤，80点耐久。"
 stackable = false
 armor_value = 30
-durability = 80
+durability = 100

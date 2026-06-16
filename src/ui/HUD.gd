@@ -65,7 +65,7 @@ func _on_equipment_changed(slot_type: String) -> void:
 		_connect_weapon()
 	elif slot_type == "helmet" or slot_type == "vest":
 		if _player:
-			armor_label.text = "头部:%d/%d 身体:%d/%d" % [_player.head_armor, _player.head_armor_max, _player.body_armor, _player.body_armor_max]
+			armor_label.text = "头:%d(%d) 身:%d(%d)" % [_player.head_armor, _player.head_armor_durability, _player.body_armor, _player.body_armor_durability]
 		else:
 			armor_label.text = "护甲: 无"
 
