@@ -6,7 +6,7 @@ func _ready() -> void:
 	move_speed = 120.0
 	detect_range = 600.0
 	shoot_range = 1000
-	shoot_interval = 0.40
+	shoot_interval = 0.3
 	damage = 45
 	faction = "faction_mercenary"
 	is_hostile = false
@@ -21,6 +21,7 @@ func _ready() -> void:
 	burst_count_max = 5
 	burst_fire_rate = 0.10
 
+	shoot_sound = "M4_fire"
 	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
 
 	var d1: DialogueData = DialogueData.new()
@@ -36,6 +37,7 @@ func _ready() -> void:
 	d3.text = "这是最后的警告！"
 	d3.next_id = -1
 	dialogue_lines = [d1, d2, d3]
+	combat_barks = ["目标锁定！", "火力压制！", "掩护我！"]
 
 	var m4_ammo: ItemData = load("res://resources/items/m4a1_ammo.tres")
 	var m4_weapon: ItemData = load("res://resources/items/m4a1_weapon.tres")

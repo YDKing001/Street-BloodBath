@@ -261,10 +261,10 @@ Godot 可执行文件路径：`C:\Users\liuzh\Downloads\Godot_v4.6.2-stable_win6
 & “C:\Users\liuzh\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe” --headless --path “D:\GodotStudy\game-001” --quit
 ```
 
-**Step 2 — Read**：读取日志文件（磁盘路径 `%APPDATA%\Godot\app_userdata\StreetBloodbath\logs\godot.log`）。
+**Step 2 — Read**：读取日志文件。`file_logging/log_path` 将全部输出（错误、警告、print）写入 `%APPDATA%\Godot\app_userdata\StreetBloodbath\logs\godot.log`。
 
 ```powershell
-Get-Content “$env:APPDATA\Godot\app_userdata\StreetBloodbath\logs\godot.log” -Tail 100
+Get-Content “$env:APPDATA\Godot\app_userdata\StreetBloodbath\logs\godot.log” -Tail 100 | Select-String -Pattern “ERROR|WARNING|SCRIPT ERROR|Parse Error”
 ```
 
 **Step 3 — Fix**：分析日志中的 ERROR 和 WARNING，修复代码后重新从 Step 1 开始，直到日志无错误。

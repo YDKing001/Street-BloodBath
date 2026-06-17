@@ -26,6 +26,7 @@ func _ready() -> void:
 	d3.next_id = -1
 	dialogue_lines = [d1, d2, d3]
 	patrol_barks = ["今天真安静...", "腿都站麻了...", "什么时候下班啊...", "那家店的甜甜圈味道不错。"]
+	combat_barks = ["别动！", "放下武器！", "你被逮捕了！"]
 	var pistol: ItemData = load("res://resources/items/pistol.tres")
 	var pistol_ammo: ItemData = load("res://resources/items/pistol_ammo.tres")
 	loot_pool = [

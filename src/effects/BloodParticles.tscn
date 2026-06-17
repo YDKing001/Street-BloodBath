@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dm1hnabajmixb"]
 
 [ext_resource type="Script" uid="uid://duf2avxodr6sx" path="res://src/effects/BloodParticles.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://dqk23c7sbt2c0" path="res://assets/sprites/bloodDrop.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bloodTexture/bloodDrop.png" id="2_tex"]
 
 [node name="BloodParticles" type="GPUParticles2D" unique_id=1285686341]
 texture = ExtResource("2_tex")

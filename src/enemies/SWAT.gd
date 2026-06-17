@@ -6,7 +6,7 @@ func _ready() -> void:
 	move_speed = 100.0
 	detect_range = 700.0
 	shoot_range = 1000
-	shoot_interval = 0.35
+	shoot_interval = 0.2
 	damage = 45
 	faction = "faction_police"
 	is_hostile = false
@@ -23,6 +23,8 @@ func _ready() -> void:
 	burst_count_max = 6
 	burst_fire_rate = 0.08
 
+	shoot_sound = "M4_fire"
+	reload_sound = "M4_reload"
 	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
 
 	var d1: DialogueData = DialogueData.new()
@@ -38,6 +40,7 @@ func _ready() -> void:
 	d3.text = "开火！"
 	d3.next_id = -1
 	dialogue_lines = [d1, d2, d3]
+	combat_barks = ["你们这些罪犯，投降吧！", "开火！", "清除目标！"]
 
 	var m4_ammo: ItemData = load("res://resources/items/m4a1_ammo.tres")
 	var m4_weapon: ItemData = load("res://resources/items/m4a1_weapon.tres")

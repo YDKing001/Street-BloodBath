@@ -2,7 +2,7 @@
 
 > 更新日期：2026-06-17  
 > 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**原型期** — 敌人AI深度完善（连射+闪避+护甲+阵营+掉落）
+> 阶段：**原型期** — 敌人生成器完善（血泊/击退/音效/喊话系统）
 
 ---
 
@@ -1914,3 +1914,74 @@ armor_consumed = original（原始伤害，不打折）
   - mercenary → gang + police
   - gang → police + mercenary
   - police → gang + mercenary
+
+## 八十、随机死亡音效（2026-06-17）
+
+### 概述
+
+EnemyBase 预加载 5 个死亡音效（enemyDeath01~05.mp3），死亡时随机选一。
+
+### 实现
+
+- `_death_sounds` 数组预加载 5 个 mp3
+- `_death_player` (AudioStreamPlayer2D) 代码创建，max_distance=2000
+- `die()` 中：随机选音效 + `pitch_scale 0.85~1.15` + `volume_db 0~4dB`
+- 替换了原来的 `AudioManager.play("enemy_death")` 硬编码
+
+### 换弹音效修复
+
+- EnemyBase 新增 `@export reload_sound: String = "reload"`
+- `_start_reload()` 从硬编码改为 `AudioManager.play(reload_sound, ...)`
+- 特警/雇佣兵 → `M4_reload`，GangAK → `AK_reload`，音量 6dB
+
+## 八十一、血贴图整理 + 随机血泊（2026-06-17）
+
+### 路径迁移
+
+所有血贴图统一到 `res://assets/sprites/bloodTexture/`：
+
+| 文件 | 旧路径 | 新路径 |
+|------|--------|--------|
+| EnemyBase.gd | `sprites/blood_splatter_wall.png` | `sprites/bloodTexture/blood_splatter_wall.png` |
+| EnemyBase.gd | `sprites/bloodDrop.png` | `sprites/bloodTexture/bloodDrop.png` |
+| BloodParticles.tscn | `sprites/bloodDrop.png` | `sprites/bloodTexture/bloodDrop.png` |
+
+### 随机血泊
+
+- `_blood_pool_textures` 预加载 5 张血泊贴图
+- 死亡时内联创建 Sprite2D（不再依赖 BloodDecal.tscn）
+- 椭圆贴图（Pool01/04/05）：旋转 `-0.3~0.3`
+- 不规则贴图（Pool02/03）：旋转 `0~360°`
+- 缩放 `0.7~1.3`，透明度 `0.5~0.8`，50% 概率水平翻转
+
+## 八十二、击退修复（2026-06-17）
+
+### 问题
+
+1. 击退穿墙：`position += dir * force` 无碰撞检测
+2. 死亡击退不明显：击退距离仅 5px，瞬间完成
+
+### 修复
+
+- `_get_knockback_target(dir, dist)`：射线检测前方墙壁，命中则停在墙前 5px
+- Tween 动画替代瞬间位移：`tween_property(global_position, target, 0.08s)`
+- 击退距离 `×3`（默认 5→15px，武器 10→30px）
+- 死亡延迟 0.10s（等击退 Tween 0.08s 跑完再播死亡动画）
+
+## 八十三、战斗喊话系统（2026-06-17）
+
+### 配置
+
+| 敌人 | 喊话 |
+|------|------|
+| 警察 | 别动！/ 放下武器！/ 你被逮捕了！ |
+| 帮派成员 | 干死他！/ 搞什么！/ 弄他！ |
+| 特警 | 你们这些罪犯，投降吧！/ 开火！/ 清除目标！ |
+| 雇佣兵 | 目标锁定！/ 火力压制！/ 掩护我！ |
+| 帮派枪手 | 吃子弹吧！/ 这片地盘是我们的！/ 去死！ |
+
+### 修复的警告
+
+- 变量前缀 `_burst_*`/`_fire_timer` 改 `burst_*`/`fire_timer`（子类引用不再报警）
+- ChaseEnemy 三元表达式改 if-else
+- HUD.tscn / BloodDecal.tscn / BloodParticles.tscn 去掉失效 UID

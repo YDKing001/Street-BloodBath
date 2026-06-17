@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dbxv1qq3jt6ei"]
 
 [ext_resource type="Script" uid="uid://dq8ib45swruy6" path="res://src/ui/HUD.gd" id="1_vcl3e"]
-[ext_resource type="Texture2D" uid="uid://lgpfbssutebf" path="res://assets/sprites/dollor_UI.png" id="2_coin"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dollor_UI.png" id="2_coin"]
 
 [sub_resource type="StyleBoxFlat" id="SubResource_1"]
 bg_color = Color(0, 0, 0, 0.5)

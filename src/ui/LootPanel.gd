@@ -34,7 +34,7 @@ func _build_player_grid() -> void:
 		var slot = _player.get_item(i)
 		var panel: Panel
 		if slot and slot.item and slot.item.icon:
-			panel = _make_slot(slot.item.icon, slot.quantity)
+			panel = _make_slot(slot.item.icon, slot.quantity, slot.item)
 		else:
 			panel = _make_empty_slot()
 		player_grid.add_child(panel)
@@ -54,7 +54,7 @@ func _build_loot_grid() -> void:
 				var item_data: ItemData = entry.get("item") as ItemData
 				var qty: int = entry.get("quantity", 1)
 				if item_data != null:
-					panel = _make_slot(item_data.icon, qty)
+					panel = _make_slot(item_data.icon, qty, item_data)
 					panel.gui_input.connect(_on_loot_slot_clicked.bind(i))
 					loot_grid.add_child(panel)
 					_loot_slots.append(panel)
@@ -78,11 +78,11 @@ func _make_empty_slot() -> Panel:
 	return panel
 
 
-func _make_slot(icon: Texture2D, qty: int) -> Panel:
+func _make_slot(icon: Texture2D, qty: int, item_data: ItemData = null) -> Panel:
 	var panel := Panel.new()
 	panel.custom_minimum_size = Vector2(50, 42)
 	var ss := StyleBoxFlat.new()
-	ss.bg_color = Color(0.22, 0.22, 0.28)
+	ss.bg_color = _rarity_bg(item_data)
 	ss.corner_radius_top_left = 3
 	ss.corner_radius_top_right = 3
 	ss.corner_radius_bottom_right = 3
@@ -156,6 +156,19 @@ func _update_source() -> void:
 		src.loot_items = _loot_items.duplicate(true)
 		if src.loot_items.is_empty() and src.has_method("queue_free"):
 			src.queue_free()
+
+
+func _rarity_bg(item: ItemData) -> Color:
+	if not item:
+		return Color(0.22, 0.22, 0.28)
+	var rc: Color = item.rarity_color
+	if abs(rc.r - 0.5) < 0.01 and rc.g < 0.01 and abs(rc.b - 0.5) < 0.01:
+		return Color(0.4, 0.1, 0.4, 0.5)
+	elif rc.b > 0.4 and rc.r < 0.3 and rc.g < 0.3:
+		return Color(0.1, 0.3, 0.5, 0.5)
+	elif rc.r > 0.4 and rc.g > 0.3 and rc.b < 0.2:
+		return Color(0.5, 0.4, 0.1, 0.5)
+	return Color(0.22, 0.22, 0.28)
 
 
 func close_panel() -> void:

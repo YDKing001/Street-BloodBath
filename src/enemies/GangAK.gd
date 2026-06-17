@@ -6,13 +6,15 @@ func _ready() -> void:
 	move_speed = 100.0
 	detect_range = 400.0
 	shoot_range = 900
-	shoot_interval = 0.50
+	shoot_interval = 0.4
 	damage = 50
 	faction = "faction_gang"
 	is_hostile = false
 	npc_name = "帮派枪手"
 	money_drop = 15
 
+	shoot_sound = "AK_fire"
+	reload_sound = "AK_reload"
 	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
 	burst_chance = 0.4
 	burst_count_min = 2
@@ -32,6 +34,7 @@ func _ready() -> void:
 	d3.text = "去死吧！"
 	d3.next_id = -1
 	dialogue_lines = [d1, d2, d3]
+	combat_barks = ["吃子弹吧！", "这片地盘是我们的！", "去死！"]
 
 	var ak_ammo: ItemData = load("res://resources/items/ak_ammo.tres")
 	var ak_weapon: ItemData = load("res://resources/items/ak_weapon.tres")

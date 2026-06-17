@@ -24,6 +24,7 @@ func _ready() -> void:
 	d3.text = "再不滚开，我要干你了！"
 	d3.next_id = -1
 	dialogue_lines = [d1, d2, d3]
+	combat_barks = ["干死他！", "搞什么！", "弄他！"]
 	var pistol: ItemData = load("res://resources/items/pistol.tres")
 	var pistol_ammo: ItemData = load("res://resources/items/pistol_ammo.tres")
 	loot_pool = [

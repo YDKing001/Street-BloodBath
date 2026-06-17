@@ -591,12 +591,14 @@ func _unequip(slot_type: String) -> void:
 				return
 			return
 		"helmet":
+			item.current_durability = head_armor_durability
 			if _try_add_item(item, 1):
 				equipment[slot_type] = null
 				head_armor = 0
 				head_armor_durability = 0
 				equipment_changed.emit(slot_type)
 		"vest":
+			item.current_durability = body_armor_durability
 			if _try_add_item(item, 1):
 				equipment[slot_type] = null
 				body_armor = 0

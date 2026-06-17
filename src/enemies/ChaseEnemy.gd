@@ -11,7 +11,7 @@ enum State { PATROL, INVESTIGATE, CHASE, RETURN }
 @export var warning_duration: float = 5.0
 
 @export var patrol_barks: Array = []
-@export var combat_barks: Array[String] = ["放下枪！", "放下武器！"]
+@export var combat_barks: Array[String] = ["把枪放下！", "放下武器！"]
 
 var _state: int = State.PATROL
 var _bark_timer: float = 0.0
@@ -271,21 +271,21 @@ func _chase_update(delta: float) -> void:
 		move_and_slide()
 
 		# 连射中：按 burst 射速连续开火
-		if _burst_remaining > 0:
-			_burst_timer -= delta
-			if _burst_timer <= 0.0:
-				_burst_timer = burst_fire_rate
+		if burst_remaining > 0:
+			burst_timer -= delta
+			if burst_timer <= 0.0:
+				burst_timer = burst_fire_rate
 				anim.play_shoot(dir)
 				_shoot()
-				_burst_remaining -= 1
-				if _burst_remaining <= 0:
-					_fire_timer = shoot_interval * 1.5
+				burst_remaining -= 1
+				if burst_remaining <= 0:
+					fire_timer = shoot_interval * 1.5
 				else:
-					_fire_timer = burst_fire_rate
+					fire_timer = burst_fire_rate
 			else:
 				anim.play_shoot(dir)
-		elif _fire_timer > 0.0:
-			_fire_timer -= delta
+		elif fire_timer > 0.0:
+			fire_timer -= delta
 			anim.play_idle()
 		else:
 			if not _windup_active:
@@ -297,15 +297,15 @@ func _chase_update(delta: float) -> void:
 			else:
 				_windup_active = false
 				if burst_chance > 0.0 and randf() < burst_chance:
-					_burst_remaining = randi_range(burst_count_min, burst_count_max) - 1
-					_burst_timer = 0.0
+					burst_remaining = randi_range(burst_count_min, burst_count_max) - 1
+					burst_timer = 0.0
 					anim.play_shoot(dir)
 					_shoot()
-					_fire_timer = burst_fire_rate
+					fire_timer = burst_fire_rate
 				else:
 					anim.play_shoot(dir)
 					_shoot()
-					_fire_timer = shoot_interval
+					fire_timer = shoot_interval
 	elif to_player <= shoot_range and not can_see:
 		if _lock_move_frames <= 0:
 			var flank = Vector2(-dir.y, dir.x) * _strafe_dir
@@ -505,9 +505,14 @@ func _squeeze_force_push() -> void:
 # ========== 状态切换 ==========
 
 func _switch_state(new_state: int) -> void:
-	var names := ["PATROL", "INVESTIGATE", "CHASE", "RETURN"]
 	if new_state == State.CHASE and _state != State.CHASE:
-		print("[敌人生成] ", npc_name if npc_name else name, " 进入CHASE, target=", target.name if target else "null")
+		var label: String = npc_name
+		if label == "":
+			label = name
+		var tname: String = "null"
+		if target:
+			tname = target.name
+		print("[敌人生成] ", label, " 进入CHASE, target=", tname)
 	_state = new_state
 	if new_state != State.CHASE:
 		target = null

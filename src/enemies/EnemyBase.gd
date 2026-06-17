@@ -22,6 +22,8 @@ extends CharacterBody2D
 @export var hit_stun_duration: float = 0.15
 @export var attack_windup: float = 0.25
 @export var hit_sounds: Array[AudioStream] = []
+@export var shoot_sound: String = "pistol"
+@export var reload_sound: String = "reload"
 @export var muzzle_flash_texture: Texture2D
 @export var body_armor: int = 0
 @export var body_armor_durability: int = 0
@@ -29,7 +31,7 @@ extends CharacterBody2D
 @export var head_armor_durability: int = 0
 @export var enable_combat_dash: bool = false
 @export var dash_chance: float = 0.6
-@export var dash_distance: float = 70.0
+@export var dash_distance: float = 120.0
 @export var dash_speed_mult: float = 2.5
 @export var dash_cooldown: float = 3.0
 @export var burst_chance: float = 0.0
@@ -56,6 +58,7 @@ var _has_barked: bool = false
 var _mflash: GPUParticles2D
 var _mlight: PointLight2D
 var _hit_player: AudioStreamPlayer2D
+var _death_player: AudioStreamPlayer2D
 var _stun_timer: Timer
 var _last_attacker_pos: Vector2 = Vector2.ZERO
 var _windup_remaining: float = 0.0
@@ -65,9 +68,9 @@ var _is_dashing: bool = false
 var _dash_dir: Vector2 = Vector2.ZERO
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
-var _burst_remaining: int = 0
-var _burst_timer: float = 0.0
-var _fire_timer: float = 0.0
+var burst_remaining: int = 0
+var burst_timer: float = 0.0
+var fire_timer: float = 0.0
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -76,11 +79,25 @@ var _fire_timer: float = 0.0
 var bullet_scene: PackedScene = preload("res://src/bullets/Bullet.tscn")
 var shell_scene: PackedScene = preload("res://src/weapons/Shell.tscn")
 var loot_bag_scene: PackedScene = preload("res://src/level/EnemyLootBag.tscn")
-var blood_scene: PackedScene = preload("res://src/level/BloodDecal.tscn")
-const WALL_BLOOD_TEX := preload("res://assets/sprites/blood_splatter_wall.png")
-const DROP_BLOOD_TEX := preload("res://assets/sprites/bloodDrop.png")
+const WALL_BLOOD_TEX := preload("res://assets/sprites/bloodTexture/blood_splatter_wall.png")
+var _blood_pool_textures: Array = [
+	preload("res://assets/sprites/bloodTexture/bloodPool01.png"),
+	preload("res://assets/sprites/bloodTexture/bloodPool02.png"),
+	preload("res://assets/sprites/bloodTexture/bloodPool03.png"),
+	preload("res://assets/sprites/bloodTexture/bloodPool04.png"),
+	preload("res://assets/sprites/bloodTexture/bloodPool05.png"),
+]
+const DROP_BLOOD_TEX := preload("res://assets/sprites/bloodTexture/bloodDrop.png")
 var blood_particles_scene: PackedScene = preload("res://src/effects/BloodParticles.tscn")
 var bubble_scene: PackedScene = preload("res://src/dialogue/DialogueBubble.tscn")
+
+var _death_sounds: Array = [
+	preload("res://assets/sound_effect/enemyDeath01.mp3"),
+	preload("res://assets/sound_effect/enemyDeath02.mp3"),
+	preload("res://assets/sound_effect/enemyDeath03.mp3"),
+	preload("res://assets/sound_effect/enemyDeath04.mp3"),
+	preload("res://assets/sound_effect/enemyDeath05.mp3"),
+]
 
 signal enemy_died()
 
@@ -153,6 +170,11 @@ func _ready() -> void:
 	_hit_player.max_distance = 1000
 	_hit_player.volume_db = -5.0
 	add_child(_hit_player)
+
+	_death_player = AudioStreamPlayer2D.new()
+	_death_player.name = "DeathSound"
+	_death_player.max_distance = 2000
+	add_child(_death_player)
 
 	if npc_name != "":
 		_name_label = Label.new()
@@ -343,7 +365,7 @@ func _shoot() -> void:
 	ltw.tween_property(_mlight, "energy", 0.0, 0.1)
 	ltw.tween_callback(func(): _mlight.enabled = false)
 
-	AudioManager.play("pistol", muzzle_marker.global_position, 0.0, false)
+	AudioManager.play(shoot_sound, muzzle_marker.global_position, 0.0, false)
 	_broadcast_gunshot(muzzle_marker.global_position)
 
 	if not _has_barked:
@@ -409,7 +431,7 @@ func _on_shot_missed() -> void:
 func _start_reload() -> void:
 	_reloading = true
 	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
-	AudioManager.play("reload", global_position)
+	AudioManager.play(reload_sound, global_position, 6.0)
 	anim.play_reload(dir)
 	await get_tree().create_timer(1.0).timeout
 	_ammo = 7
@@ -474,8 +496,11 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 		kb_dir = (global_position - attacker_pos).normalized()
 		_last_attacker_pos = attacker_pos
 
-	if kb_dir != Vector2.ZERO:
-		position += kb_dir * knockback_force
+	# 击退（穿墙检测 + Tween 平滑位移）
+	if kb_dir != Vector2.ZERO and knockback_force > 0.0:
+		var target_pos: Vector2 = _get_knockback_target(kb_dir, knockback_force * 3.0)
+		var tw := create_tween()
+		tw.tween_property(self, "global_position", target_pos, 0.08)
 		velocity = Vector2.ZERO
 		is_stunned = true
 		_windup_active = false
@@ -485,6 +510,7 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 	$BloodParticles.spray(kb_dir if kb_dir != Vector2.ZERO else Vector2(1, 0))
 
 	if health <= 0:
+		await get_tree().create_timer(0.10).timeout
 		die()
 		return
 
@@ -536,6 +562,17 @@ func _start_dash(attacker_pos: Vector2) -> void:
 
 
 
+func _get_knockback_target(dir: Vector2, dist: float) -> Vector2:
+	var space_state := get_world_2d().direct_space_state
+	var query := PhysicsRayQueryParameters2D.create(global_position, global_position + dir * dist, collision_mask)
+	query.exclude = [self]
+	var result := space_state.intersect_ray(query)
+	if result:
+		return result.position - dir * 5.0
+	else:
+		return global_position + dir * dist
+
+
 func _flash_red() -> void:
 	anim.sprite.modulate = Color.RED
 	var t := create_tween()
@@ -560,7 +597,11 @@ func _do_roll(dir: Vector2) -> void:
 
 func die() -> void:
 	is_dying = true
-	AudioManager.play("enemy_death", global_position, 0.0, false)
+	var death_sfx = _death_sounds[randi() % _death_sounds.size()]
+	_death_player.stream = death_sfx
+	_death_player.pitch_scale = randf_range(0.85, 1.15)
+	_death_player.volume_db = randf_range(0.0, 10.0)
+	_death_player.play()
 	LockOnManager.unregister_enemy(self)
 	collision_layer = 0
 	collision_mask = 0
@@ -574,8 +615,19 @@ func die() -> void:
 func _cleanup() -> void:
 	set_physics_process(false)
 
-	var blood: Sprite2D = blood_scene.instantiate()
+	var blood := Sprite2D.new()
+	var idx := randi() % _blood_pool_textures.size()
+	blood.texture = _blood_pool_textures[idx]
 	blood.global_position = global_position
+	if idx in [0, 3, 4]:
+		blood.rotation = randf_range(-0.3, 0.3)
+	else:
+		blood.rotation = randf_range(0, TAU)
+	blood.scale = Vector2(1, 1) * randf_range(0.7, 1.3)
+	if randf() > 0.5:
+		blood.scale.x *= -1
+	blood.modulate.a = randf_range(0.5, 0.8)
+	blood.z_index = -1
 	get_tree().current_scene.add_child(blood)
 
 	_spawn_environment_blood()
