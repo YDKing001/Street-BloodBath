@@ -1985,3 +1985,35 @@ EnemyBase 预加载 5 个死亡音效（enemyDeath01~05.mp3），死亡时随机
 - 变量前缀 `_burst_*`/`_fire_timer` 改 `burst_*`/`fire_timer`（子类引用不再报警）
 - ChaseEnemy 三元表达式改 if-else
 - HUD.tscn / BloodDecal.tscn / BloodParticles.tscn 去掉失效 UID
+
+## 八十四、投掷物系统（2026-06-17）
+
+### 概述
+
+新增四种投掷物：手雷、烟雾弹、闪光弹、燃烧瓶，含完整数据/投掷/特效/装备槽。
+
+### 文件清单
+
+| 文件 | 说明 |
+|------|------|
+| `ItemData.gd` | 新增 `THROWABLE = 5` + `throwable_scene` 字段 |
+| `ThrowableBase.gd` | 投掷物基类：飞行 + 碰墙引爆 + 四种爆炸模式 |
+| `FragGrenade.tscn` | 手雷，3秒引信，150范围，80伤害 |
+| `SmokeGrenade.tscn` | 烟雾弹，粒子遮蔽 5-8秒 |
+| `Flashbang.tscn` | 闪光弹，全屏白闪 0.3秒 |
+| `Molotov.tscn` | 燃烧瓶，持续火焰 6秒/0.5秒扣血 |
+| `frag_grenade.tres` 等 4 个 | 物品数据 |
+| `project.godot` | 新增 `throw_grenade` 动作（G 键） |
+
+### 特效
+
+- 手雷：GPUParticles2D 高速碎片 + PointLight2D + 范围伤害(衰减) + 屏幕震动(3x)
+- 烟雾弹：低初速烟雾粒子
+- 闪光弹：全屏 ColorRect 白色闪烁
+- 燃烧瓶：持续火焰粒子 + Light + 燃烧伤害区(Area2D)
+
+### UI
+
+- InventoryUI：新增 `ThrowableSlot` 装备槽位
+- Player：`equipment["throwable"]` + `current_throwable`
+- 双击投掷物 → 装到槽位，点槽位 → 卸下，按 G → 投掷

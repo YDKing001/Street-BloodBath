@@ -80,7 +80,7 @@ position = Vector2(4096, 1024)
 texture = ExtResource("7_bg")
 
 [node name="Player" parent="." unique_id=1425848047 instance=ExtResource("1_player")]
-position = Vector2(4478, 1409)
+position = Vector2(528, 1229)
 
 [node name="HUD" parent="." unique_id=445422631 instance=ExtResource("4_hud")]
 

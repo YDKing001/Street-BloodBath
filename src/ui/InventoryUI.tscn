@@ -184,6 +184,46 @@ offset_bottom = 324.0
 text = "防弹衣"
 horizontal_alignment = 1
 
+[node name="ThrowableSlot" type="Panel" parent="MainPanel/LeftPanel"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 327.0
+offset_right = 120.0
+offset_bottom = 397.0
+theme_override_styles/panel = SubResource("EquipSlotStyle")
+
+[node name="ThrowableEmpty" type="Label" parent="MainPanel/LeftPanel/ThrowableSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "投掷物"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ThrowableIcon" type="TextureRect" parent="MainPanel/LeftPanel/ThrowableSlot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 4
+
+[node name="ThrowableType" type="Label" parent="MainPanel/LeftPanel"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 400.0
+offset_right = 165.0
+offset_bottom = 420.0
+text = "投掷"
+horizontal_alignment = 1
+
 [node name="WeaponSlot" type="Panel" parent="MainPanel/LeftPanel" unique_id=1299179418]
 layout_mode = 0
 offset_left = 50.0

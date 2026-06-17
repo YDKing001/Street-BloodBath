@@ -7,7 +7,8 @@ enum ItemType {
 	AMMO = 1,
 	CONSUMABLE = 2,
 	KEY_ITEM = 3,
-	ARMOR = 4
+	ARMOR = 4,
+	THROWABLE = 5
 }
 
 @export var item_name: String = ""
@@ -23,4 +24,5 @@ enum ItemType {
 @export var stored_ammo: int = -1
 @export var current_durability: int = -1
 @export var rarity_color: Color = Color.GRAY
+@export var throwable_scene: PackedScene
 @export var weapon_data: WeaponBase

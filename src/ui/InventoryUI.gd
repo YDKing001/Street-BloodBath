@@ -30,6 +30,8 @@ var _equip_styles: Dictionary = {}
 @onready var weapon_icon: TextureRect = $MainPanel/LeftPanel/WeaponSlot/WeaponIcon
 @onready var vest_empty: Label = $MainPanel/LeftPanel/VestSlot/VestEmpty
 @onready var vest_icon: TextureRect = $MainPanel/LeftPanel/VestSlot/VestIcon
+@onready var throwable_empty: Label = $MainPanel/LeftPanel/ThrowableSlot/ThrowableEmpty
+@onready var throwable_icon: TextureRect = $MainPanel/LeftPanel/ThrowableSlot/ThrowableIcon
 @onready var grid_container: GridContainer = $MainPanel/RightPanel/GridContainer
 @onready var grid_title: Label = $MainPanel/RightPanel/GridTitle
 @onready var popup_overlay: Panel = $PopupOverlay
@@ -44,7 +46,7 @@ func _ready() -> void:
 		_player.backpack_changed.connect(_on_player_backpack_changed)
 		_player.equipment_changed.connect(_on_player_equipment_changed)
 
-	for slot_name in ["HelmetSlot", "VestSlot", "WeaponSlot"]:
+	for slot_name in ["HelmetSlot", "VestSlot", "ThrowableSlot", "WeaponSlot"]:
 		var style := StyleBoxFlat.new()
 		style.corner_radius_top_left = 4
 		style.corner_radius_top_right = 4
@@ -62,6 +64,7 @@ func _ready() -> void:
 		$MainPanel/LeftPanel/HelmetSlot.gui_input.connect(_on_helmet_slot_input)
 		$MainPanel/LeftPanel/WeaponSlot.gui_input.connect(_on_weapon_slot_input)
 		$MainPanel/LeftPanel/VestSlot.gui_input.connect(_on_vest_slot_input)
+	$MainPanel/LeftPanel/ThrowableSlot.gui_input.connect(_on_throwable_slot_input)
 
 	_hide_crosshair()
 	# paused removed for HUD animations
@@ -212,6 +215,18 @@ func _refresh_equipment() -> void:
 		weapon_icon.hide()
 		weapon_empty.show()
 		_set_equip_style("WeaponSlot", null)
+
+	# Throwable
+	var throwable = _player.current_throwable
+	if throwable:
+		throwable_icon.show()
+		throwable_empty.hide()
+		_set_equip_style("ThrowableSlot", null)
+	else:
+		throwable_icon.texture = null
+		throwable_icon.hide()
+		throwable_empty.show()
+		_set_equip_style("ThrowableSlot", null)
 
 
 func _set_equip_style(slot_name: String, item: ItemData) -> void:
@@ -428,6 +443,16 @@ func _on_vest_slot_input(event: InputEvent) -> void:
 		return
 	if _player and _player.equipment.get("vest"):
 		_player._unequip("vest")
+
+
+func _on_throwable_slot_input(event: InputEvent) -> void:
+	if _loot_mode:
+		return
+	if not (event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if _player and _player.equipment.get("throwable"):
+		_player._unequip("throwable")
 
 
 func _on_weapon_slot_input(event: InputEvent) -> void:

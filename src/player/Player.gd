@@ -21,7 +21,7 @@ var _shoot_triggered: bool = false
 const FOOTSTEP_INTERVAL: float = 0.35
 
 var backpack: Array = []
-var equipment: Dictionary = { "helmet": null, "weapon": null, "vest": null }
+var equipment: Dictionary = { "helmet": null, "weapon": null, "vest": null, "throwable": null }
 var head_armor: int = 0
 var head_armor_max: int = 30
 var head_armor_durability: int = 0
@@ -31,6 +31,7 @@ var body_armor_durability: int = 0
 @export var backpack_size: int = 25
 
 var weapon: Node2D
+var current_throwable: PackedScene
 
 # 换弹进度条
 @export var reload_bar_size: Vector2 = Vector2(28, 28)
@@ -63,10 +64,18 @@ func _ready() -> void:
 	var ammo_item: ItemData = load("res://resources/items/pistol_ammo.tres")
 	var helmet_item: ItemData = load("res://resources/items/helmet_basic.tres")
 	var vest_item: ItemData = load("res://resources/items/bulletproof_vest_level3.tres")
+	var frag_item: ItemData = load("res://resources/items/throwables/frag_grenade.tres")
+	var smoke_item: ItemData = load("res://resources/items/throwables/smoke_grenade.tres")
+	var flash_item: ItemData = load("res://resources/items/throwables/flashbang.tres")
+	var molotov_item: ItemData = load("res://resources/items/throwables/molotov.tres")
 	_try_add_item(pistol_item, 1)
 	_try_add_item(ammo_item, 30)
 	_try_add_item(helmet_item, 1)
 	_try_add_item(vest_item, 1)
+	_try_add_item(frag_item, 1)
+	_try_add_item(smoke_item, 1)
+	_try_add_item(flash_item, 1)
+	_try_add_item(molotov_item, 1)
 
 	if GameState:
 		GameState.apply_to_player(self)
@@ -232,6 +241,19 @@ func _input(event: InputEvent) -> void:
 		anim.weapon_prefix = ""
 		equipment["weapon"] = null
 		equipment_changed.emit("weapon")
+
+	if event.is_action_pressed("throw_grenade"):
+		_throw_current_grenade()
+
+
+func _throw_current_grenade() -> void:
+	if not current_throwable:
+		return
+	var throwable: Area2D = current_throwable.instantiate()
+	var dir := _aim_dir
+	throwable.throw(global_position, dir)
+	get_tree().current_scene.add_child(throwable)
+	current_throwable = null
 
 
 func _near_interactable() -> bool:
@@ -451,6 +473,12 @@ func _use_item(slot_index: int) -> void:
 				body_armor_durability = item.current_durability if item.current_durability >= 0 else item.durability
 				_remove_item(slot_index, 1)
 				equipment_changed.emit("vest")
+		ItemData.ItemType.THROWABLE:
+			if equipment["throwable"] != null:
+				_unequip("throwable")
+			equipment["throwable"] = item
+			current_throwable = item.throwable_scene
+			equipment_changed.emit("throwable")
 		ItemData.ItemType.WEAPON:
 			if equipment["weapon"] != null:
 				_unequip("weapon")
@@ -604,6 +632,11 @@ func _unequip(slot_type: String) -> void:
 				body_armor = 0
 				body_armor_durability = 0
 				equipment_changed.emit(slot_type)
+		"throwable":
+				if _try_add_item(item, 1):
+					equipment[slot_type] = null
+					current_throwable = null
+					equipment_changed.emit(slot_type)
 
 
 func _restore_enemies() -> void:

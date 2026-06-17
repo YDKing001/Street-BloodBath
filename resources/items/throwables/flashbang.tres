@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/throwables/flashBangGrenade.png" id="2"]
+[ext_resource type="PackedScene" path="res://src/weapons/throwables/Flashbang.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+item_name = "闪光弹"
+icon = ExtResource("2")
+item_type = 5
+description = "爆炸产生强烈闪光，致盲范围内敌人。"
+stackable = true
+max_stack = 3
+throwable_scene = ExtResource("3")
