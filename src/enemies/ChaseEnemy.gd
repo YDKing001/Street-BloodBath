@@ -22,6 +22,7 @@ var _patrol_dir: Vector2 = Vector2.RIGHT
 var _patrol_timer: float = 0.0
 var _bark_cooldown: float = 0.0
 var _skip_combat_bark: bool = false
+var _throwable_timer: float = 0.0
 var _warning_timer: float = 0.0
 var _warning_active: bool = false
 
@@ -51,6 +52,7 @@ func _ready() -> void:
 	can_shoot = true
 	_origin_pos = global_position
 	_stuck_pos = global_position
+	_throwable_timer = throwable_cooldown * 0.5
 
 	if not SoundManager.sound_heard.is_connected(_on_sound_heard):
 		SoundManager.sound_heard.connect(_on_sound_heard)
@@ -70,6 +72,8 @@ func hear_gunshot(origin: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	_process_dash(delta)
 
+	if _throwable_timer > 0.0:
+		_throwable_timer -= delta
 	if _bark_cooldown > 0.0:
 		_bark_cooldown -= delta
 	if _stuck_cooldown > 0.0:
@@ -270,6 +274,13 @@ func _chase_update(delta: float) -> void:
 		velocity = Vector2.ZERO
 		move_and_slide()
 
+		# 投掷物：冷却就绪时概率投掷，替代本次射击
+		if throwable_scene and _throwable_timer <= 0.0 and randf() < throwable_chance:
+			if target and global_position.distance_to(target.global_position) < shoot_range * 1.5:
+				_throw_grenade()
+				_throwable_timer = throwable_cooldown
+				fire_timer = shoot_interval
+
 		# 连射中：按 burst 射速连续开火
 		if burst_remaining > 0:
 			burst_timer -= delta
@@ -392,6 +403,7 @@ func _check_stuck(delta: float, dir: Vector2) -> void:
 	else:
 		_stuck_timer = 0.0
 	_stuck_pos = global_position
+	_throwable_timer = throwable_cooldown * 0.5
 
 
 func _trigger_push(cur_dir: Vector2) -> void:

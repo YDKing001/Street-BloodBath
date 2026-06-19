@@ -38,6 +38,10 @@ extends CharacterBody2D
 @export var burst_count_min: int = 3
 @export var burst_count_max: int = 6
 @export var burst_fire_rate: float = 0.1
+@export var throwable_scene: PackedScene
+@export var throwable_scene_alt: PackedScene
+@export var throwable_cooldown: float = 10.0
+@export var throwable_chance: float = 0.3
 
 var health: int = max_health
 var can_shoot: bool = true
@@ -723,3 +727,21 @@ func _spawn_environment_blood() -> void:
 		tw.tween_interval(randf_range(3.0, 6.0))
 		tw.tween_property(sprite, "modulate:a", 0.0, 2.0)
 		tw.tween_callback(sprite.queue_free)
+
+
+# ========== 投掷物 ==========
+
+func _throw_grenade() -> void:
+	var scene = throwable_scene
+	if throwable_scene_alt and randf() > 0.5:
+		scene = throwable_scene_alt
+	if not scene:
+		return
+	if not is_instance_valid(target):
+		return
+	var throwable = scene.instantiate()
+	var dir: Vector2 = (target.global_position - global_position).normalized()
+	var dist: float = min(global_position.distance_to(target.global_position) * 0.7, 300.0)
+	var target_pos: Vector2 = global_position + dir * dist
+	throwable.throw_to(global_position, target_pos, self)
+	get_tree().current_scene.add_child(throwable)

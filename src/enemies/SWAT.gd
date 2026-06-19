@@ -25,6 +25,10 @@ func _ready() -> void:
 
 	shoot_sound = "M4_fire"
 	reload_sound = "M4_reload"
+	throwable_scene = load("res://src/weapons/throwables/SmokeGrenade.tscn")
+	throwable_scene_alt = load("res://src/weapons/throwables/Flashbang.tscn")
+	throwable_cooldown = 10.0
+	throwable_chance = 0.3
 	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
 
 	var d1: DialogueData = DialogueData.new()

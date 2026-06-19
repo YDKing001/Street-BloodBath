@@ -11,6 +11,9 @@ var _aim_visible: bool = false
 var _aim_timer: float = 0.0
 const AIM_TIMEOUT: float = 10.0
 
+var _throwable_hint_sprite: Sprite2D
+var _throwable_hint_label: Label
+
 @onready var sprite: Sprite2D = $Sprite2D
 
 
@@ -35,6 +38,24 @@ func _ready() -> void:
 	hover_area.area_entered.connect(_on_hover_enter)
 	hover_area.area_exited.connect(_on_hover_exit)
 	add_child(hover_area)
+
+	# 投掷物提示图标
+	_throwable_hint_sprite = Sprite2D.new()
+	_throwable_hint_sprite.name = "ThrowableHint"
+	_throwable_hint_sprite.visible = false
+	_throwable_hint_sprite.scale = Vector2(0.5, 0.5)
+	_throwable_hint_sprite.position = Vector2(20, -10)
+	_throwable_hint_sprite.z_index = 101
+	add_child(_throwable_hint_sprite)
+
+	_throwable_hint_label = Label.new()
+	_throwable_hint_label.name = "ThrowableLabel"
+	_throwable_hint_label.visible = false
+	_throwable_hint_label.position = Vector2(32, 6)
+	_throwable_hint_label.add_theme_color_override("font_color", Color.WHITE)
+	_throwable_hint_label.add_theme_font_size_override("font_size", 12)
+	_throwable_hint_label.z_index = 101
+	add_child(_throwable_hint_label)
 
 
 func _process(delta: float) -> void:
@@ -121,3 +142,21 @@ func _on_hover_exit(node: Node2D) -> void:
 	if _hover_count <= 0:
 		_hover_count = 0
 		sprite.modulate = Color.WHITE
+
+
+# ========== 投掷物提示 ==========
+
+func set_throwable_hint(icon: Texture2D, quantity: int) -> void:
+	if _throwable_hint_sprite:
+		_throwable_hint_sprite.texture = icon
+		_throwable_hint_sprite.visible = true
+	if _throwable_hint_label:
+		_throwable_hint_label.text = "×" + str(quantity)
+		_throwable_hint_label.visible = true
+
+
+func clear_throwable_hint() -> void:
+	if _throwable_hint_sprite:
+		_throwable_hint_sprite.visible = false
+	if _throwable_hint_label:
+		_throwable_hint_label.visible = false

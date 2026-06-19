@@ -15,6 +15,9 @@ func _ready() -> void:
 
 	shoot_sound = "AK_fire"
 	reload_sound = "AK_reload"
+	throwable_scene = load("res://src/weapons/throwables/Molotov.tscn")
+	throwable_cooldown = 10.0
+	throwable_chance = 0.35
 	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
 	burst_chance = 0.4
 	burst_count_min = 2

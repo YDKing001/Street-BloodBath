@@ -184,15 +184,15 @@ offset_bottom = 324.0
 text = "防弹衣"
 horizontal_alignment = 1
 
-[node name="ThrowableSlot" type="Panel" parent="MainPanel/LeftPanel"]
+[node name="ThrowableSlot" type="Panel" parent="MainPanel/LeftPanel" unique_id=1873784674]
 layout_mode = 0
-offset_left = 50.0
+offset_left = 99.75
 offset_top = 327.0
-offset_right = 120.0
+offset_right = 169.75005
 offset_bottom = 397.0
 theme_override_styles/panel = SubResource("EquipSlotStyle")
 
-[node name="ThrowableEmpty" type="Label" parent="MainPanel/LeftPanel/ThrowableSlot"]
+[node name="ThrowableEmpty" type="Label" parent="MainPanel/LeftPanel/ThrowableSlot" unique_id=1016107943]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -203,7 +203,7 @@ text = "投掷物"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ThrowableIcon" type="TextureRect" parent="MainPanel/LeftPanel/ThrowableSlot"]
+[node name="ThrowableIcon" type="TextureRect" parent="MainPanel/LeftPanel/ThrowableSlot" unique_id=1897784003]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -215,20 +215,20 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 4
 
-[node name="ThrowableType" type="Label" parent="MainPanel/LeftPanel"]
+[node name="ThrowableType" type="Label" parent="MainPanel/LeftPanel" unique_id=1165045329]
 layout_mode = 0
-offset_left = 5.0
-offset_top = 400.0
-offset_right = 165.0
-offset_bottom = 420.0
+offset_left = 61.0
+offset_top = 396.0
+offset_right = 221.0
+offset_bottom = 419.0
 text = "投掷"
 horizontal_alignment = 1
 
 [node name="WeaponSlot" type="Panel" parent="MainPanel/LeftPanel" unique_id=1299179418]
 layout_mode = 0
-offset_left = 50.0
+offset_left = 15.96
 offset_top = 325.86
-offset_right = 120.0
+offset_right = 85.96
 offset_bottom = 395.86005
 theme_override_styles/panel = SubResource("EquipSlotStyle")
 
@@ -257,10 +257,10 @@ stretch_mode = 4
 
 [node name="WeaponType" type="Label" parent="MainPanel/LeftPanel" unique_id=1572005160]
 layout_mode = 0
-offset_left = 4.0
-offset_top = 399.0
-offset_right = 164.0
-offset_bottom = 422.0
+offset_left = -31.0
+offset_top = 396.0
+offset_right = 129.0
+offset_bottom = 419.0
 text = "枪械"
 horizontal_alignment = 1
 

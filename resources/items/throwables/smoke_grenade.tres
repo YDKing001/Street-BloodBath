@@ -11,5 +11,5 @@ icon = ExtResource("2")
 item_type = 5
 description = "释放烟雾遮蔽视野，持续5-8秒。"
 stackable = true
-max_stack = 3
+max_stack = 10
 throwable_scene = ExtResource("3")

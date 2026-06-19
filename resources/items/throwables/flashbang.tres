@@ -11,5 +11,5 @@ icon = ExtResource("2")
 item_type = 5
 description = "爆炸产生强烈闪光，致盲范围内敌人。"
 stackable = true
-max_stack = 3
+max_stack = 10
 throwable_scene = ExtResource("3")

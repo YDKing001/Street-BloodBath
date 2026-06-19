@@ -22,6 +22,9 @@ func _ready() -> void:
 	burst_fire_rate = 0.10
 
 	shoot_sound = "M4_fire"
+	throwable_scene = load("res://src/weapons/throwables/FragGrenade.tscn")
+	throwable_cooldown = 10.0
+	throwable_chance = 0.25
 	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
 
 	var d1: DialogueData = DialogueData.new()

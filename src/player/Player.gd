@@ -31,7 +31,6 @@ var body_armor_durability: int = 0
 @export var backpack_size: int = 25
 
 var weapon: Node2D
-var current_throwable: PackedScene
 
 # 换弹进度条
 @export var reload_bar_size: Vector2 = Vector2(28, 28)
@@ -42,6 +41,22 @@ var reload_duration: float = 0.0
 var reload_progress: TextureProgressBar
 
 var _next_hit_is_head: bool = false
+
+# 投掷物参数
+@export var throw_gravity: float = 800.0
+@export var throw_fly_time: float = 0.5
+
+# 投掷物预瞄
+var _aim_line: Line2D
+var _is_aiming_throw: bool = false
+var _aim_target: Vector2 = Vector2.ZERO
+
+# 捏瞬爆
+var _is_holding_grenade: bool = false
+var _hold_start_time: float = 0.0
+var _hold_fuse_timer: float = 0.0
+var _hold_fuse_ui: Node = null
+const GRENADE_FUSE: float = 8.0
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -72,10 +87,10 @@ func _ready() -> void:
 	_try_add_item(ammo_item, 30)
 	_try_add_item(helmet_item, 1)
 	_try_add_item(vest_item, 1)
-	_try_add_item(frag_item, 1)
-	_try_add_item(smoke_item, 1)
-	_try_add_item(flash_item, 1)
-	_try_add_item(molotov_item, 1)
+	_try_add_item(frag_item, 10)
+	_try_add_item(smoke_item, 10)
+	_try_add_item(flash_item, 10)
+	_try_add_item(molotov_item, 10)
 
 	if GameState:
 		GameState.apply_to_player(self)
@@ -90,6 +105,14 @@ func _ready() -> void:
 	money_changed.emit(money)
 	_setup_camera_limits()
 	_setup_reload_progress()
+
+	_aim_line = Line2D.new()
+	_aim_line.name = "AimLine"
+	_aim_line.width = 3.0
+	_aim_line.default_color = Color(1, 1, 1, 0.5)
+	_aim_line.z_index = 100
+	_aim_line.visible = false
+	add_child(_aim_line)
 
 func _setup_camera_limits() -> void:
 	var bg = get_tree().current_scene.get_node_or_null("Bg") as Sprite2D
@@ -148,6 +171,23 @@ func _setup_reload_progress() -> void:
 func _process(delta: float) -> void:
 	if is_dead:
 		return
+
+	if _is_holding_grenade:
+		_hold_fuse_timer -= delta
+		if _hold_fuse_timer <= 0.0:
+			_explode_in_hand()
+			return
+		_draw_trajectory()
+		queue_redraw()
+	elif equipment["throwable"] != null:
+		if _aim_line and not _aim_line.visible:
+			_aim_line.visible = true
+		_draw_trajectory()
+		queue_redraw()
+	else:
+		if _aim_line and _aim_line.visible:
+			_aim_line.visible = false
+
 	if reload_progress and reload_progress.visible:
 		reload_elapsed += delta
 		var p: float = min(reload_elapsed / reload_duration, 1.0)
@@ -165,7 +205,7 @@ func _physics_process(_delta: float) -> void:
 		anim.sprite.speed_scale = 1.5
 	else:
 		anim.sprite.speed_scale = 1.0
-	if not Input.is_action_pressed("shoot"):
+	if not Input.is_action_pressed("shoot") or _is_holding_grenade:
 		velocity = input_dir.normalized() * speed
 		move_and_slide()
 
@@ -192,6 +232,16 @@ func _physics_process(_delta: float) -> void:
 		weapon.update_muzzle(aim_dir)
 
 	anim.update_facing(input_dir, aim_dir)
+
+	# 投掷物装备或捏着时跳过射击
+	if equipment["throwable"] != null or _is_aiming_throw or _is_holding_grenade:
+		if input_dir.length() > 0.1:
+			anim.play_walk(input_dir)
+		else:
+			anim.play_idle()
+		if _is_aiming_throw or _is_holding_grenade:
+			anim.update_facing(input_dir, _aim_dir)
+		return
 
 	if Input.is_action_pressed("shoot") and weapon and not _ui_open():
 		var mp: Vector2 = weapon.get_muzzle_pos() if weapon.has_method("get_muzzle_pos") else muzzle_marker.global_position
@@ -224,12 +274,34 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
 		LockOnManager.try_toggle_lock(get_global_mouse_position())
 
+	# 左键按下：装备投掷物→开始捏瞬爆，否则射击
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if _ui_open():
+			return
+		if equipment["throwable"] != null:
+			_start_cooking()
 			return
 		if crosshair.try_show_aim():
 			_shoot_triggered = true
 		return
+
+	# 左键松开：投掷物出手（带剩余引信）
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		if _is_holding_grenade:
+			_throw_cooked()
+			return
+
+	# 右键：取消捏瞬爆（手雷收回，不消耗）
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if _ui_open():
+			return
+		if _is_holding_grenade:
+			_cancel_cooking()
+			return
+		if equipment["throwable"] != null:
+			_return_throwable_to_backpack()
+			_unequip_throwable()
+			return
 
 	if event.is_action_pressed("drop_weapon") and weapon and weapon.weapon_data:
 		if _just_picked_up:
@@ -242,18 +314,108 @@ func _input(event: InputEvent) -> void:
 		equipment["weapon"] = null
 		equipment_changed.emit("weapon")
 
-	if event.is_action_pressed("throw_grenade"):
-		_throw_current_grenade()
+
+func _start_cooking() -> void:
+	_is_holding_grenade = true
+	_hold_start_time = Time.get_ticks_msec() / 1000.0
+	_hold_fuse_timer = GRENADE_FUSE
+	_aim_line.default_color = Color(1, 0.2, 0.2, 0.6)
+	_aim_line.visible = true
+
+	# 创建倒计时圆环UI
+	var item: ItemData = equipment["throwable"] as ItemData
+	if item and not _hold_fuse_ui:
+		var ui_scene := load("res://src/ui/BombTimerUI.tscn") as PackedScene
+		if ui_scene:
+			_hold_fuse_ui = ui_scene.instantiate()
+			_hold_fuse_ui.start_timer(GRENADE_FUSE, item.icon)
+			var canvas := CanvasLayer.new()
+			canvas.layer = 100
+			canvas.add_child(_hold_fuse_ui)
+			_hold_fuse_ui = canvas
+			get_tree().root.add_child(canvas)
 
 
-func _throw_current_grenade() -> void:
-	if not current_throwable:
-		return
-	var throwable: Area2D = current_throwable.instantiate()
-	var dir := _aim_dir
-	throwable.throw(global_position, dir)
-	get_tree().current_scene.add_child(throwable)
-	current_throwable = null
+func _throw_cooked() -> void:
+	_is_holding_grenade = false
+	_aim_line.clear_points()
+	_aim_line.default_color = Color(1, 1, 1, 0.3)
+	_aim_line.visible = true
+
+	var elapsed: float = Time.get_ticks_msec() / 1000.0 - _hold_start_time
+	var remaining_fuse: float = max(0.1, GRENADE_FUSE - elapsed)
+
+	if _hold_fuse_ui:
+		_hold_fuse_ui.queue_free()
+		_hold_fuse_ui = null
+
+	_throw_at(_aim_target, remaining_fuse)
+
+
+func _cancel_cooking() -> void:
+	_is_holding_grenade = false
+	_aim_line.clear_points()
+	_aim_line.default_color = Color(1, 1, 1, 0.3)
+	_aim_line.visible = true
+
+	if _hold_fuse_ui:
+		_hold_fuse_ui.queue_free()
+		_hold_fuse_ui = null
+
+
+func _explode_in_hand() -> void:
+	_is_holding_grenade = false
+	_aim_line.visible = false
+	if _hold_fuse_ui:
+		_hold_fuse_ui.queue_free()
+		_hold_fuse_ui = null
+
+	# 在玩家位置范围伤害
+	var space_state := get_world_2d().direct_space_state
+	var shape := CircleShape2D.new()
+	shape.radius = 200.0
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, global_position)
+	query.collision_mask = 2 | 4
+	var results := space_state.intersect_shape(query)
+	for result in results:
+		var target = result.get("collider")
+		if target and target.has_method("take_damage"):
+			var dist := global_position.distance_to(target.global_position)
+			var falloff := 1.0 - (dist / 200.0)
+			if falloff > 0.0:
+				target.take_damage(int(80 * falloff), global_position, 8.0)
+
+	# 特效
+	var particles := GPUParticles2D.new()
+	particles.amount = 40
+	particles.lifetime = 0.4
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.global_position = global_position
+	var mat := ParticleProcessMaterial.new()
+	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	mat.spread = 180.0
+	mat.initial_velocity_min = 150.0
+	mat.initial_velocity_max = 300.0
+	mat.scale_min = 0.3
+	mat.scale_max = 1.0
+	mat.color = Color(1, 0.6, 0.1)
+	particles.process_material = mat
+	get_tree().current_scene.add_child(particles)
+	particles.emitting = true
+	await get_tree().create_timer(0.9).timeout
+	particles.queue_free()
+
+	# 扣除背包
+	var throwable_data: ItemData = equipment["throwable"] as ItemData
+	if throwable_data:
+		_remove_throwable_from_inventory(throwable_data)
+		if _count_throwable_in_backpack() > 0:
+			_equip_next_throwable_from_backpack()
+		else:
+			_unequip_throwable()
 
 
 func _near_interactable() -> bool:
@@ -454,7 +616,6 @@ func _use_item(slot_index: int) -> void:
 					weapon.ammo_changed.emit(weapon.current_ammo, capacity)
 					_remove_item(slot_index, 1)
 		ItemData.ItemType.ARMOR:
-			# armor_value <= 30 → 头盔（头部护甲），> 30 → 防弹衣（身体护甲）
 			if item.armor_value <= 30:
 				if equipment["helmet"] != null:
 					_unequip("helmet")
@@ -477,7 +638,8 @@ func _use_item(slot_index: int) -> void:
 			if equipment["throwable"] != null:
 				_unequip("throwable")
 			equipment["throwable"] = item
-			current_throwable = item.throwable_scene
+			_update_throwable_hint()
+			_aim_line.visible = true
 			equipment_changed.emit("throwable")
 		ItemData.ItemType.WEAPON:
 			if equipment["weapon"] != null:
@@ -633,9 +795,11 @@ func _unequip(slot_type: String) -> void:
 				body_armor_durability = 0
 				equipment_changed.emit(slot_type)
 		"throwable":
+				_clear_throwable_hint()
+				if _aim_line:
+					_aim_line.visible = false
 				if _try_add_item(item, 1):
 					equipment[slot_type] = null
-					current_throwable = null
 					equipment_changed.emit(slot_type)
 
 
@@ -667,3 +831,120 @@ func _on_reload_finished() -> void:
 		reload_progress.value = 0.0
 		reload_progress.visible = false
 	reload_elapsed = 0.0
+
+
+# ========== 投掷物预瞄 ==========
+
+func _draw_trajectory() -> void:
+	var start_pos: Vector2 = global_position + Vector2(20, -10)
+	var mouse_pos: Vector2 = get_global_mouse_position()
+	var disp: Vector2 = mouse_pos - start_pos
+	var t: float = throw_fly_time
+	var grav: float = throw_gravity
+
+	var vel: Vector2 = Vector2(disp.x / t, (disp.y - 0.5 * grav * t * t) / t)
+
+	var points: Array[Vector2] = []
+	var steps := 20
+	for i in range(steps + 1):
+		var st: float = t * (float(i) / steps)
+		var pos: Vector2 = Vector2(
+			start_pos.x + vel.x * st,
+			start_pos.y + vel.y * st + 0.5 * grav * st * st
+		)
+		points.append(pos - global_position)
+	_aim_line.points = PackedVector2Array(points)
+	_aim_target = points[-1] + global_position
+
+	var line_color := Color(1, 0.2, 0.2, 0.8) if _is_holding_grenade else Color(1, 1, 1, 0.5)
+	_aim_line.default_color = line_color
+
+
+func _draw() -> void:
+	if equipment["throwable"] == null and not _is_holding_grenade:
+		return
+	var dot_pos: Vector2 = _aim_target - global_position
+	var dot_color := Color(1, 0.2, 0.2, 0.9) if _is_holding_grenade else Color(1, 1, 1, 0.6)
+	draw_circle(dot_pos, 12.0, dot_color)
+
+
+# ========== 投掷物 ==========
+
+func _throw_at(target_pos: Vector2, remaining_fuse: float = 8.0) -> void:
+	var throwable_data: ItemData = equipment["throwable"] as ItemData
+	if not throwable_data:
+		return
+	if not throwable_data.throwable_scene:
+		return
+
+	var start_pos: Vector2 = global_position + Vector2(20, -10)
+	var throwable := throwable_data.throwable_scene.instantiate()
+	throwable.fuse_time = remaining_fuse
+	throwable.throw_to(start_pos, target_pos, self)
+	get_tree().current_scene.add_child(throwable)
+
+	_remove_throwable_from_inventory(throwable_data)
+	if _count_throwable_in_backpack() > 0:
+		_equip_next_throwable_from_backpack()
+	else:
+		_unequip_throwable()
+
+
+func _remove_throwable_from_inventory(item: ItemData) -> void:
+	for i in range(backpack_size):
+		var slot = backpack[i]
+		if slot != null and slot.item == item:
+			_remove_item(i, 1)
+			return
+
+
+func _count_throwable_in_backpack() -> int:
+	var count := 0
+	for i in range(backpack_size):
+		var slot = backpack[i]
+		if slot != null and slot.item is ItemData and slot.item.item_type == ItemData.ItemType.THROWABLE:
+			count += 1
+	return count
+
+
+func _equip_next_throwable_from_backpack() -> bool:
+	for i in range(backpack_size):
+		var slot = backpack[i]
+		if slot != null and slot.item is ItemData and slot.item.item_type == ItemData.ItemType.THROWABLE:
+			equipment["throwable"] = slot.item
+			_update_throwable_hint()
+			_aim_line.visible = true
+			equipment_changed.emit("throwable")
+			return true
+	return false
+
+
+func _unequip_throwable() -> void:
+	_clear_throwable_hint()
+	equipment["throwable"] = null
+	if _aim_line:
+		_aim_line.clear_points()
+		_aim_line.visible = false
+	_is_holding_grenade = false
+	equipment_changed.emit("throwable")
+
+
+func _return_throwable_to_backpack() -> void:
+	var item: ItemData = equipment["throwable"] as ItemData
+	if not item:
+		return
+	_try_add_item(item, 1)
+
+
+# ========== 投掷物准心提示 ==========
+
+func _update_throwable_hint() -> void:
+	var item: ItemData = equipment["throwable"] as ItemData
+	if crosshair and crosshair.has_method("set_throwable_hint"):
+		var qty := _count_throwable_in_backpack()
+		crosshair.set_throwable_hint(item.icon, qty)
+
+
+func _clear_throwable_hint() -> void:
+	if crosshair and crosshair.has_method("clear_throwable_hint"):
+		crosshair.clear_throwable_hint()

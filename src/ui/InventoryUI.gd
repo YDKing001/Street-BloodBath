@@ -178,7 +178,7 @@ func _refresh_equipment() -> void:
 		return
 
 	# Helmet
-	var helmet = _player.equipment.get("helmet")
+	var helmet: ItemData = _player.equipment.get("helmet") as ItemData
 	if helmet:
 		helmet_icon.texture = helmet.icon
 		helmet_icon.show()
@@ -191,7 +191,7 @@ func _refresh_equipment() -> void:
 		_set_equip_style("HelmetSlot", null)
 
 	# Vest
-	var vest = _player.equipment.get("vest")
+	var vest: ItemData = _player.equipment.get("vest") as ItemData
 	if vest:
 		vest_icon.texture = vest.icon
 		vest_icon.show()
@@ -204,7 +204,7 @@ func _refresh_equipment() -> void:
 		_set_equip_style("VestSlot", null)
 
 	# Weapon
-	var weapon = _player.equipment.get("weapon")
+	var weapon: ItemData = _player.equipment.get("weapon") as ItemData
 	if weapon:
 		weapon_icon.texture = weapon.icon
 		weapon_icon.show()
@@ -217,11 +217,12 @@ func _refresh_equipment() -> void:
 		_set_equip_style("WeaponSlot", null)
 
 	# Throwable
-	var throwable = _player.current_throwable
+	var throwable: ItemData = _player.equipment.get("throwable") as ItemData
 	if throwable:
+		throwable_icon.texture = throwable.icon
 		throwable_icon.show()
 		throwable_empty.hide()
-		_set_equip_style("ThrowableSlot", null)
+		_set_equip_style("ThrowableSlot", throwable)
 	else:
 		throwable_icon.texture = null
 		throwable_icon.hide()

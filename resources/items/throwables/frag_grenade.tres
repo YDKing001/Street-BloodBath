@@ -11,5 +11,5 @@ icon = ExtResource("2")
 item_type = 5
 description = "破片手榴弹，投掷后3秒爆炸，造成范围伤害。"
 stackable = true
-max_stack = 3
+max_stack = 10
 throwable_scene = ExtResource("3")
