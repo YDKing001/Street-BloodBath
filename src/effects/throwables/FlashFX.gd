@@ -27,24 +27,28 @@ func _play_sound() -> void:
 
 
 func _area_flash() -> void:
+	var size := int(explosion_radius * 2)
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in size:
+		for x in size:
+			var dx := float(x) - explosion_radius
+			var dy := float(y) - explosion_radius
+			if sqrt(dx * dx + dy * dy) <= explosion_radius:
+				img.set_pixel(x, y, Color(1, 1, 1, 1))
+	var tex := ImageTexture.create_from_image(img)
+
 	var flash := Sprite2D.new()
-	flash.texture = _make_white_tex()
+	flash.texture = tex
 	flash.modulate = Color(1, 1, 1, 1)
-	flash.scale = Vector2(explosion_radius * 2, explosion_radius * 2)
 	flash.global_position = global_position
 	flash.z_index = 200
 	flash.centered = true
 	get_tree().current_scene.add_child(flash)
-	print("[FlashFX] area flash at ", global_position, " scale=", flash.scale)
 	var tw := flash.create_tween()
+	tw.set_ease(Tween.EASE_OUT)
 	tw.tween_property(flash, "modulate:a", 0.0, 1.2)
 	tw.tween_callback(flash.queue_free)
-
-
-func _make_white_tex() -> ImageTexture:
-	var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
-	img.fill(Color(1, 1, 1, 1))
-	return ImageTexture.create_from_image(img)
 
 
 func _stun_enemies() -> void:

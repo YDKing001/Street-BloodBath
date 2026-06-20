@@ -21,21 +21,23 @@ func _ready() -> void:
 	var tex := load("res://assets/sprites/Special_effects/brightRed-orangeFlame.png")
 	var flames: Array = []
 
-	for x in range(-90, 91, 50):
-		for y in range(-90, 91, 50):
-			var flame := Sprite2D.new()
-			flame.texture = tex
-			flame.global_position = global_position + Vector2(x + randf_range(-10, 10), y + randf_range(-10, 10))
-			flame.z_index = 200
-			flame.scale = Vector2(0.3, 0.3)
-			flame.modulate = Color(1, 0.4 + randf_range(0, 0.3), 0.1)
-			get_tree().current_scene.add_child(flame)
-			flames.append(flame)
+	# 圆形区域内随机分布火焰
+	for i in range(30):
+		var angle := randf_range(0, TAU)
+		var r := randf_range(0, 100.0)
+		var flame := Sprite2D.new()
+		flame.texture = tex
+		flame.global_position = global_position + Vector2(cos(angle) * r, sin(angle) * r)
+		flame.z_index = 200
+		flame.scale = Vector2(0.3, 0.3)
+		flame.modulate = Color(1, 0.5, 0.1, 0.45)
+		get_tree().current_scene.add_child(flame)
+		flames.append(flame)
 
-			var tw := flame.create_tween()
-			tw.set_loops()
-			tw.tween_property(flame, "scale", Vector2(0.4, 0.5), randf_range(0.15, 0.3))
-			tw.tween_property(flame, "scale", Vector2(0.2, 0.25), randf_range(0.15, 0.3))
+		var tw := flame.create_tween()
+		tw.set_loops()
+		tw.tween_property(flame, "scale", Vector2(0.35, 0.40), randf_range(0.15, 0.3))
+		tw.tween_property(flame, "scale", Vector2(0.15, 0.20), randf_range(0.15, 0.3))
 
 	var area := Area2D.new()
 	var col := CollisionShape2D.new()
