@@ -65,6 +65,11 @@ func _on_body_entered(body: Node2D) -> void:
 		_play_hit_effects("rock")  # 特效始终播放
 		queue_free()
 		return
+	if body.is_in_group("cars") and body.has_method("take_damage"):
+		_play_hit_effects("metal")  # 特效始终播放
+		if _hit_character(body, damage):
+			queue_free()
+		return
 	if body.is_in_group("cover"):
 		_play_hit_effects("metal")  # 特效始终播放
 		if randf() <= ricochet_chance:

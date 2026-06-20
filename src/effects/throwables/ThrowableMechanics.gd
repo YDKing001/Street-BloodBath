@@ -42,6 +42,20 @@ func _frag(pos: Vector2, radius: float, scene_ref: Node2D):
 		if pos.distance_to(enemy.global_position) <= radius:
 			_apply_frag_hit(enemy, pos, radius, scene_ref)
 
+	# 遍历车辆
+	for car in scene_ref.get_tree().get_nodes_in_group("cars"):
+		if pos.distance_to(car.global_position) <= radius:
+			_apply_frag_hit(car, pos, radius, scene_ref)
+
+	# 地面爆炸焦痕
+	var scorch := Sprite2D.new()
+	scorch.texture = preload("res://assets/sprites/Special_effects/explosion_scorch.png")
+	scorch.global_position = pos
+	scorch.scale = Vector2.ONE * randf_range(0.10, 0.25)
+	scorch.modulate.a = randf_range(0.5, 0.7)
+	scorch.z_index = -1
+	scene_ref.get_tree().current_scene.add_child(scorch)
+
 func _apply_frag_hit(target: Node2D, pos: Vector2, radius: float, scene_ref: Node2D):
 	if not target.has_method("take_damage"):
 		return
@@ -53,11 +67,13 @@ func _apply_frag_hit(target: Node2D, pos: Vector2, radius: float, scene_ref: Nod
 		target.take_damage(dmg, pos)
 		print("[Frag] 伤害: ", target.name, " dmg=", dmg)
 
-	var knock = 100.0 * t
-	if knock > 0:
-		var dir = (target.global_position - pos).normalized()
-		target.global_position += dir * knock
-		print("[Frag] 击退: ", target.name, " dist=", knock)
+	# 车辆不击退
+	if not target.is_in_group("cars"):
+		var knock = 100.0 * t
+		if knock > 0:
+			var dir = (target.global_position - pos).normalized()
+			target.global_position += dir * knock
+			print("[Frag] 击退: ", target.name, " dist=", knock)
 
 	if target.is_in_group("player"):
 		_camera_kick(150.0 * t, scene_ref)
