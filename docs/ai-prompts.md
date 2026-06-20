@@ -2140,3 +2140,44 @@ metal deck visible, handgrip bars around the perimeter seen from above
 > 128×256像素精灵序列帧表，4个金属老式游乐器械，2.5D微俯视角观众同时看到每件的顶面和正面，4列×1行，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬边缘。4个经典50-60年代美国游乐场器械每个顶面可见：第1列高金属火箭滑梯——红色金属火箭造型尖鼻锥顶部从上方可见，银色金属梯级从上方角度可见各横杠，黄色滑道螺旋下引滑梯顶部开口可见，底座金属尾翼外展经典太空竞赛时代标志；第2列测地穹顶攀爬架——银色金属管半球穹架顶点从抬高摄像机清晰可见三角框架从中心点向下辐射顶点闪光金属毂；第3列金属秋千架——A字架顶部横杆从上方可见每侧两根灰镀锌管构成A形两块厚重木板座椅由链悬挂每块座板顶面可见木纹；第4列金属旋转转盘——圆形平台因透视从上方看呈椭圆红金属杆从中心毂如辐条放射金属盘面顶面可见周边扶手杠从上方可见。
 > 256×260像素精灵表，16个公园设施物件，斜45度顶视角，4×4排列，4px品红间隙，品红纯色背景(255,0,255)，NES红白机配色，硬边缘。行1：木制公园长椅带扶手（格1）、绿色金属垃圾桶（格2）、饮水台带弧形水柱（格3）、野餐桌连长凳（格1-2宽）。行2：小型石喷泉涌水（格2-3宽）、木制指路牌指两方向（格1）、灯柱带球形灯罩（格4）。行3：铁丝网垃圾桶立杆上（格1）、自行车停车架（格2）、柱上式狗便袋分发器（格3）、公园地图信息板（格4）。行4：混凝土步道边砖（格1）、花坛红黄花朵（格2）、低矮木栅栏段（格3）、扁平灰色踏步石（格4）。
 
+
+---
+
+## 运钞车（单帧物件，品红背景）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 1x1 grid, single vehicle,
+top-down 2D pixel art car sprite, facing left, side panel main surface,
+1970s American armored cash transport truck, Brinks-style,
+white body, blue front bumper, blue winged eagle logo on the side,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, flat shading, retro video game asset,
+small bulletproof side windows, vintage amber beacon on thin roof strip,
+front hood foreshortened on left, rear doors on right,
+thick dark tires along bottom.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，1×1网格，单帧整车，2D俯视角像素车精灵，车头朝左，侧面为主体，1970年代美国装甲运钞车Brinks风格，白色车身，蓝色前保险杠，侧面蓝色飞鹰标志，品红纯色背景(RGB 255,0,255)，NES红白机配色，硬像素边缘，平面着色，复古游戏物件，小型防弹侧窗，顶部细条车顶带复古琥珀色警灯，左侧引擎盖透视缩短，右侧后门，底部厚轮胎。
+
+---
+
+## 保险箱（单帧物件，品红背景）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 1x1 grid, single item,
+top-down 2D pixel art, upper wider lower narrower,
+heavy steel cash vault box, front face visible with top lid strip,
+dark charcoal grey textured steel,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, flat shading, retro video game asset,
+thick metallic corner reinforcement brackets on all visible corners,
+large heavy-duty twin keyholes centered on front face,
+sturdy metal folding handle on the visible side,
+top lid panel foreshortened as narrow strip above front face.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，1×1网格，单帧物件，2D俯视角像素上宽下窄，重型钢制现金保险箱，正面可见顶部细条，深炭灰钢纹理，品红纯色背景(RGB 255,0,255)，NES红白机配色，硬像素边缘，平面着色，复古游戏物件，所有可见角厚金属加固包边，正面居中大型双钥匙孔，可见侧粗金属折叠把手，顶盖透视缩短为正面以上窄条。
