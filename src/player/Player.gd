@@ -1,4 +1,4 @@
-# src/player/Player.gd
+﻿# src/player/Player.gd
 extends CharacterBody2D
 
 var faction: String = "faction_player"
@@ -56,7 +56,7 @@ var _is_holding_grenade: bool = false
 var _hold_start_time: float = 0.0
 var _hold_fuse_timer: float = 0.0
 var _hold_fuse_ui: Node = null
-const GRENADE_FUSE: float = 8.0
+var _current_fuse: float = 3.0
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -318,17 +318,22 @@ func _input(event: InputEvent) -> void:
 func _start_cooking() -> void:
 	_is_holding_grenade = true
 	_hold_start_time = Time.get_ticks_msec() / 1000.0
-	_hold_fuse_timer = GRENADE_FUSE
+
+	var item: ItemData = equipment["throwable"] as ItemData
+	if item and item.throwable_scene:
+		var probe := item.throwable_scene.instantiate()
+		_current_fuse = probe.get("fuse_time") if probe.get("fuse_time") else 8.0
+		probe.queue_free()
+
+	_hold_fuse_timer = _current_fuse
 	_aim_line.default_color = Color(1, 0.2, 0.2, 0.6)
 	_aim_line.visible = true
 
-	# 创建倒计时圆环UI
-	var item: ItemData = equipment["throwable"] as ItemData
 	if item and not _hold_fuse_ui:
 		var ui_scene := load("res://src/ui/BombTimerUI.tscn") as PackedScene
 		if ui_scene:
 			_hold_fuse_ui = ui_scene.instantiate()
-			_hold_fuse_ui.start_timer(GRENADE_FUSE, item.icon)
+			_hold_fuse_ui.start_timer(_current_fuse, item.icon)
 			var canvas := CanvasLayer.new()
 			canvas.layer = 100
 			canvas.add_child(_hold_fuse_ui)
@@ -343,7 +348,7 @@ func _throw_cooked() -> void:
 	_aim_line.visible = true
 
 	var elapsed: float = Time.get_ticks_msec() / 1000.0 - _hold_start_time
-	var remaining_fuse: float = max(0.1, GRENADE_FUSE - elapsed)
+	var remaining_fuse: float = max(0.1, _current_fuse - elapsed)
 
 	if _hold_fuse_ui:
 		_hold_fuse_ui.queue_free()
@@ -412,10 +417,12 @@ func _explode_in_hand() -> void:
 	var throwable_data: ItemData = equipment["throwable"] as ItemData
 	if throwable_data:
 		_remove_throwable_from_inventory(throwable_data)
-		if _count_throwable_in_backpack() > 0:
-			_equip_next_throwable_from_backpack()
-		else:
-			_unequip_throwable()
+		# 优先补同款，没有再找其他
+		if not _try_equip_same_throwable(throwable_data):
+			if _equip_next_throwable_from_backpack():
+				pass
+			else:
+				_unequip_throwable()
 
 
 func _near_interactable() -> bool:
@@ -884,10 +891,11 @@ func _throw_at(target_pos: Vector2, remaining_fuse: float = 8.0) -> void:
 	get_tree().current_scene.add_child(throwable)
 
 	_remove_throwable_from_inventory(throwable_data)
-	if _count_throwable_in_backpack() > 0:
-		_equip_next_throwable_from_backpack()
-	else:
-		_unequip_throwable()
+	if not _try_equip_same_throwable(throwable_data):
+		if _equip_next_throwable_from_backpack():
+			pass
+		else:
+			_unequip_throwable()
 
 
 func _remove_throwable_from_inventory(item: ItemData) -> void:
@@ -896,6 +904,18 @@ func _remove_throwable_from_inventory(item: ItemData) -> void:
 		if slot != null and slot.item == item:
 			_remove_item(i, 1)
 			return
+
+
+func _try_equip_same_throwable(item: ItemData) -> bool:
+	for i in range(backpack_size):
+		var slot = backpack[i]
+		if slot != null and slot.item == item:
+			equipment["throwable"] = slot.item
+			_update_throwable_hint()
+			_aim_line.visible = true
+			equipment_changed.emit("throwable")
+			return true
+	return false
 
 
 func _count_throwable_in_backpack() -> int:
