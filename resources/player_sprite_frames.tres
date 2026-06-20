@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dcce07c6uxe67" path="res://pixel sprite/actor/player_allSprite/player1.png" id="1_04byk"]
 [ext_resource type="Texture2D" uid="uid://ep6utoxls8kw" path="res://pixel sprite/actor/player_allSprite/player33.png" id="1_fqvxw"]
 [ext_resource type="Texture2D" uid="uid://cngyuerrpq0xi" path="res://pixel sprite/actor/player_allSprite/player_AK_reload.png" id="1_qbj12"]
-[ext_resource type="Texture2D" uid="uid://kboqbxyxk4xn" path="res://pixel sprite/actor/player_allSprite/player_AK_shoot.png" id="2_lcyhc"]
+[ext_resource type="Texture2D" uid="uid://ctfj6uwiauj3i" path="res://pixel sprite/actor/player_allSprite/player_AK_shoot.png" id="2_lcyhc"]
 [ext_resource type="Texture2D" uid="uid://c5rxopbgwwe25" path="res://pixel sprite/actor/player_allSprite/player_AK_walk.png" id="3_55obs"]
 [ext_resource type="Texture2D" uid="uid://d1wbelbvlfkje" path="res://pixel sprite/actor/player_allSprite/player_M4_reload.png" id="4_d57d8"]
 [ext_resource type="Texture2D" uid="uid://cpf7vmntngy8v" path="res://pixel sprite/actor/player_allSprite/player_M4_shoot.png" id="5_eiobs"]

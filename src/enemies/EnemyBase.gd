@@ -1,4 +1,32 @@
-# src/enemies/EnemyBase.gd
+# ============================================================
+# EnemyBase.gd — 敌人基类
+#
+# 职责（本文件管什么）：
+#   - 受击、扣血、护甲减伤、击退（Tween平滑位移 + 穿墙检测）
+#   - 死亡流程、掉落背包、环境溅血（墙壁+地面血点）、血池贴图
+#   - 射击执行（_shoot）：生成子弹、弹壳、枪口火焰、枪声广播
+#   - 换弹（弹匣式，一次性补满）、受击硬直、闪避冲刺
+#   - can_shoot 的位掩码仲裁（ShootLock 枚举）
+#
+# 不负责（交给子类）：
+#   - AI行为（巡逻/追踪/攻击/调查/返回）
+#   - 喊话、卡死脱困、斥力推离、挤压脱困
+#
+# 继承关系：
+#   父类：CharacterBody2D
+#   子类：ChaseEnemy.gd（重写了 _ready / _physics_process / take_damage）
+#
+# 关键状态变量（权威来源）：
+#   is_hostile — 本文件是权威
+#   is_dying   — 本文件是权威
+#   can_shoot  — 本文件仲裁（位掩码），子类只读，禁止直接赋值
+#
+# 已知耦合点：
+#   - EnemyBase._physics_process 包含基本的追踪+射击逻辑，
+#     但 ChaseEnemy 类型的敌人完全不走它（被子类 _chase_update 替代）
+#   - take_damage 被子类重写，修改时注意子类是否调用了 super()
+#   - 新增致盲/冰冻等机制时，在 ShootLock 中加新位即可，不动其他代码
+# ============================================================
 extends CharacterBody2D
 
 @export var max_health: int = 100
@@ -43,8 +71,22 @@ extends CharacterBody2D
 @export var throwable_cooldown: float = 10.0
 @export var throwable_chance: float = 0.3
 
+enum ShootLock {
+	STUNNED = 1,
+	RELOADING = 2,
+	FIRING = 4,
+	HIT_STUNNED = 8,
+	DASHING = 16,
+	DYING = 32,
+}
+
 var health: int = max_health
-var can_shoot: bool = true
+var shoot_ctrl: ShootController
+var _can_shoot_bits: int = 0
+var can_shoot: bool:
+	get: return _can_shoot_bits == 0
+	set(value): pass
+
 var target: Node2D = null
 var is_dying: bool = false
 var is_stunned: bool = false
@@ -65,16 +107,16 @@ var _hit_player: AudioStreamPlayer2D
 var _death_player: AudioStreamPlayer2D
 var _stun_timer: Timer
 var _last_attacker_pos: Vector2 = Vector2.ZERO
-var _windup_remaining: float = 0.0
-var _windup_active: bool = false
 var _next_hit_is_head: bool = false
 var _is_dashing: bool = false
 var _dash_dir: Vector2 = Vector2.ZERO
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
-var burst_remaining: int = 0
-var burst_timer: float = 0.0
-var fire_timer: float = 0.0
+var _original_detect_range: float = 0.0
+var _in_smoke: bool = false
+var _smoke_count: int = 0
+var _shot_from_smoke: bool = false
+var _debug_timer: float = 0.0
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -105,12 +147,29 @@ var _death_sounds: Array = [
 
 signal enemy_died()
 
+func _lock_shoot(lock: int):
+	_can_shoot_bits |= lock
+
+func _unlock_shoot(lock: int):
+	_can_shoot_bits &= ~lock
+
 func _ready() -> void:
 	add_to_group(faction)
 	add_to_group("enemies")
 	collision_mask = 1 | 4
 	LockOnManager.register_enemy(self)
 	shoot_timer.wait_time = shoot_interval
+
+	# 射击控制器
+	shoot_ctrl = ShootController.new()
+	shoot_ctrl.fire_rate = shoot_interval
+	shoot_ctrl.burst_chance = burst_chance
+	shoot_ctrl.burst_count_min = burst_count_min
+	shoot_ctrl.burst_count_max = burst_count_max
+	shoot_ctrl.burst_fire_rate = burst_fire_rate
+	shoot_ctrl.attack_windup = attack_windup
+	shoot_ctrl.stun_ended.connect(_on_stun_ended)
+	add_child(shoot_ctrl)
 
 	var bp: GPUParticles2D = blood_particles_scene.instantiate()
 	bp.name = "BloodParticles"
@@ -201,7 +260,6 @@ func _ready() -> void:
 		if has_node("HurtBox"):
 			$HurtBox.area_entered.connect(_on_hurtbox_hit)
 
-	can_shoot = true
 	is_hostile = true
 
 func _on_headbox_hit(_area: Area2D) -> void:
@@ -212,8 +270,18 @@ func _on_hurtbox_hit(_area: Area2D) -> void:
 
 func _on_stun_end() -> void:
 	is_stunned = false
+	_unlock_shoot(ShootLock.HIT_STUNNED)
 
-func _process(_delta: float) -> void:
+func _on_stun_ended() -> void:
+	_unlock_shoot(ShootLock.STUNNED)
+	print("[EnemyBase] 致盲结束: ", name)
+
+func _process(delta: float) -> void:
+	_debug_timer += delta
+	if _debug_timer > 3.0:
+		_debug_timer = 0.0
+		print("[视野] ", name, " 当前 detect_range=", detect_range, " smoke_count=", _smoke_count, " original=", _original_detect_range)
+
 	if is_dying or is_hostile:
 		if _name_label:
 			_name_label.hide()
@@ -275,14 +343,14 @@ func _physics_process(delta: float) -> void:
 	elif dist <= shoot_range and can_shoot and can_see:
 		velocity = Vector2.ZERO
 		move_and_slide()
-		if not _windup_active:
-			_windup_active = true
-			_windup_remaining = attack_windup
-		if _windup_remaining > 0.0:
-			_windup_remaining -= get_physics_process_delta_time()
+		if not shoot_ctrl.windup_active:
+			shoot_ctrl.windup_active = true
+			shoot_ctrl.windup_remaining = attack_windup
+		if shoot_ctrl.windup_remaining > 0.0:
+			shoot_ctrl.windup_remaining -= get_physics_process_delta_time()
 			anim.play_idle()
 		else:
-			_windup_active = false
+			shoot_ctrl.windup_active = false
 			anim.play_shoot(dir)
 			_shoot()
 	elif dist <= shoot_range and not can_see:
@@ -345,7 +413,7 @@ func _find_target() -> void:
 	target = nearest_target
 
 func _shoot() -> void:
-	can_shoot = false
+	_lock_shoot(ShootLock.FIRING)
 	_ammo -= 1
 	var bullet: Area2D = bullet_scene.instantiate()
 	bullet.position = muzzle_marker.global_position
@@ -390,7 +458,7 @@ func _shoot() -> void:
 	else:
 		shoot_timer.start()
 		await shoot_timer.timeout
-		can_shoot = true
+		_unlock_shoot(ShootLock.FIRING)
 
 func _broadcast_gunshot(origin: Vector2) -> void:
 	SoundManager.emit_sound(origin, 800.0)
@@ -433,6 +501,7 @@ func _on_shot_missed() -> void:
 	_charge_frames = 30
 
 func _start_reload() -> void:
+	_lock_shoot(ShootLock.RELOADING)
 	_reloading = true
 	var dir = (target.global_position - global_position).normalized() if target else Vector2(1, 0)
 	AudioManager.play(reload_sound, global_position, 6.0)
@@ -440,7 +509,7 @@ func _start_reload() -> void:
 	await get_tree().create_timer(1.0).timeout
 	_ammo = 7
 	_reloading = false
-	can_shoot = true
+	_unlock_shoot(ShootLock.RELOADING)
 
 func interact() -> void:
 	if is_dying or is_hostile:
@@ -468,8 +537,13 @@ func _on_dialogue_finished() -> void:
 func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	if is_dying or _invincible:
 		return
-	can_shoot = true
 	is_hostile = true
+
+	# 被烟雾中的玩家攻击 → 允许还击
+	if not _in_smoke:
+		var player = get_tree().get_first_node_in_group("player")
+		if player and player.has_meta("smoke_count") and player.get_meta("smoke_count") > 0:
+			_shot_from_smoke = true
 
 	# 护甲减伤
 	var actual: int = amount
@@ -507,8 +581,9 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 		tw.tween_property(self, "global_position", target_pos, 0.08)
 		velocity = Vector2.ZERO
 		is_stunned = true
-		_windup_active = false
-		_windup_remaining = 0.0
+		_lock_shoot(ShootLock.HIT_STUNNED)
+		shoot_ctrl.windup_active = false
+		shoot_ctrl.windup_remaining = 0.0
 		_stun_timer.start(hit_stun_duration)
 
 	$BloodParticles.spray(kb_dir if kb_dir != Vector2.ZERO else Vector2(1, 0))
@@ -542,6 +617,7 @@ func _process_dash(delta: float) -> void:
 		_invincible = false
 		velocity = Vector2.ZERO
 		_dash_cooldown_timer = dash_cooldown
+		_unlock_shoot(ShootLock.DASHING)
 	else:
 		velocity = _dash_dir * move_speed * dash_speed_mult
 		move_and_slide()
@@ -552,8 +628,9 @@ func _start_dash(attacker_pos: Vector2) -> void:
 	_is_dashing = true
 	_invincible = true
 	is_stunned = false
-	_windup_active = false
-	_windup_remaining = 0.0
+	_lock_shoot(ShootLock.DASHING)
+	shoot_ctrl.windup_active = false
+	shoot_ctrl.windup_remaining = 0.0
 
 	var dir: Vector2 = Vector2.RIGHT
 	if attacker_pos != Vector2.ZERO:
@@ -600,6 +677,7 @@ func _do_roll(dir: Vector2) -> void:
 	_invincible = false
 
 func die() -> void:
+	_lock_shoot(ShootLock.DYING)
 	is_dying = true
 	var death_sfx = _death_sounds[randi() % _death_sounds.size()]
 	_death_player.stream = death_sfx
@@ -730,6 +808,30 @@ func _spawn_environment_blood() -> void:
 
 
 # ========== 投掷物 ==========
+
+func set_detect_range(r: float):
+	if _smoke_count == 0:
+		_original_detect_range = detect_range
+	_smoke_count += 1
+	detect_range = r
+	_in_smoke = true
+	_shot_from_smoke = false
+	print("[视野] ", name, " detect_range: ", _original_detect_range, " → ", r, " count=", _smoke_count)
+
+func reset_detect_range():
+	_smoke_count -= 1
+	print("[视野] ", name, " detect_range: ", detect_range, " → ", _original_detect_range, " count=", _smoke_count)
+	if _smoke_count <= 0:
+		_smoke_count = 0
+		_in_smoke = false
+		detect_range = _original_detect_range
+
+func stun(duration: float):
+	shoot_ctrl.stun(duration)
+	_lock_shoot(ShootLock.STUNNED)
+	shoot_timer.stop()
+	_reloading = false
+	print("[EnemyBase] 被致盲: ", name, " duration=", duration)
 
 func _throw_grenade() -> void:
 	var scene = throwable_scene

@@ -39,6 +39,30 @@ Player/Enemy CharacterBody2D 只与 world(1) 碰撞。Bullet mask=55 检测 worl
 - **关键系统集中控制、状态切换原子化**：如果一个系统的状态被多个脚本分散控制（如多个文件都在调用 `Input.set_mouse_mode`），必须重构为集中控制。提供统一的入口方法（如 `enter_ui_mode()` / `enter_game_mode()`），禁止外部直接操作内部状态。状态切换函数必须一次性完成所有相关操作（如同时处理准心可见性、系统光标模式、计时器状态），不允许出现"A改了但 B 没改"的中间态。反面案例：准心显示/隐藏经历了 10+ 轮修补仍未解决，根因是 Crosshair/Player/InventoryUI/LootPanel/PauseMenu/DeathScreen 六个文件各自独立操作光标和准心状态。
 - **Bug 修复上限**：如果同一类 Bug 连续修复超过两次仍未解决，说明旧架构已无法支撑，应果断重写而非继续修补。反面案例：准心首次点击逻辑用补丁改了六轮，最终全量重写为 30 行极简状态机才解决。
 
+## 脚本注释规则（铁律）
+- 每个 `.gd` 文件最开头必须有注释块，说明：
+  1. 脚本用途（一句话）
+  2. 职责边界（管什么、不管什么）
+  3. 继承关系（父类是谁、是否有子类）
+  4. 关键状态变量的权威来源
+  5. 已知耦合点（哪些函数被子类重写，修改时需要注意什么）
+- 修改任何脚本前，**必须先用 Read 工具读取文件顶部的注释块**，理解脚本职责后再动手。
+- 如果某个 Bug 反复修复超过 2 次仍未解决，**先读父子类的注释头**，确认职责分工。
+- 新创建脚本时，**必须同时写好注释头**。
+
+## 架构速查规则（铁律）
+- 每次开始修改代码前，**必须先读取 `res://docs/PROJECT_QUICK_REFERENCE.md`**，理解各脚本的职责分工和耦合关系。
+- 如果某脚本开头有 `# ============================================================` 注释块，必须先读取该注释块，确认职责边界后再修改。
+- 如果某个 Bug 反复修复超过 2 次仍未解决，**先读速查表**，确认是否改错了文件。
+- 新创建脚本时，必须同时：
+  1. 写好标准化注释头（用途/职责/继承/注意事项）
+  2. 更新速查表，追加一行
+
+## 跨层机制开发规则（铁律）
+- 涉及视觉/逻辑/AI三层的机制（如烟雾弹、闪光弹、燃烧瓶），**先在AI层写好完整的决策条件，再补其他层**，而不是反过来。
+- 不要用一个变量管两种含义（如detect_range同时管巡逻发现距离和烟雾视野）。如果语义不同，用独立变量或明确注释。
+- 信号+await组合在节点生命周期边界会丢，跨生命周期的等待用场景级Timer或独立节点管理。
+
 ## 全局缩进规则
 
 - **GDScript**：1 个制表符（tab）缩进，禁止空格
@@ -68,12 +92,14 @@ Player/Enemy CharacterBody2D 只与 world(1) 碰撞。Bullet mask=55 检测 worl
 | `DialogueBubble` | `src/dialogue/DialogueBubble.gd` |
 | `WeaponBase` | `src/weapons/WeaponBase.gd` |
 | `ItemData` | `src/inventory/ItemData.gd` |
+| `ShootController` | `src/enemies/components/ShootController.gd` |
 
 ### 自定义枚举
 | 外部访问方式 | 文件 |
 |-------------|------|
 | `TimeManager.TimeOfDay.MORNING / .NOON / .EVENING` | `src/level/TimeManager.gd` |
 | `ItemData.ItemType.WEAPON / .AMMO / .CONSUMABLE / .KEY_ITEM / .ARMOR` | `src/inventory/ItemData.gd` |
+| `EnemyBase.ShootLock.STUNNED / .RELOADING / .FIRING / .HIT_STUNNED / .DASHING / .DYING` | `src/enemies/EnemyBase.gd` |
 
 ### 关键常量
 | 常量 | 值 | 文件 |
@@ -119,6 +145,15 @@ Autoload: GameState / TimeManager / SaveManager / AudioManager / SoundManager / 
 声音事件: SoundManager.emit_sound → sound_heard 信号 → 敌人连锁反应
 2.5D 场景: street_bc.tscn (y_sort_enabled=true 自动深度排序)
 ```
+
+## 敌人架构速查
+- EnemyBase.gd：受击/死亡/掉落/射击执行/换弹/状态仲裁（ShootLock 位掩码）
+- ChaseEnemy.gd：AI状态机（巡逻/调查/追击/返回）+ 卡死脱困
+- can_shoot 是只读属性，由 EnemyBase 的 ShootLock 位掩码仲裁
+- 致盲 → stun() → ShootLock.STUNNED → can_shoot 自动变 false
+- 新增锁定机制 → 在 ShootLock 枚举中加新位，不动其他代码
+- EnemyBase._physics_process 包含基础追踪+射击逻辑，但 ChaseEnemy 类型敌人不走它（被子类 _chase_update 替代）
+- 修改敌人行为前先读 `src/enemies/EnemyBase.gd` 和 `src/enemies/ChaseEnemy.gd` 顶部的注释头
 
 ## 文件结构
 

@@ -1,11 +1,47 @@
-﻿# src/player/Player.gd
+﻿# ============================================================
+# Player.gd — 主角控制脚本
+#
+# 职责（本文件管什么）：
+#   - 移动（WASD + 冲刺）
+#   - 射击（左键开火，配合 Crosshair.gd 的首次显示逻辑）
+#   - 换弹（R键，圆形进度条显示）
+#   - 投掷物（双击装备→左键捏瞬爆→松手投出，抛物线预瞄）
+#   - 装备管理（头盔/防弹衣/武器/投掷物的装备和卸下）
+#   - 背包管理（物品拾取、使用、丢弃、数量变更）
+#   - 受伤/死亡（分部位护甲减伤、无敌帧、死亡界面）
+#   - 场景切换存档（配合 GameState.gd）
+#
+# 不负责（交给其他脚本）：
+#   - 准心显示 → Crosshair.gd
+#   - 枪口火焰/枪线 → GunFX.gd
+#   - 武器射击执行 → WeaponBase / Pistol / AK / M4 / Shotgun
+#   - 动画播放 → AnimationController.gd
+#   - 投掷物机制（伤害/致盲等） → ThrowableMechanics.gd
+#
+# 继承关系：
+#   父类：CharacterBody2D
+#   子类：无
+#
+# 关键状态变量（本文件是权威来源）：
+#   equipment — 当前装备的物品（helmet/weapon/vest/throwable）
+#   is_dead — 是否死亡
+#   _is_holding_grenade — 是否正在捏瞬爆
+#   _is_aiming_throw — 是否在投掷预瞄状态
+#
+# ⚠️ 修改注意事项：
+#   - 投掷物逻辑集中在 _start_cooking / _throw_cooked / _throw_at 三个函数
+#   - 背包物品使用在 _use_item 中，按 ItemType 分支处理
+#   - 护甲减伤在 take_damage 中，分 head 和 body 两路计算
+#   - 武器拾取/卸下在 pickup_weapon / _unequip 中
+#   - 修改任何物品相关逻辑时，注意同步更新 GameState 的存档字段
+# ============================================================
 extends CharacterBody2D
 
 var faction: String = "faction_player"
 
 @export var move_speed: float = 200.0
 @export var sprint_multiplier: float = 1.5
-@export var max_health: int = 100
+@export var max_health: int = 10000
 @export var invincible_time: float = 0.5
 @export var muzzle_distance: float = 28.0
 

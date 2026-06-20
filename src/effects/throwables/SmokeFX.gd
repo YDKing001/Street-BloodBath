@@ -3,6 +3,9 @@ extends Node2D
 
 func _ready() -> void:
 	var snd := AudioStreamPlayer2D.new()
+	var mech = load("res://src/effects/throwables/ThrowableMechanics.gd").new()
+	mech.setup("smoke", global_position, 0.0, self)
+	add_child(mech)
 	snd.stream = load("res://assets/sound_effect/smoke.mp3")
 	snd.global_position = global_position
 	snd.volume_db = 3.0
@@ -33,7 +36,15 @@ func _ready() -> void:
 
 	# 等所有粒子膨胀完成（最后一波需要完整的8秒）
 	await get_tree().create_timer(8.0).timeout
+
+	# 渐隐：所有烟雾粒子 2 秒内淡出
 	for puff: Sprite2D in puffs:
 		if is_instance_valid(puff):
-			puff.queue_free()
-	queue_free()
+			var tw_fade := puff.create_tween()
+			tw_fade.tween_property(puff, "modulate:a", 0.0, 2.0)
+			tw_fade.tween_callback(puff.queue_free)
+
+	# 自身渐隐后移除
+	var tw_self := create_tween()
+	tw_self.tween_property(self, "modulate:a", 0.0, 2.0)
+	tw_self.tween_callback(queue_free)

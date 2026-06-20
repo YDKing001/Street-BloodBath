@@ -3,14 +3,13 @@ extends Node2D
 
 @export var explosion_radius: float = 200.0
 
-var _stunned_enemies: Array = []
-
-
 func _ready() -> void:
+	var mech = load("res://src/effects/throwables/ThrowableMechanics.gd").new()
+	mech.setup("flash", global_position, 200.0, self)
+	add_child(mech)
 	print("[FlashFX] _ready STARTED at ", global_position)
 	_play_sound()
 	_area_flash()
-	_stun_enemies()
 	_check_player()
 	await get_tree().create_timer(3.0)
 	queue_free()
@@ -49,26 +48,6 @@ func _area_flash() -> void:
 	tw.set_ease(Tween.EASE_OUT)
 	tw.tween_property(flash, "modulate:a", 0.0, 1.2)
 	tw.tween_callback(flash.queue_free)
-
-
-func _stun_enemies() -> void:
-	var space_state := get_world_2d().direct_space_state
-	var shape := CircleShape2D.new()
-	shape.radius = explosion_radius
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, global_position)
-	query.collision_mask = 4
-	var results := space_state.intersect_shape(query)
-	for result in results:
-		var target = result.get("collider")
-		if target and target.has_method("take_damage") and not target.is_in_group("player"):
-			target.set("can_shoot", false)
-			_stunned_enemies.append(target)
-	await get_tree().create_timer(3.0)
-	for enemy in _stunned_enemies:
-		if is_instance_valid(enemy):
-			enemy.set("can_shoot", true)
 
 
 func _check_player() -> void:

@@ -14,7 +14,9 @@ func _ready() -> void:
 	_center_flash()
 	_shake_camera()
 	_play_sound()
-	_apply_damage()
+	var mech = load("res://src/effects/throwables/ThrowableMechanics.gd").new()
+	mech.setup("frag", global_position, 300.0, self)
+	add_child(mech)
 	await get_tree().create_timer(1.2)
 	queue_free()
 
@@ -109,23 +111,6 @@ func _play_sound() -> void:
 	snd.play()
 	snd.finished.connect(snd.queue_free)
 
-
-func _apply_damage() -> void:
-	var space_state := get_world_2d().direct_space_state
-	var shape := CircleShape2D.new()
-	shape.radius = explosion_radius
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, global_position)
-	query.collision_mask = 2 | 4
-	var results := space_state.intersect_shape(query)
-	for result in results:
-		var target = result.get("collider")
-		if target and target.has_method("take_damage"):
-			var dist := global_position.distance_to(target.global_position)
-			var falloff := 1.0 - (dist / explosion_radius)
-			if falloff > 0.0:
-				target.take_damage(int(damage * falloff), global_position, 16.0)
 
 
 func _fire_gradient() -> GradientTexture1D:
