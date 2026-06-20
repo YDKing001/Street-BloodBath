@@ -2149,6 +2149,26 @@ metal deck visible, handgrip bars around the perimeter seen from above
 ```
 1024x1040 pixel art sprite sheet, 1x1 grid, single vehicle,
 top-down 2D pixel art car sprite, facing left, side panel main surface,
+1970s American armored cash transport truck, Brinks-style,
+white body, blue front bumper, blue winged eagle logo on the side,
+solid magenta background (RGB 255,0,255), NES limited palette,
+clean hard pixel edges, flat shading, retro video game asset,
+small bulletproof side windows, vintage amber beacon on thin roof strip,
+front hood foreshortened on left, rear doors on right,
+thick dark tires along bottom.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，1×1网格，单帧整车，2D俯视角像素车精灵，车头朝左，侧面为主体，1970年代美国装甲运钞车Brinks风格，白色车身，蓝色前保险杠，侧面蓝色飞鹰标志，品红纯色背景(RGB 255,0,255)，NES红白机配色，硬像素边缘，平面着色，复古游戏物件，小型防弹侧窗，顶部细条车顶带复古琥珀色警灯，左侧引擎盖透视缩短，右侧后门，底部厚轮胎。
+
+---
+
+## 马克卡车（单帧物件，品红背景）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 1x1 grid, single vehicle,
+top-down 2D pixel art car sprite, facing left, side panel main surface,
 1970s Mack R Series American classic semi-truck, white cab with black front grille,
 chrome bulldog hood ornament, tall vertical exhaust stack,
 attached white cargo trailer with red logo,
