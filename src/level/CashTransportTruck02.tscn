@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://c0n5nvufmpk32"]
+
+[ext_resource type="Script" uid="uid://cjla33qerrfjy" path="res://src/level/TrafficCar.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://7el1nekxsm84" path="res://pixel sprite/vehicle/cash_transport_truck02.png" id="2_tex"]
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="3_ttct1"]
+
+[sub_resource type="RectangleShape2D" id="ColliderRect"]
+size = Vector2(250, 81)
+
+[node name="CashTransportTruck02" type="CharacterBody2D" unique_id=1304649757]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=892152751]
+position = Vector2(-0.5, -11.5)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=55599003]
+position = Vector2(-0.5, 2)
+shape = SubResource("ColliderRect")
+
+[node name="DropShadow" parent="." unique_id=46838824 instance=ExtResource("3_ttct1")]
+position = Vector2(-0.49999997, -11.499999)
+scale = Vector2(0.99999994, 0.99999994)
+shadow_width = 240
+shadow_height = 60
+shadow_alpha = 0.8
+y_offset = 50.0

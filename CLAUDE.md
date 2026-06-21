@@ -39,6 +39,7 @@ Player/Enemy CharacterBody2D 只与 world(1) 碰撞。Bullet mask=55 检测 worl
 - **关键系统集中控制、状态切换原子化**：如果一个系统的状态被多个脚本分散控制（如多个文件都在调用 `Input.set_mouse_mode`），必须重构为集中控制。提供统一的入口方法（如 `enter_ui_mode()` / `enter_game_mode()`），禁止外部直接操作内部状态。状态切换函数必须一次性完成所有相关操作（如同时处理准心可见性、系统光标模式、计时器状态），不允许出现"A改了但 B 没改"的中间态。反面案例：准心显示/隐藏经历了 10+ 轮修补仍未解决，根因是 Crosshair/Player/InventoryUI/LootPanel/PauseMenu/DeathScreen 六个文件各自独立操作光标和准心状态。
 - **Bug 修复上限**：如果同一类 Bug 连续修复超过两次仍未解决，说明旧架构已无法支撑，应果断重写而非继续修补。反面案例：准心首次点击逻辑用补丁改了六轮，最终全量重写为 30 行极简状态机才解决。
 - **遍历子节点不依赖顺序**：遍历 `get_children()` 找特定节点时，不要用 `get_child(0)` 或 `break` 取第一个。用节点名称、类型、`resource_path != ""` 等属性来区分。反面案例：`_spawn_wreckage` 用 `break` 取第一个 Sprite2D，TrafficCar 第一个是车辆贴图（正常），Cover_police 第一个是 DropShadow（影子当残骸，修了 N 轮才发现）。
+- **车辆生成 margin 参考值**：TrafficManager._spawn_car 中 `spawn_x = cam_x ± half_w ± margin`。普通车/运钞车 `margin=200`，马克卡车 `margin=400`。遇到"某类型不生成"：先用强制生成（`cam_x ± 400`）验证贴图和 setup 正常，再调整 margin——太大不进视野、太小突然弹出。
 
 ## 脚本注释规则（铁律）
 - 每个 `.gd` 文件最开头必须有注释块，说明：

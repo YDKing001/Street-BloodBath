@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://bq2yl8jrl5co5" path="res://src/level/InteriorEntrance.gd" id="3_i6iy6"]
 
 [sub_resource type="RectangleShape2D" id="BaseShape"]
-size = Vector2(647, 68)
+size = Vector2(647, 131)
 
 [sub_resource type="RectangleShape2D" id="MidShape"]
 size = Vector2(649, 417.75)
@@ -17,15 +17,15 @@ size = Vector2(856, 453)
 size = Vector2(80, 152.5)
 
 [node name="ArmShop" type="StaticBody2D" unique_id=1803721209 groups=["cover"]]
+z_index = -50
 collision_layer = 17
 collision_mask = 0
-z_index = -50
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=808809595]
 texture = ExtResource("1_tdkdl")
 
 [node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=88434415]
-position = Vector2(1.5, 227)
+position = Vector2(1.5, 195.5)
 shape = SubResource("BaseShape")
 
 [node name="MidBody" type="StaticBody2D" parent="." unique_id=1711068725 groups=["cover"]]
@@ -54,6 +54,7 @@ position = Vector2(1, 187.25)
 shape = SubResource("EnterShape")
 
 [node name="Label" type="Label" parent="EnterTrigger" unique_id=2132388252]
+z_index = 10
 offset_left = -134.0
 offset_top = 159.0
 offset_right = -57.0
@@ -61,5 +62,4 @@ offset_bottom = 179.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 14
 text = "进入枪店 (E)"
-z_index = 10
 horizontal_alignment = 1

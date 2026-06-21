@@ -2,7 +2,7 @@
 extends Node2D
 
 # 车道
-@export var lane_y: Array[float] = [570.0, 630.0, 720.0]
+@export var lane_y: Array[float] = [850.0, 920.0, 1060.0]
 @export var lane_dir: Array[int] = [0, -1, 1]
 # 车流
 @export var min_interval: float = 1.5
@@ -80,6 +80,9 @@ func _setup_car_defs() -> void:
 		{ "type": "blue", "texture": load(base + "blue_car.png"), "speed_mul": 0.95 },
 		{ "type": "white", "texture": load(base + "while_car.png"), "speed_mul": 1.05 },
 		{ "type": "police", "texture": load(base + "police_car.png"), "speed_mul": 1.2 },
+		{ "type": "mack_truck", "texture": load(base + "mack_truck.png"), "speed_mul": 1.0 },
+		{ "type": "cash_transport_truck01", "texture": load(base + "cash_transport_truck01.png"), "speed_mul": 1.0 },
+		{ "type": "cash_transport_truck02", "texture": load(base + "cash_transport_truck02.png"), "speed_mul": 1.0 },
 	]
 
 
@@ -97,27 +100,56 @@ func _process(delta: float) -> void:
 
 
 func _spawn_car() -> void:
-	var def: Dictionary = _car_defs[randi() % _car_defs.size()]
-	var ln: int = randi_range(1, lane_y.size() - 1)
+	# 加权随机：20%概率出卡车
+	var def: Dictionary
+	var roll := randf()
+	if roll < 0.2:
+		var trucks: Array[Dictionary] = []
+		for d in _car_defs:
+			if d.type.begins_with("mack") or d.type.begins_with("cash"):
+				trucks.append(d)
+		def = trucks[randi() % trucks.size()]
+	else:
+		var normal: Array[Dictionary] = []
+		for d in _car_defs:
+			if not d.type.begins_with("mack") and not d.type.begins_with("cash"):
+				normal.append(d)
+		def = normal[randi() % normal.size()]
+
+	var is_truck: bool = def.type.begins_with("mack") or def.type.begins_with("cash")
+	var ln: int
+	if is_truck:
+		ln = 1 if randf() > 0.5 else 2
+	else:
+		ln = randi_range(1, lane_y.size() - 1)
 	var dir: int = lane_dir[ln] if ln < lane_dir.size() else 0
 
 	if _lane_blocked(ln, dir):
 		return
 	var spd: float = randf_range(min_speed, max_speed) * def.speed_mul
 
-	# 动态计算视野外生成点
 	var cam: Camera2D = get_viewport().get_camera_2d()
-	var half_w: float = _get_viewport_half_width()
-	var margin: float = 200.0
 	var cam_x: float = cam.global_position.x if cam else 688.0
-	var spawn_x: float = cam_x - half_w - margin if dir == 1 else cam_x + half_w + margin
+	var half_w: float = _get_viewport_half_width()
+	var spawn_x: float
+	var margin: float = 200.0
+	if def.type == "mack_truck":
+		margin = 400.0  # 马克卡车更长，但不能太远否则不进视野
+	spawn_x = cam_x - half_w - margin if dir == 1 else cam_x + half_w + margin
 	var z: int = ln
 
-	var car_tscn: PackedScene = load("res://src/level/TrafficCar.tscn")
+	var tscn_path: String = "res://src/level/TrafficCar.tscn"
+	if def.type == "mack_truck":
+		tscn_path = "res://src/level/MackTruck.tscn"
+	elif def.type == "cash_transport_truck01":
+		tscn_path = "res://src/level/CashTransportTruck01.tscn"
+	elif def.type == "cash_transport_truck02":
+		tscn_path = "res://src/level/CashTransportTruck02.tscn"
+	var car_tscn: PackedScene = load(tscn_path)
 	var car: CharacterBody2D = car_tscn.instantiate() as CharacterBody2D
 
 	get_tree().current_scene.add_child(car)
-	car.setup({
+	var car_data: Dictionary = {
 		"type": def.type,
 		"texture": def.texture,
 		"dir": dir,
@@ -133,14 +165,17 @@ func _spawn_car() -> void:
 		"stop_dist": min_stop_dist,
 		"dmg_per_spd": damage_per_speed,
 		"knock_per_spd": knockback_per_speed,
-		"collider_size": car_collider_size,
-		"collider_offset": car_collider_offset,
 		"headlight_offset": car_headlight_offset,
 		"headlight_scale": car_headlight_scale,
 		"park_y": lane_y[0] if lane_y.size() > 0 else float(ln),
 		"lane_change_spd": lane_change_speed,
 		"car_scale": car_scale,
-	})
+	}
+	# 普通车辆用固定碰撞体，卡车自适应贴图大小
+	if not is_truck:
+		car_data["collider_size"] = car_collider_size
+		car_data["collider_offset"] = car_collider_offset
+	car.setup(car_data)
 
 
 func _lane_blocked(ln: int, dir: int) -> bool:

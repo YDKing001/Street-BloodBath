@@ -122,7 +122,7 @@ func _physics_process(delta: float) -> void:
 				if _jam_timer <= 0.0:
 					_honk()
 					_jam_timer = 3.0
-				if not is_fleeing:
+				if not is_fleeing and not car_type.begins_with("mack") and not car_type.begins_with("cash"):
 					current_speed = 0.0
 			elif hit_body.has_method("take_damage") and current_speed > 20.0:
 				_apply_car_hit(hit_body)
@@ -150,6 +150,10 @@ func _physics_process(delta: float) -> void:
 			_target_y = 0.0
 			target_speed = cruise_speed
 
+	# 卡车锁定车道Y轴（碰撞之后强制拉回）
+	if _orig_y != 0.0 and (car_type.begins_with("mack") or car_type.begins_with("cash")):
+		position.y = _orig_y
+
 	# --- 视野外回收：动态获取摄像机范围，驶出后 queue_free ---
 	var cam: Camera2D = get_viewport().get_camera_2d()
 	if cam:
@@ -163,7 +167,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _apply_car_hit(hit_body: Node2D) -> void:
-	var dmg: int = int(current_speed * damage_per_spd)
+	var dmg_mult: float = 10.0 if car_type == "mack_truck" else 1.0
+	var dmg: int = int(current_speed * damage_per_spd * dmg_mult)
 	if dmg > 0:
 		hit_body.take_damage(dmg)
 	var knock: float = current_speed * knockback_per_spd
@@ -227,22 +232,27 @@ func setup(p_data: Dictionary) -> void:
 
 	var tex: Texture2D = p_data.texture
 	var sc: Vector2 = p_data.get("car_scale", Vector2(1.25, 1.25))
-	var sprite := Sprite2D.new()
-	sprite.texture = tex
-	sprite.scale = sc
-	sprite.centered = true
-	if direction == 1:
-		sprite.scale.x = -sc.x
-	add_child(sprite)
 
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	# 碰撞体尺寸跟随 Sprite2D 视觉大小，未指定 collider_size 时自动匹配
-	var visual_size := tex.get_size() * sc
-	rect.size = p_data.get("collider_size", visual_size)
-	shape.shape = rect
-	shape.position = p_data.get("collider_offset", Vector2.ZERO)
-	add_child(shape)
+	# 如果 tscn 自带 Sprite2D 则复用，否则动态创建
+	var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
+	if not sprite:
+		sprite = Sprite2D.new()
+		sprite.texture = tex
+		sprite.scale = sc
+		sprite.centered = true
+		add_child(sprite)
+	if direction == 1:
+		sprite.scale.x = -abs(sprite.scale.x)
+
+	# 如果 tscn 自带碰撞体则复用，否则动态创建
+	if not has_node("CollisionShape2D"):
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		var visual_size := tex.get_size() * sc
+		rect.size = p_data.get("collider_size", visual_size)
+		shape.shape = rect
+		shape.position = p_data.get("collider_offset", Vector2.ZERO)
+		add_child(shape)
 
 	var shadow_tscn: PackedScene = load("res://src/effects/DropShadow.tscn")
 	var shadow: Sprite2D = shadow_tscn.instantiate()
@@ -267,7 +277,15 @@ func setup(p_data: Dictionary) -> void:
 	global_position.x = p_data.get("spawn_x", -200.0 if direction == 1 else 1580.0)
 	global_position.y = p_data.y
 
-	if lane == 1 and randf() < 0.3:
+	# 卡车血量覆盖
+	if car_type.begins_with("mack") or car_type.begins_with("cash"):
+		max_hp = 500.0
+	hp = max_hp
+
+	# 卡车不进入停车逻辑
+	if car_type.begins_with("mack") or car_type.begins_with("cash"):
+		_want_park = false
+	elif lane == 1 and randf() < 0.3:
 		_want_park = true
 
 
@@ -362,6 +380,9 @@ func _explode():
 	collision_layer = 0
 	collision_mask = 0
 
+	# 卡车特效放大
+	var truck_scl: float = 2.0 if car_type.begins_with("mack") or car_type.begins_with("cash") else 1.0
+
 	# 隐藏车辆贴图
 	for child in get_children():
 		if child is Sprite2D:
@@ -384,8 +405,8 @@ func _explode():
 	var fmat := ParticleProcessMaterial.new()
 	fmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	fmat.spread = 0.0
-	fmat.scale_min = 0.6
-	fmat.scale_max = 0.8
+	fmat.scale_min = 0.6 * truck_scl
+	fmat.scale_max = 0.8 * truck_scl
 	fmat.color = Color(1, 0.5, 0.1)
 	fmat.gravity = Vector3.ZERO
 	fmat.initial_velocity_min = 0.0
@@ -398,19 +419,21 @@ func _explode():
 	var cloud_tex := load("res://assets/sprites/Special_effects/grey-blackSmokeCloud.png") as Texture2D
 	var cloud := Sprite2D.new()
 	cloud.texture = cloud_tex
-	cloud.global_position = global_position
+	cloud.global_position = global_position + Vector2(0, 50)
 	cloud.centered = true
 	cloud.offset = Vector2(0, -150)
 	cloud.z_index = 200
-	cloud.scale = Vector2(0.2, 0.2)
+	cloud.scale = Vector2(0.2, 0.2) * truck_scl
 	cloud.modulate = Color(0.4, 0.4, 0.4, 0.8)
 	get_tree().current_scene.add_child(cloud)
-	var ct := cloud.create_tween()
-	ct.set_parallel()
-	ct.tween_property(cloud, "scale", Vector2(1.5, 1.5), 3.0)
-	ct.tween_property(cloud, "modulate:a", 0.0, 3.0)
-	ct.set_parallel(false)
-	ct.tween_callback(cloud.queue_free)
+	# 膨胀动画
+	var st := cloud.create_tween()
+	st.tween_property(cloud, "scale", Vector2(1.5, 1.5) * truck_scl, 3.0)
+	# 1秒后开始淡出，2秒内消失
+	var ft := cloud.create_tween()
+	ft.tween_interval(2.0)
+	ft.tween_property(cloud, "modulate:a", 0.0, 2.0)
+	ft.tween_callback(cloud.queue_free)
 
 	# 音效
 	var snd := AudioStreamPlayer2D.new()
@@ -439,18 +462,19 @@ func _explode():
 		flame.texture = flame_tex
 		flame.global_position = global_position + Vector2(cos(angle) * r, sin(angle) * r)
 		flame.z_index = 50
-		flame.scale = Vector2(0.25, 0.25)
+		flame.scale = Vector2(0.25, 0.25) * truck_scl
 		flame.modulate = Color(1, 0.4, 0.1, 0.4)
 		get_tree().current_scene.add_child(flame)
 		flame_sprites.append(flame)
 
 		var tw := flame.create_tween()
 		tw.set_loops()
-		tw.tween_property(flame, "scale", Vector2(0.3, 0.35), randf_range(0.15, 0.3))
-		tw.tween_property(flame, "scale", Vector2(0.12, 0.18), randf_range(0.15, 0.3))
+		tw.tween_property(flame, "scale", Vector2(0.3, 0.35) * truck_scl, randf_range(0.15, 0.3))
+		tw.tween_property(flame, "scale", Vector2(0.12, 0.18) * truck_scl, randf_range(0.15, 0.3))
 
 	# 黑烟（复用共享方法）
 	var wreck_smoke: GPUParticles2D = _make_smoke_particles()
+	wreck_smoke.scale = Vector2(truck_scl, truck_scl)
 	get_tree().current_scene.add_child(wreck_smoke)
 	wreck_smoke.emitting = true
 

@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://2fle3kg48ovq"]
+
+[ext_resource type="Script" uid="uid://cjla33qerrfjy" path="res://src/level/TrafficCar.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://wglh8axgdngx" path="res://pixel sprite/vehicle/mack_truck.png" id="2_tex"]
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="3_ep3rg"]
+
+[sub_resource type="RectangleShape2D" id="ColliderRect"]
+size = Vector2(553, 106)
+
+[node name="MackTruck" type="CharacterBody2D" unique_id=644307341]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1083643448]
+position = Vector2(1, -24)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=901694658]
+position = Vector2(-2.5, 4)
+shape = SubResource("ColliderRect")
+
+[node name="DropShadow" parent="." unique_id=46838824 instance=ExtResource("3_ep3rg")]
+position = Vector2(0.99999994, -23.999998)
+scale = Vector2(0.99999994, 0.99999994)
+shadow_width = 600
+shadow_height = 60
+y_offset = 80.0

@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://f0ibj30u1736" path="res://src/level/TrafficManager.gd" id="10_traffic"]
 [ext_resource type="PackedScene" uid="uid://dtib6853bu48b" path="res://src/level/Cover_police.tscn" id="11_2wk35"]
 [ext_resource type="Texture2D" uid="uid://lttndo23yvhh" path="res://assets/sprites/lightCar_UI.png" id="11_bkdun"]
-[ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/wupin/black_car.png" id="11_blackcar"]
+[ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/vehicle/black_car.png" id="11_blackcar"]
 [ext_resource type="Texture2D" uid="uid://bggip3kb74vkn" path="res://assets/sprites/light_UI.png" id="11_qr8gm"]
 [ext_resource type="Script" uid="uid://cyxgmf4jrvb5b" path="res://src/level/TimeSlider.gd" id="13_slider"]
 [ext_resource type="Script" uid="uid://bk2swe3wy6o8d" path="res://src/level/WindowLight.gd" id="14_light"]
@@ -114,7 +114,7 @@ collision_layer = 0
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BoundaryTop" unique_id=2053020600]
-position = Vector2(4096, -75)
+position = Vector2(4121, -158)
 shape = SubResource("WallShapeH")
 
 [node name="BoundaryBottom" type="StaticBody2D" parent="." unique_id=1304257897 groups=["boundary"]]
@@ -131,7 +131,7 @@ position = Vector2(9, 401)
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BuildingWall" unique_id=296901026]
-position = Vector2(4140.5, 239.75)
+position = Vector2(4140, 152)
 shape = SubResource("WallShapeH")
 
 [node name="ToStreetDay" type="Area2D" parent="." unique_id=2043763566]
@@ -160,30 +160,30 @@ text = "← 旧街区 (按E)"
 metadata/_edit_use_anchors_ = true
 
 [node name="Police01" parent="." unique_id=2026148464 instance=ExtResource("3_police")]
-position = Vector2(561, 804)
+position = Vector2(567, 744)
 
 [node name="Police03" parent="." unique_id=808094986 instance=ExtResource("3_police")]
-position = Vector2(1073, 823)
+position = Vector2(1063, 727)
 
 [node name="Police05" parent="." unique_id=1984264049 instance=ExtResource("3_police")]
-position = Vector2(1731, 868)
+position = Vector2(1712, 751)
 
 [node name="Police06" parent="." unique_id=298331210 instance=ExtResource("3_police")]
-position = Vector2(3936, 916)
+position = Vector2(3932, 794)
 
 [node name="Police08" parent="." unique_id=640637901 instance=ExtResource("3_police")]
-position = Vector2(7296, 882)
+position = Vector2(7296, 781)
 
 [node name="Police09" parent="." unique_id=779023446 instance=ExtResource("3_police")]
-position = Vector2(4672, 918)
+position = Vector2(4633, 815)
 
 [node name="Police07" parent="." unique_id=1347029975 instance=ExtResource("3_police")]
-position = Vector2(2637, 858)
+position = Vector2(2642, 752)
 
 [node name="Traffic" type="Node2D" parent="." unique_id=335898141]
 position = Vector2(9, 401)
 script = ExtResource("10_traffic")
-lane_y = Array[float]([950.0, 1020.0, 1090.0])
+lane_y = Array[float]([850.0, 930.0, 1060.0])
 max_speed = 300.0
 damage_per_speed = 0.5
 knockback_per_speed = 0.5
@@ -199,7 +199,7 @@ scale = Vector2(1.25, 1.25)
 texture = ExtResource("11_blackcar")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Traffic/TemplateCar" unique_id=854522814]
-position = Vector2(-5, 5.5)
+position = Vector2(-1, 6)
 shape = SubResource("CarCollider")
 disabled = true
 
@@ -229,7 +229,7 @@ pulse = true
 close_at_midnight = true
 
 [node name="shopLight3" type="PointLight2D" parent="." unique_id=977884010]
-position = Vector2(821, 760)
+position = Vector2(808, 654)
 scale = Vector2(2.351765, 1.5535941)
 texture = ExtResource("11_qr8gm")
 script = ExtResource("14_light")
@@ -238,7 +238,7 @@ close_at_midnight = true
 base_energy = 1.5
 
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
-position = Vector2(635, 879.00006)
+position = Vector2(721, 779)
 
 [node name="TimeTint" type="CanvasLayer" parent="." unique_id=1642057492]
 layer = 100
@@ -293,10 +293,10 @@ text = "—"
 metadata/_edit_use_anchors_ = true
 
 [node name="TrashCan" parent="." unique_id=1309999573 instance=ExtResource("19_da7y7")]
-position = Vector2(960, 859.00006)
+position = Vector2(1002.00006, 789)
 
 [node name="StreetLight1" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
-position = Vector2(189, 805)
+position = Vector2(221, 719)
 
 [node name="WindowLightTest4" type="PointLight2D" parent="StreetLight1" unique_id=1239738108]
 visible = false
@@ -309,7 +309,7 @@ script = ExtResource("14_light")
 pulse = true
 
 [node name="StreetLight2" parent="." unique_id=2016835238 instance=ExtResource("19_u6v82")]
-position = Vector2(1239, 798)
+position = Vector2(1237, 712)
 
 [node name="WindowLightTest5" type="PointLight2D" parent="StreetLight2" unique_id=1391051588]
 visible = false
@@ -322,7 +322,7 @@ script = ExtResource("14_light")
 pulse = true
 
 [node name="StreetLight3" parent="." unique_id=1752125565 instance=ExtResource("19_u6v82")]
-position = Vector2(2553, 805)
+position = Vector2(2550, 716)
 
 [node name="WindowLightTest5" type="PointLight2D" parent="StreetLight3" unique_id=1548627327]
 visible = false
@@ -335,69 +335,69 @@ script = ExtResource("14_light")
 pulse = true
 
 [node name="Police04" parent="." unique_id=49744051 instance=ExtResource("3_police")]
-position = Vector2(397, 897)
+position = Vector2(481, 788)
 
 [node name="WorldWeapon" parent="." unique_id=1459379158 instance=ExtResource("21_5h8n5")]
-position = Vector2(61, 821)
+position = Vector2(58, 758)
 
 [node name="WorldWeapon2" parent="." unique_id=520561851 instance=ExtResource("21_5h8n5")]
-position = Vector2(139, 823)
+position = Vector2(136, 755)
 weapon_resource = ExtResource("23_kfd00")
 
 [node name="AmmoCrate2" parent="." unique_id=256221781 instance=ExtResource("24_qg4qm")]
-position = Vector2(770, 885)
+position = Vector2(473, 744)
 
 [node name="AmmoCrate" parent="." unique_id=994818109 instance=ExtResource("24_qg4qm")]
-position = Vector2(235, 840)
+position = Vector2(354, 810)
 
 [node name="M4AmmoCrate" parent="." unique_id=1714817630 instance=ExtResource("25_c6ac8")]
-position = Vector2(319, 833)
+position = Vector2(389, 749)
 
 [node name="WorldWeapon_M4A1" parent="." unique_id=383646911 instance=ExtResource("26_n1kll")]
-position = Vector2(69, 958)
+position = Vector2(55, 838)
 
 [node name="ShotgunAmmoCrate" parent="." unique_id=1641175118 instance=ExtResource("26_ruhhy")]
-position = Vector2(396, 832)
+position = Vector2(644, 733)
 
 [node name="ShotgunAmmoCrate2" parent="." unique_id=1506657888 instance=ExtResource("26_ruhhy")]
-position = Vector2(278, 888)
+position = Vector2(325, 750)
 
 [node name="WorldWeapon_Shotgun" parent="." unique_id=238983616 instance=ExtResource("27_ruhhy")]
-position = Vector2(152, 958)
+position = Vector2(140, 845)
 
 [node name="Obj01" parent="." unique_id=112431258 instance=ExtResource("28_obj1")]
-position = Vector2(1596, 894)
+position = Vector2(1579, 789)
 
 [node name="Obj02" parent="." unique_id=1334502102 instance=ExtResource("29_obj2")]
-position = Vector2(851, 890)
+position = Vector2(897, 800)
 
 [node name="Obj03" parent="." unique_id=1863348192 instance=ExtResource("30_obj3")]
-position = Vector2(1407, 820)
+position = Vector2(1359, 784)
 
 [node name="Obj04" parent="." unique_id=403601210 instance=ExtResource("31_obj4")]
-position = Vector2(495, 930)
+position = Vector2(572, 805)
 
 [node name="Obj05" parent="." unique_id=938952518 instance=ExtResource("32_obj5")]
-position = Vector2(168, 781)
+position = Vector2(192, 699)
 
 [node name="Obj06" parent="." unique_id=1524493787 instance=ExtResource("33_obj6")]
-position = Vector2(2042, 758)
+position = Vector2(2014, 663)
 
 [node name="Obj07" parent="." unique_id=830470257 instance=ExtResource("34_obj7")]
-position = Vector2(485, 834)
+position = Vector2(1144, 782)
 material_type = "NM"
 
 [node name="Obj08" parent="." unique_id=1364607368 instance=ExtResource("35_obj8")]
 position = Vector2(627, 1674)
 
 [node name="Tree01" parent="." unique_id=1765899336 instance=ExtResource("36_8ffmy")]
-position = Vector2(2343, 725)
+position = Vector2(2356, 627)
 
 [node name="Tree02" parent="." unique_id=956307149 instance=ExtResource("36_8ffmy")]
-position = Vector2(4961, 751)
+position = Vector2(5004, 660)
 
 [node name="Tree04" parent="." unique_id=1996707344 instance=ExtResource("37_4ydmd")]
-position = Vector2(1453, 683)
+position = Vector2(1460, 549)
 
 [node name="TreeSpwaner01" type="Node2D" parent="." unique_id=1294507910]
 script = ExtResource("38_rmi4d")
@@ -420,7 +420,7 @@ tree_scene = ExtResource("39_61jgs")
 tree_positions = Array[Vector2]([Vector2(4500, 1350), Vector2(4800, 1350), Vector2(5100, 1350), Vector2(5400, 1350), Vector2(5700, 1350), Vector2(6000, 1350), Vector2(6300, 1350), Vector2(6700, 1350), Vector2(7000, 1350), Vector2(4500, 1800), Vector2(4800, 1800), Vector2(5100, 1800), Vector2(5400, 1800), Vector2(5700, 1800), Vector2(6000, 1800), Vector2(6300, 1800), Vector2(6700, 1800), Vector2(7000, 1800)])
 
 [node name="ArmShop" parent="." unique_id=1939116519 instance=ExtResource("40_61jgs")]
-position = Vector2(3312, 626)
+position = Vector2(3297, 533)
 
 [node name="Playground" parent="." unique_id=1642664830 instance=ExtResource("41_x3l3y")]
 position = Vector2(3762, 1448)
@@ -436,26 +436,26 @@ interior_scene = "res://scenes/interiors/police_station.tscn"
 entrance_label = "警察局 (按E)"
 
 [node name="Sprite2D" type="Sprite2D" parent="PoliceStationEntrance" unique_id=319953630]
-position = Vector2(4135, 831)
+position = Vector2(4199, 800)
 texture = ExtResource("44_762wc")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PoliceStationEntrance" unique_id=770604698]
-position = Vector2(4136, 868)
+position = Vector2(4226, 812)
 shape = SubResource("RectangleShape2D_t13nw")
 
 [node name="Label" type="Label" parent="PoliceStationEntrance" unique_id=409730081]
-offset_left = 4098.0
-offset_top = 824.0
-offset_right = 4186.0
-offset_bottom = 847.0
+offset_left = 4120.0
+offset_top = 761.0
+offset_right = 4208.0
+offset_bottom = 784.0
 text = "警察局 (按E)"
 
 [node name="PoliceSpawner" parent="PoliceStationEntrance" unique_id=1676213871 instance=ExtResource("45_t13nw")]
-position = Vector2(3972, 953)
+position = Vector2(3999, 1037)
 enemy_scene = ExtResource("46_t13nw")
 
 [node name="PoliceSpawner2" parent="PoliceStationEntrance" unique_id=1511686864 instance=ExtResource("45_t13nw")]
-position = Vector2(3738, 961)
+position = Vector2(3500, 1031)
 enemy_scene = ExtResource("47_ibl2p")
 
 [node name="PoliceSpawner3" parent="PoliceStationEntrance" unique_id=1222560716 instance=ExtResource("45_t13nw")]
@@ -474,11 +474,11 @@ interior_scene = "res://scenes/interiors/gang_den.tscn"
 entrance_label = "帮派巢穴 (按E)"
 
 [node name="Sprite2D" type="Sprite2D" parent="GangDenEntrance" unique_id=1324086643]
-position = Vector2(1805, 827)
+position = Vector2(1808, 761)
 texture = ExtResource("45_4jg5t")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GangDenEntrance" unique_id=307501001]
-position = Vector2(1803, 845)
+position = Vector2(1811, 749)
 shape = SubResource("RectangleShape2D_d0qmm")
 
 [node name="Label" type="Label" parent="GangDenEntrance" unique_id=1410056089]
@@ -489,14 +489,14 @@ offset_bottom = 815.0
 text = "帮派巢穴 (按E)"
 
 [node name="GangSpawner" parent="GangDenEntrance" unique_id=1615630586 instance=ExtResource("47_d0qmm")]
-position = Vector2(1803, 924)
+position = Vector2(1832, 823)
 
 [node name="GangSpawner2" parent="GangDenEntrance" unique_id=1592400772 instance=ExtResource("47_d0qmm")]
-position = Vector2(2082, 925)
+position = Vector2(2044, 779)
 enemy_scene = ExtResource("46_t13nw")
 
 [node name="WorldItem_BulletProofVest" parent="." unique_id=382948432 instance=ExtResource("51_xouxd")]
-position = Vector2(229, 923)
+position = Vector2(279, 763)
 
 [node name="WorldItem_WaterBottle" parent="." unique_id=706622819 instance=ExtResource("52_8jnyj")]
-position = Vector2(227, 1003)
+position = Vector2(275, 837)

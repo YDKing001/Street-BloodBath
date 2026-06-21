@@ -110,19 +110,19 @@ func _explode():
 	var cloud_tex := load("res://assets/sprites/Special_effects/grey-blackSmokeCloud.png") as Texture2D
 	var cloud := Sprite2D.new()
 	cloud.texture = cloud_tex
-	cloud.global_position = global_position
+	cloud.global_position = global_position + Vector2(0, 50)
 	cloud.centered = true
 	cloud.offset = Vector2(0, -150)
 	cloud.z_index = 200
 	cloud.scale = Vector2(0.2, 0.2)
 	cloud.modulate = Color(0.4, 0.4, 0.4, 0.8)
 	get_tree().current_scene.add_child(cloud)
-	var ct := cloud.create_tween()
-	ct.set_parallel()
-	ct.tween_property(cloud, "scale", Vector2(1.5, 1.5), 3.0)
-	ct.tween_property(cloud, "modulate:a", 0.0, 3.0)
-	ct.set_parallel(false)
-	ct.tween_callback(cloud.queue_free)
+	var st := cloud.create_tween()
+	st.tween_property(cloud, "scale", Vector2(1.5, 1.5), 3.0)
+	var ft := cloud.create_tween()
+	ft.tween_interval(2.0)
+	ft.tween_property(cloud, "modulate:a", 0.0, 2.0)
+	ft.tween_callback(cloud.queue_free)
 
 	# 音效
 	var snd := AudioStreamPlayer2D.new()
