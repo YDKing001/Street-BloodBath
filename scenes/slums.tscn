@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dwkq6n43iuyyc" path="res://src/player/Player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://cu3pb4v5o8p57" path="res://src/enemies/GangEnemy.tscn" id="2_enemy"]
 [ext_resource type="PackedScene" uid="uid://cvhfrlciqhrdh" path="res://src/enemies/PoliceEnemy.tscn" id="3_police"]
-[ext_resource type="PackedScene" uid="uid://dccwhpqlbcfvf" path="res://src/level/Cover.tscn" id="4_cover"]
+[ext_resource type="PackedScene" uid="uid://dccwhpqlbcfvf" path="res://src/level/Cover_black.tscn" id="4_cover"]
 [ext_resource type="PackedScene" uid="uid://dbxv1qq3jt6ei" path="res://src/ui/HUD.tscn" id="5_hud"]
 [ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="6_switch"]
 [ext_resource type="Texture2D" uid="uid://coipcteovucmi" path="res://assets/sprites/wall_v.png" id="7_wallv"]

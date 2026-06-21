@@ -2,6 +2,7 @@
 extends StaticBody2D
 
 @export var max_hp: float = 1000.0
+@export var smoke_tinted: bool = false
 var hp: float = max_hp
 var is_destroyed: bool = false
 var _damage_smoke: GPUParticles2D = null
@@ -27,20 +28,11 @@ func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, _knockback_
 func _make_smoke_particles() -> GPUParticles2D:
 	var p := GPUParticles2D.new()
 	p.amount = 15
-	p.lifetime = 3.0
+	p.lifetime = 6.0
 	p.one_shot = false
 	p.explosiveness = 0.0
 	p.z_index = 50
-	var smoke_img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	for y in 16:
-		for x in 16:
-			var dx := float(x) - 8.0
-			var dy := float(y) - 8.0
-			var d := sqrt(dx * dx + dy * dy)
-			if d < 6.0:
-				var a := (6.0 - d) / 6.0
-				smoke_img.set_pixel(x, y, Color(0.05, 0.05, 0.05, a))
-	p.texture = ImageTexture.create_from_image(smoke_img)
+	p.texture = load("res://assets/sprites/Special_effects/black_smoke.png")
 	var wsmat := ParticleProcessMaterial.new()
 	wsmat.gravity = Vector3.ZERO
 	wsmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
@@ -49,9 +41,12 @@ func _make_smoke_particles() -> GPUParticles2D:
 	wsmat.initial_velocity_min = 40.0
 	wsmat.initial_velocity_max = 80.0
 	wsmat.direction = Vector3(0, -1, 0)
-	wsmat.scale_min = 0.3
+	wsmat.scale_min = 0.1
 	wsmat.scale_max = 3.0
-	wsmat.color = Color(0.02, 0.02, 0.02, 0.6)
+	if smoke_tinted:
+		wsmat.color = Color(0.02, 0.02, 0.02, 0.6)
+	else:
+		wsmat.color = Color(1, 1, 1, 1)
 	var scale_curve := Curve.new()
 	scale_curve.add_point(Vector2(0, 0.3))
 	scale_curve.add_point(Vector2(1, 3.0))
@@ -59,9 +54,14 @@ func _make_smoke_particles() -> GPUParticles2D:
 	scale_tex.curve = scale_curve
 	wsmat.scale_curve = scale_tex
 	var alpha_grad := Gradient.new()
-	alpha_grad.add_point(0.0, Color(0.02, 0.02, 0.02, 0.6))
-	alpha_grad.add_point(0.5, Color(0.02, 0.02, 0.02, 0.3))
-	alpha_grad.add_point(1.0, Color(0.02, 0.02, 0.02, 0.0))
+	if smoke_tinted:
+		alpha_grad.add_point(0.0, Color(0.02, 0.02, 0.02, 0.6))
+		alpha_grad.add_point(0.8, Color(0.02, 0.02, 0.02, 0.5))
+		alpha_grad.add_point(1.0, Color(0.02, 0.02, 0.02, 0.0))
+	else:
+		alpha_grad.add_point(0.0, Color(1, 1, 1, 0.6))
+		alpha_grad.add_point(0.8, Color(1, 1, 1, 0.5))
+		alpha_grad.add_point(1.0, Color(1, 1, 1, 0.0))
 	var alpha_tex := GradientTexture1D.new()
 	alpha_tex.gradient = alpha_grad
 	wsmat.color_ramp = alpha_tex

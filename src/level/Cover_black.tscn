@@ -2,11 +2,13 @@
 
 [ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/vehicle/black_car.png" id="1_tex"]
 [ext_resource type="Script" uid="uid://lb3tu1g3y44p" path="res://src/level/CoverOcclusion.gd" id="2_occ"]
+[ext_resource type="Script" uid="uid://bgbbdinxrdkss" path="res://src/level/CoverDestructible.gd" id="3_destr"]
 
 [sub_resource type="RectangleShape2D" id="OcclusionRect"]
 size = Vector2(149.60002, 45)
 
 [node name="Cover" type="StaticBody2D" unique_id=1990912771 groups=["cover"]]
+script = ExtResource("3_destr")
 scale = Vector2(1.25, 1.25)
 collision_layer = 17
 collision_mask = 0

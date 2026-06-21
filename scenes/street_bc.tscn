@@ -50,8 +50,10 @@
 [ext_resource type="PackedScene" path="res://src/level/GangSpawner.tscn" id="47_d0qmm"]
 [ext_resource type="PackedScene" path="res://src/enemies/SWAT.tscn" id="47_ibl2p"]
 [ext_resource type="PackedScene" path="res://src/enemies/Mercenary.tscn" id="48_xouxd"]
+[ext_resource type="PackedScene" uid="uid://2fle3kg48ovq" path="res://src/level/MackTruck.tscn" id="49_h1w08"]
 [ext_resource type="PackedScene" uid="uid://bm3k5ji0tiuwt" path="res://src/level/WorldItem_BulletProofVest.tscn" id="51_xouxd"]
 [ext_resource type="PackedScene" uid="uid://d24k8wmpl0dfl" path="res://src/level/WorldItem_WaterBottle.tscn" id="52_8jnyj"]
+[ext_resource type="PackedScene" uid="uid://dccwhpqlbcfvf" path="res://src/level/Cover_black.tscn" id="53_h1w08"]
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
 size = Vector2(40, 2100)
@@ -238,7 +240,7 @@ close_at_midnight = true
 base_energy = 1.5
 
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
-position = Vector2(721, 779)
+position = Vector2(738.00006, 787)
 
 [node name="TimeTint" type="CanvasLayer" parent="." unique_id=1642057492]
 layer = 100
@@ -258,10 +260,10 @@ layer = 200
 script = ExtResource("13_slider")
 
 [node name="Panel" type="Panel" parent="TimeSlider" unique_id=1513421340]
-offset_left = 311.0
-offset_top = 21.0
-offset_right = 631.0
-offset_bottom = 31.0
+offset_left = 309.0
+offset_top = 4.0
+offset_right = 629.0
+offset_bottom = 14.0
 mouse_filter = 1
 metadata/_edit_use_anchors_ = true
 
@@ -293,7 +295,7 @@ text = "—"
 metadata/_edit_use_anchors_ = true
 
 [node name="TrashCan" parent="." unique_id=1309999573 instance=ExtResource("19_da7y7")]
-position = Vector2(1002.00006, 789)
+position = Vector2(1004.00006, 698.00006)
 
 [node name="StreetLight1" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
 position = Vector2(221, 719)
@@ -369,7 +371,7 @@ position = Vector2(140, 845)
 position = Vector2(1579, 789)
 
 [node name="Obj02" parent="." unique_id=1334502102 instance=ExtResource("29_obj2")]
-position = Vector2(897, 800)
+position = Vector2(420, 798)
 
 [node name="Obj03" parent="." unique_id=1863348192 instance=ExtResource("30_obj3")]
 position = Vector2(1359, 784)
@@ -500,3 +502,9 @@ position = Vector2(279, 763)
 
 [node name="WorldItem_WaterBottle" parent="." unique_id=706622819 instance=ExtResource("52_8jnyj")]
 position = Vector2(275, 837)
+
+[node name="Cover2" parent="." unique_id=524867843 instance=ExtResource("53_h1w08")]
+position = Vector2(965, 786.00006)
+
+[node name="MackTruck" parent="." unique_id=644307341 instance=ExtResource("49_h1w08")]
+position = Vector2(947, 1224)

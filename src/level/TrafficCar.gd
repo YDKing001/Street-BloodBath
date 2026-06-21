@@ -106,11 +106,12 @@ func _physics_process(delta: float) -> void:
 			_honk()
 			_jam_timer = randf_range(3.0, 8.0)
 
-	# --- 车道回正：所有状态平滑拉回 ---
-	var target_lane_y: float = _orig_y
-	if _target_y != 0.0:
-		target_lane_y = _target_y
-	position.y = move_toward(position.y, target_lane_y, _lane_change_spd * delta)
+	# --- 车道回正：所有状态平滑拉回（需 setup 初始化后才生效） ---
+	if _orig_y != 0.0:
+		var target_lane_y: float = _orig_y
+		if _target_y != 0.0:
+			target_lane_y = _target_y
+		position.y = move_toward(position.y, target_lane_y, _lane_change_spd * delta)
 
 	# --- 物理移动 + 碰撞检测 ---
 	if _hit_cooldown <= 0.0:
@@ -278,8 +279,12 @@ func setup(p_data: Dictionary) -> void:
 	global_position.y = p_data.y
 
 	# 卡车血量覆盖
-	if car_type.begins_with("mack") or car_type.begins_with("cash"):
+	if car_type == "mack_truck":
 		max_hp = 500.0
+	elif car_type == "cash_transport_truck01":
+		max_hp = 1000.0
+	elif car_type == "cash_transport_truck02":
+		max_hp = 10000.0
 	hp = max_hp
 
 	# 卡车不进入停车逻辑
@@ -474,6 +479,7 @@ func _explode():
 
 	# 黑烟（复用共享方法）
 	var wreck_smoke: GPUParticles2D = _make_smoke_particles()
+	wreck_smoke.global_position = global_position
 	wreck_smoke.scale = Vector2(truck_scl, truck_scl)
 	get_tree().current_scene.add_child(wreck_smoke)
 	wreck_smoke.emitting = true
@@ -508,20 +514,11 @@ func _spawn_wreckage():
 func _make_smoke_particles() -> GPUParticles2D:
 	var p := GPUParticles2D.new()
 	p.amount = 15
-	p.lifetime = 3.0
+	p.lifetime = 6.0
 	p.one_shot = false
 	p.explosiveness = 0.0
 	p.z_index = 50
-	var smoke_img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	for y in 16:
-		for x in 16:
-			var dx := float(x) - 8.0
-			var dy := float(y) - 8.0
-			var d := sqrt(dx * dx + dy * dy)
-			if d < 6.0:
-				var a := (6.0 - d) / 6.0
-				smoke_img.set_pixel(x, y, Color(0.05, 0.05, 0.05, a))
-	p.texture = ImageTexture.create_from_image(smoke_img)
+	p.texture = load("res://assets/sprites/Special_effects/black_smoke.png")
 	var mat := ParticleProcessMaterial.new()
 	mat.gravity = Vector3.ZERO
 	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
@@ -530,19 +527,19 @@ func _make_smoke_particles() -> GPUParticles2D:
 	mat.initial_velocity_min = 40.0
 	mat.initial_velocity_max = 80.0
 	mat.direction = Vector3(0, -1, 0)
-	mat.scale_min = 0.3
+	mat.scale_min = 0.1
 	mat.scale_max = 3.0
-	mat.color = Color(0.02, 0.02, 0.02, 0.6)
+	mat.color = Color(1, 1, 1, 1)
 	var scale_curve := Curve.new()
-	scale_curve.add_point(Vector2(0, 3.0))
-	scale_curve.add_point(Vector2(1, 6.0))
+	scale_curve.add_point(Vector2(0, 0.3))
+	scale_curve.add_point(Vector2(1, 3.0))
 	var scale_tex := CurveTexture.new()
 	scale_tex.curve = scale_curve
 	mat.scale_curve = scale_tex
 	var alpha_grad := Gradient.new()
-	alpha_grad.add_point(0.0, Color(0.02, 0.02, 0.02, 1.0))
-	alpha_grad.add_point(0.5, Color(0.02, 0.02, 0.02, 0.3))
-	alpha_grad.add_point(1.0, Color(0.02, 0.02, 0.02, 0.0))
+	alpha_grad.add_point(0.0, Color(1, 1, 1, 0.6))
+	alpha_grad.add_point(0.8, Color(1, 1, 1, 0.5))
+	alpha_grad.add_point(1.0, Color(1, 1, 1, 0.0))
 	var alpha_tex := GradientTexture1D.new()
 	alpha_tex.gradient = alpha_grad
 	mat.color_ramp = alpha_tex

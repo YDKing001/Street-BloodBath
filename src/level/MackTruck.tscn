@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="3_ep3rg"]
 
 [sub_resource type="RectangleShape2D" id="ColliderRect"]
-size = Vector2(553, 106)
+size = Vector2(553, 96)
 
 [node name="MackTruck" type="CharacterBody2D" unique_id=644307341]
 collision_layer = 16
@@ -17,7 +17,7 @@ position = Vector2(1, -24)
 texture = ExtResource("2_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=901694658]
-position = Vector2(-2.5, 4)
+position = Vector2(-2.5, 9)
 shape = SubResource("ColliderRect")
 
 [node name="DropShadow" parent="." unique_id=46838824 instance=ExtResource("3_ep3rg")]
