@@ -41,7 +41,7 @@ var faction: String = "faction_player"
 
 @export var move_speed: float = 200.0
 @export var sprint_multiplier: float = 1.5
-@export var max_health: int = 10000
+@export var max_health: int = 100
 @export var invincible_time: float = 0.5
 @export var muzzle_distance: float = 28.0
 
@@ -93,6 +93,30 @@ var _hold_start_time: float = 0.0
 var _hold_fuse_timer: float = 0.0
 var _hold_fuse_ui: Node = null
 var _current_fuse: float = 3.0
+
+# 体力系统
+@export var max_stamina: float = 100.0
+@export var stamina_drain_dash: float = 25.0
+@export var stamina_drain_sprint: float = 10.0
+@export var stamina_regen: float = 15.0
+var stamina: float = max_stamina
+
+# 闪避
+@export var dash_distance: float = 200.0
+@export var dash_duration: float = 0.2
+@export var dash_afterimage_count: int = 5
+@export var dash_afterimage_interval: float = 0.04
+@export var dash_ghost_alpha: float = 0.5
+@export var dash_player_alpha: float = 0.6
+var _is_dashing: bool = false
+var _dash_dir: Vector2 = Vector2.ZERO
+var _dash_timer: float = 0.0
+var _dash_start_pos: Vector2 = Vector2.ZERO
+
+# Shift按键状态
+var _shift_held: bool = false
+var _shift_press_time: float = 0.0
+const SHIFT_HOLD_THRESHOLD: float = 0.2
 
 @onready var anim: AnimationController = $AnimationController
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
@@ -239,9 +263,37 @@ func _physics_process(_delta: float) -> void:
 	if is_dead:
 		return
 
+	# Shift按住计时
+	if _shift_held:
+		_shift_press_time += _delta
+
+	# 奔跑消耗和体力恢复
+	if not _is_dashing:
+		if _is_in_combat():
+			if _shift_held and _shift_press_time >= SHIFT_HOLD_THRESHOLD:
+				stamina -= stamina_drain_sprint * _delta
+				if stamina <= 0:
+					stamina = 0
+			else:
+				stamina = min(stamina + stamina_regen * _delta, max_stamina)
+		else:
+			stamina = min(stamina + stamina_regen * 3.0 * _delta, max_stamina)
+
+	# 闪避中
+	if _is_dashing:
+		_dash_timer -= _delta
+		is_invincible = _dash_timer > dash_duration * 0.6
+		if _dash_timer <= 0:
+			_is_dashing = false
+			is_invincible = false
+			anim.sprite.modulate.a = 1.0
+		else:
+			global_position = _dash_start_pos + _dash_dir * dash_distance * (1.0 - _dash_timer / dash_duration)
+			return
+
 	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var speed: float = move_speed
-	if Input.is_action_pressed("sprint"):
+	if _shift_held and _shift_press_time >= SHIFT_HOLD_THRESHOLD and stamina > 0:
 		speed *= sprint_multiplier
 		anim.sprite.speed_scale = 1.5
 	else:
@@ -305,6 +357,15 @@ func _physics_process(_delta: float) -> void:
 		weapon.reload()
 
 
+func _is_in_combat() -> bool:
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+			continue
+		if enemy.get("is_hostile") and global_position.distance_to(enemy.global_position) < 500.0:
+			return true
+	return false
+
+
 func _ui_open() -> bool:
 	return get_tree().get_first_node_in_group("inventory_ui") != null or get_tree().get_first_node_in_group("container_ui") != null
 
@@ -312,6 +373,15 @@ func _ui_open() -> bool:
 func _input(event: InputEvent) -> void:
 	if is_dead:
 		return
+
+	if event.is_action_pressed("sprint"):
+		_shift_held = true
+		_shift_press_time = 0.0
+	if event.is_action_released("sprint"):
+		if _shift_held and _shift_press_time < SHIFT_HOLD_THRESHOLD:
+			_try_dash()
+		_shift_held = false
+
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
 		LockOnManager.try_toggle_lock(get_global_mouse_position())
 
@@ -1009,3 +1079,57 @@ func _update_throwable_hint() -> void:
 func _clear_throwable_hint() -> void:
 	if crosshair and crosshair.has_method("clear_throwable_hint"):
 		crosshair.clear_throwable_hint()
+
+
+func _try_dash():
+	if _is_dashing or is_dead:
+		return
+	if stamina < stamina_drain_dash:
+		return
+
+	stamina -= stamina_drain_dash
+
+	var input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if input_dir.length() > 0.1:
+		_dash_dir = input_dir.normalized()
+	else:
+		_dash_dir = _facing_to_vec(anim._facing_4dir)
+	_is_dashing = true
+	_dash_timer = dash_duration
+	_dash_start_pos = global_position
+	anim.sprite.modulate.a = dash_player_alpha
+	_spawn_afterimages()
+
+
+func _facing_to_vec(facing: String) -> Vector2:
+	match facing:
+		"right": return Vector2(1, 0)
+		"left": return Vector2(-1, 0)
+		"up": return Vector2(0, -1)
+		"down": return Vector2(0, 1)
+		"rightup": return Vector2(1, -1).normalized()
+		"rightdown": return Vector2(1, 1).normalized()
+		"leftup": return Vector2(-1, -1).normalized()
+		"leftdown": return Vector2(-1, 1).normalized()
+		_: return Vector2(1, 0)
+
+
+func _spawn_afterimages():
+	for i in range(1, dash_afterimage_count + 1):
+		await get_tree().create_timer(dash_afterimage_interval).timeout
+		if not _is_dashing:
+			break
+		var ghost := Sprite2D.new()
+		var frames := anim.sprite.sprite_frames
+		if frames:
+			ghost.texture = frames.get_frame_texture(anim.sprite.animation, anim.sprite.frame)
+		ghost.global_position = global_position
+		ghost.scale = anim.sprite.scale
+		ghost.rotation = anim.sprite.rotation
+		ghost.flip_h = anim.sprite.flip_h
+		ghost.modulate.a = dash_ghost_alpha
+		ghost.z_index = -1
+		get_tree().current_scene.add_child(ghost)
+		var tw := ghost.create_tween()
+		tw.tween_property(ghost, "modulate:a", 0.0, 0.2)
+		tw.tween_callback(ghost.queue_free)

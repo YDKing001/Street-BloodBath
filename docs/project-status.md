@@ -1,8 +1,8 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-06-17  
+> 更新日期：2026-06-22  
 > 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**原型期** — 敌人生成器完善（血泊/击退/音效/喊话系统）
+> 阶段：**Alpha** — 战斗系统完善（车辆/投掷物/掩体/阵营/闪避）
 
 ---
 
@@ -2017,3 +2017,44 @@ EnemyBase 预加载 5 个死亡音效（enemyDeath01~05.mp3），死亡时随机
 - InventoryUI：新增 `ThrowableSlot` 装备槽位
 - Player：`equipment["throwable"]` + `current_throwable`
 - 双击投掷物 → 装到槽位，点槽位 → 卸下，按 G → 投掷
+
+---
+
+## 2026-06-22 更新 — 战斗系统完善
+
+### 卡车系统
+- Mack/CashTransport01/CashTransport02 三种卡车，独立 tscn（编辑器可调碰撞）
+- HP：马克 500 / 运钞① 1000 / 运钞② 10000
+- 马克撞人 10x 伤害，不泊车不变道
+- 爆炸：火光+蘑菇云+残骸火焰黑烟+手雷伤害
+- 黑烟换 `black_smoke.png`，alpha_grad 末尾淡出
+- 生成 margin：普通车 200，马克 400（过大不进视野）
+
+### 可破坏掩体
+- CoverDestructible.gd — 血量+爆炸+残骸，复用车辆逻辑
+- smoke_tinted 开关支持染色/原色对比
+
+### 阵营声望
+- `player_attacked_me` 标记：三阵营互打不主动打玩家，玩家攻击后才敌对
+
+### 主角闪避体力
+- 轻按 Shift → 闪避（前半段无敌），按住 → 奔跑
+- 体力 100 上限，战斗内冲刺消耗 10/s，战外 3x 恢复
+- HUD 血条（三色白/黄/红）+ 体力条（进行中，ColorRect 方案）
+
+### 音效
+- breaking_glass 燃烧瓶落点
+- 受击音效加音量(-3~0dB)+音调(0.9~1.1)随机
+
+### 数值
+- SWAT: dash 0.9, shoot_interval 0.15s, dash_cooldown 1.2s
+- frag 伤害 80→200 (@export)
+- 闪光弹致盲 10→3 秒
+- 敌投掷距离 0.7→0.9, 上限 300→600
+- 三精英掉落金币 1~100 随机
+- 投掷物 scale 0.1→0.05
+
+### 设施
+- ParkObj01-07 + Tree06 加 DropShadow
+- LampOcclusion 支持敌人触发透明
+- 卡车 collision_layer 加 layer 1 修复阻挡

@@ -1,4 +1,4 @@
-# src/ui/HUD.gd
+# src/ui/HUD.gd — 玩家HUD：血条/体力条/弹药/时间/金钱/背包（CanvasLayer,z_index=100）
 extends CanvasLayer
 
 @onready var health_label: Label = $Panel/HealthLabel
@@ -12,6 +12,25 @@ var _font: Font
 
 var _prev_money: int = 0
 var _player: Node
+
+# 三色血条 + 体力条 — tscn 中已有 bg ColorRect，代码创建 fill 子节点
+@onready var HealthBar_White: ColorRect = $HealthBar_White
+@onready var HealthBar_Yellow: ColorRect = $HealthBar_Yellow
+@onready var HealthBar_Red: ColorRect = $HealthBar_Red
+@onready var StaminaBar: ColorRect = $StaminaBar
+var _hp_fill_white: ColorRect
+var _hp_fill_yellow: ColorRect
+var _hp_fill_red: ColorRect
+var _stamina_fill_white: ColorRect
+var _stamina_fill_red: ColorRect
+# 边框节点（bar -> border），_fade_bar 时间步调透明度
+var _bar_borders: Dictionary = {}
+# 血条阶梯消退：红黄延迟追赶白条
+@export var bar_catchup_yellow: float = 0.5
+@export var bar_catchup_red: float = 1.0
+var _hp_display_yellow: float = 1.0
+var _hp_display_red: float = 1.0
+var _death_anim: float = -1.0  # <0=活, >=0=死后退场动画计时
 
 func _ready() -> void:
 	add_to_group("hud")
@@ -34,6 +53,8 @@ func _ready() -> void:
 
 	_font = SystemFont.new()
 
+	_setup_bar_fills()
+
 	_player = get_tree().get_first_node_in_group("player")
 	if _player:
 		_player.health_changed.connect(_on_health_changed)
@@ -49,6 +70,143 @@ func _ready() -> void:
 	if TimeManager:
 		TimeManager.time_changed.connect(_on_time_changed)
 		_on_time_changed(TimeManager.day, TimeManager.time_of_day, TimeManager.game_minute)
+
+
+func _setup_bar_fills() -> void:
+	# 红色血条（底层=轨道+红fill，红黄白的白灰底轨共用）
+	HealthBar_Red.color = Color(0, 0, 0, 0)
+	_hp_fill_red = _make_fill(Color(1, 0.15, 0.15), HealthBar_Red)
+	_bar_borders[HealthBar_Red] = _add_border(HealthBar_Red)
+
+	# 黄色血条（中层，血量30%-50%显示）
+	HealthBar_Yellow.color = Color(0, 0, 0, 0)
+	_hp_fill_yellow = _make_fill(Color(1, 0.85, 0.2), HealthBar_Yellow)
+	_bar_borders[HealthBar_Yellow] = _add_border(HealthBar_Yellow)
+
+	# 白色血条（顶层，血量>50%显示）— 背景轨道已抽到 BarTrack
+	HealthBar_White.color = Color(0, 0, 0, 0)
+	_hp_fill_white = _make_fill(Color.WHITE, HealthBar_White)
+	_bar_borders[HealthBar_White] = _add_border(HealthBar_White)
+
+	# 体力条 — 自身就是轨道，红白 fill 在上面
+	StaminaBar.color = Color(0, 0, 0, 0)
+	_stamina_fill_red = _make_fill(Color(1, 0.15, 0.15), StaminaBar)
+	_stamina_fill_red.modulate.a = 0.0
+	_stamina_fill_white = _make_fill(Color.WHITE, StaminaBar)
+	_bar_borders[StaminaBar] = _add_border(StaminaBar)
+
+
+func _add_border(p_bar: ColorRect) -> ColorRect:
+	var border := ColorRect.new()
+	border.name = p_bar.name + "_Border"
+	border.color = Color(0.08, 0.08, 0.08, 0.7)
+	border.offset_left = p_bar.offset_left - 1
+	border.offset_top = p_bar.offset_top - 1
+	border.offset_right = p_bar.offset_right + 1
+	border.offset_bottom = p_bar.offset_bottom + 1
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(border)
+	move_child(border, p_bar.get_index())
+	return border
+
+
+func _make_fill(p_color: Color, p_parent: ColorRect) -> ColorRect:
+	var fill := ColorRect.new()
+	fill.name = "Fill"
+	fill.color = p_color
+	fill.offset_left = 0
+	fill.offset_top = 0
+	fill.size = p_parent.size
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p_parent.add_child(fill)
+
+	# 顶部高光线（质感）
+	var hl := ColorRect.new()
+	hl.name = "Highlight"
+	hl.color = Color(1, 1, 1, 0.25)
+	hl.offset_left = 0
+	hl.offset_top = 0
+	hl.offset_right = fill.size.x
+	hl.offset_bottom = 2
+	hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill.add_child(hl)
+
+	return fill
+
+
+func _set_bar_fill(fill: ColorRect, pct: float, parent_bg: ColorRect) -> void:
+	var w: float = parent_bg.size.x * clamp(pct, 0.0, 1.0)
+	fill.size.x = w
+	# 高光线跟随填充宽度
+	var hl := fill.get_node_or_null("Highlight") as ColorRect
+	if hl:
+		hl.offset_right = w
+
+
+func _process(_delta: float) -> void:
+	if not _player or not is_instance_valid(_player):
+		return
+
+	# 死亡后退场动画：让黄红延迟条慢慢缩到 0
+	var hp_pct: float
+	if _death_anim >= 0.0:
+		_death_anim += _delta
+		if _hp_display_red < 0.01 and _hp_display_yellow < 0.01:
+			return  # 动画结束
+		hp_pct = 0.0
+	elif _player.is_dead:
+		_death_anim = 0.0
+		hp_pct = 0.0
+	else:
+		hp_pct = float(_player.health) / _player.max_health
+	# 白条即时
+	_set_bar_fill(_hp_fill_white, hp_pct, HealthBar_White)
+	# 黄条延迟追赶
+	if bar_catchup_yellow > 0.0:
+		var ty := 1.0 - exp(-_delta / bar_catchup_yellow)
+		_hp_display_yellow = lerpf(_hp_display_yellow, hp_pct, ty)
+	_set_bar_fill(_hp_fill_yellow, _hp_display_yellow, HealthBar_Yellow)
+	# 红条延迟追赶
+	if bar_catchup_red > 0.0:
+		var t_red := 1.0 - exp(-_delta / bar_catchup_red)
+		_hp_display_red = lerpf(_hp_display_red, hp_pct, t_red)
+	_set_bar_fill(_hp_fill_red, _hp_display_red, HealthBar_Red)
+
+	if hp_pct > 0.5:
+		_fade_bar(HealthBar_White, 0.85)
+		_fade_bar(HealthBar_Yellow, 0.9)  # 黄条残影
+		_fade_bar(HealthBar_Red, 0.0)
+	elif hp_pct > 0.3:
+		_fade_bar(HealthBar_White, 0.0)
+		_fade_bar(HealthBar_Yellow, 0.85)
+		_fade_bar(HealthBar_Red, 0.9)  # 红条残影
+	else:
+		_fade_bar(HealthBar_White, 0.0)
+		_fade_bar(HealthBar_Yellow, 0.0)
+		_fade_bar(HealthBar_Red, 0.85)
+
+	var stamina_pct: float = _player.stamina / _player.max_stamina
+	_set_bar_fill(_stamina_fill_red, stamina_pct, StaminaBar)
+	_set_bar_fill(_stamina_fill_white, stamina_pct, StaminaBar)
+	if stamina_pct < 0.3:
+		_fade_bar(_stamina_fill_white, 0.0)
+		_fade_bar(_stamina_fill_red, 1.0)
+	else:
+		_fade_bar(_stamina_fill_red, 0.0)
+		_fade_bar(_stamina_fill_white, 1.0)
+
+
+func _fade_bar(bar: ColorRect, target_alpha: float):
+	if bar.modulate.a == target_alpha:
+		return
+	var tw := bar.create_tween()
+	tw.tween_property(bar, "modulate:a", target_alpha, 0.2)
+	# 边框同步淡入淡出
+	var border: ColorRect = _bar_borders.get(bar, null)
+	if border:
+		var tw2 := border.create_tween()
+		tw2.tween_property(border, "modulate:a", target_alpha, 0.2)
+
 
 func _connect_weapon() -> void:
 	if not _player:
@@ -88,6 +246,7 @@ func flash_damage() -> void:
 
 func _on_player_died() -> void:
 	health_label.text = "生命: 0 / 100——你死了"
+	# 血条由 _process 通过 _death_anim 延迟缩零，不强制清空
 
 func _on_money_changed(amount: int) -> void:
 	var prev := _prev_money
