@@ -57,6 +57,7 @@ func _hit_character(body: Node2D, dmg: int) -> bool:
 	if body.get("faction") != shooter_faction:
 		var atk_pos: Vector2 = shooter.global_position if shooter else global_position
 		body.take_damage(dmg, atk_pos, knockback)
+		if shooter_faction == "faction_player" and body.is_in_group("enemies"): body.set("player_attacked_me", true)
 		return true
 	return false
 
@@ -71,7 +72,7 @@ func _on_body_entered(body: Node2D) -> void:
 			queue_free()
 		return
 	if body.is_in_group("cover"):
-		_play_hit_effects("metal")  # 特效始终播放
+		_play_hit_effects("metal")
 		if body.has_method("take_damage"):
 			_hit_character(body, damage)
 		if randf() <= ricochet_chance:
@@ -106,9 +107,8 @@ func _on_area_entered(area: Area2D) -> void:
 			queue_free()
 
 func _play_hit_effects(surface: String) -> void:
-	# 播放撞击音效，pitch 随机 0.9~1.1
 	var sfx := "hit_metal" if surface == "metal" else "hit_rock"
-	AudioManager.play(sfx, global_position, 0.0, false, randf_range(0.9, 1.1))
+	AudioManager.play(sfx, global_position, randf_range(-3.0, 0.0), false, randf_range(0.9, 1.1))
 
 	# 生成拉丝长条火花粒子（GPUParticles2D 一次性爆发）
 	var spark := GPUParticles2D.new()

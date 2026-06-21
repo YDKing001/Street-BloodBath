@@ -6,6 +6,9 @@ extends StaticBody2D
 @export var damage_per_hit: int = 20
 
 var _player_near: bool = false
+
+func get_material_type() -> String:
+	return material_type
 var _player: Node2D
 var is_looted: bool = false
 var _e_label: Label
@@ -52,13 +55,11 @@ func _on_hit(area: Area2D) -> void:
 
 	print("[StreetObj] 物件受击, material=", material_type, " HP=", hp)
 
-	if material_type == "M":
-		AudioManager.play("hit_metal", global_position)
-	else:
-		AudioManager.play("hit_rock", global_position)
-		hp -= damage_per_hit
-		if hp <= 0:
-			_destroy()
+	var sfx := "hit_metal" if material_type == "M" else "hit_rock"
+	AudioManager.play(sfx, global_position, randf_range(-3.0, 0.0), false, randf_range(0.9, 1.1))
+	hp -= damage_per_hit
+	if hp <= 0:
+		_destroy()
 
 
 func _destroy() -> void:

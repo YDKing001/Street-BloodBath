@@ -1,24 +1,47 @@
-# src/enemies/SWAT.gd
+# ============================================================
+# SWAT.gd — 特警
+# 继承：ChaseEnemy → EnemyBase
+# 设定：高闪避高射速，用 M4 和投掷物弥补无步枪短板
+#
+# 战斗参数速查：
+#   max_health = 150        — 血量
+#   move_speed = 150        — 移动速度
+#   detect_range = 700      — 发现玩家/敌人的距离
+#   shoot_range = 1000      — 开火距离
+#   shoot_interval = 0.15   — 射击间隔（秒），越小越快
+#   damage = 45             — 每发子弹伤害
+#   burst_chance = 0.8      — 连射概率（0~1）
+#   burst_count_min/max     — 连射弹数范围（3~6发）
+#   burst_fire_rate = 0.08  — 连射间隔（秒）
+#   enable_combat_dash = true — 开启闪避
+#   dash_chance = 0.9       — 闪避触发概率
+#   dash_cooldown = 1.2     — 闪避冷却（秒）
+#   body_armor = 60         — 防弹衣护甲值
+#   head_armor = 30         — 头盔护甲值
+#   throwable_chance = 0.3  — 投掷物使用概率
+#   throwable_cooldown = 10 — 投掷物冷却（秒）
+# ============================================================
 extends "res://src/enemies/ChaseEnemy.gd"
 
 func _ready() -> void:
 	max_health = 150
-	move_speed = 100.0
+	move_speed = 150.0
 	detect_range = 700.0
 	shoot_range = 1000
-	shoot_interval = 0.2
+	shoot_interval = 0.15
 	damage = 45
 	faction = "faction_police"
 	is_hostile = false
 	npc_name = "特警"
-	money_drop = 25
+	money_drop = randi_range(1, 100)
 	body_armor = 60
 	body_armor_durability = 200
 	head_armor = 30
 	head_armor_durability = 100
 	enable_combat_dash = true
-	dash_chance = 0.6
-	burst_chance = 0.6
+	dash_chance = 0.9
+	dash_cooldown = 1.2
+	burst_chance = 0.8
 	burst_count_min = 3
 	burst_count_max = 6
 	burst_fire_rate = 0.08
@@ -27,8 +50,8 @@ func _ready() -> void:
 	reload_sound = "M4_reload"
 	throwable_scene = load("res://src/weapons/throwables/SmokeGrenade.tscn")
 	throwable_scene_alt = load("res://src/weapons/throwables/Flashbang.tscn")
-	throwable_cooldown = 10.0
-	throwable_chance = 0.3
+	throwable_cooldown = 5
+	throwable_chance = 0.5
 	muzzle_flash_texture = load("res://assets/sprites/rifleFlash.png")
 
 	var d1: DialogueData = DialogueData.new()

@@ -180,7 +180,7 @@ func _flash(pos: Vector2, radius: float, scene_ref: Node2D):
 		var dist = pos.distance_to(enemy.global_position)
 		if dist <= radius:
 			if enemy.has_method("stun"):
-				enemy.stun(10.0)
+				enemy.stun(3.0)
 				print("[Flash] 致盲: ", enemy.name, " dist=", dist)
 			else:
 				print("[Flash] 敌人无 stun 方法: ", enemy.name)
@@ -201,7 +201,7 @@ func _flash(pos: Vector2, radius: float, scene_ref: Node2D):
 
 	area.body_entered.connect(func(b):
 		if b.has_method("stun"):
-			b.stun(10.0)
+			b.stun(3.0)
 			print("[Flash] 致盲(走进): ", b.name)
 	)
 

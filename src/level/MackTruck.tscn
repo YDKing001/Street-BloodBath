@@ -8,7 +8,7 @@
 size = Vector2(553, 96)
 
 [node name="MackTruck" type="CharacterBody2D" unique_id=644307341]
-collision_layer = 16
+collision_layer = 1 | 16
 collision_mask = 0
 script = ExtResource("1_script")
 

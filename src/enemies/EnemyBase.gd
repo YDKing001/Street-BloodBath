@@ -116,6 +116,7 @@ var _original_detect_range: float = 0.0
 var _in_smoke: bool = false
 var _smoke_count: int = 0
 var _shot_from_smoke: bool = false
+var player_attacked_me: bool = false
 var _debug_timer: float = 0.0
 
 @onready var anim: AnimationController = $AnimationController
@@ -843,7 +844,7 @@ func _throw_grenade() -> void:
 		return
 	var throwable = scene.instantiate()
 	var dir: Vector2 = (target.global_position - global_position).normalized()
-	var dist: float = min(global_position.distance_to(target.global_position) * 0.7, 300.0)
+	var dist: float = min(global_position.distance_to(target.global_position) * 0.9, 600.0)
 	var target_pos: Vector2 = global_position + dir * dist
 	throwable.throw_to(global_position, target_pos, self)
 	get_tree().current_scene.add_child(throwable)

@@ -1,4 +1,21 @@
-# src/enemies/GangAK.gd
+# ============================================================
+# GangAK.gd — 帮派枪手
+# 继承：ChaseEnemy → EnemyBase
+# 设定：高伤害低血量，AK连射，会扔燃烧瓶
+#
+# 战斗参数速查：
+#   max_health = 100        — 血量
+#   move_speed = 100        — 移动速度
+#   detect_range = 400      — 发现距离
+#   shoot_range = 900       — 开火距离
+#   shoot_interval = 0.4    — 射击间隔（秒）
+#   damage = 50             — 每发子弹伤害（AK高伤）
+#   burst_chance = 0.4      — 连射概率
+#   burst_count_min/max     — 连射弹数（2~4发）
+#   burst_fire_rate = 0.12  — 连射间隔（秒）
+#   throwable_chance = 0.35 — 投掷物（燃烧瓶）概率
+#   throwable_cooldown = 10 — 投掷物冷却（秒）
+# ============================================================
 extends "res://src/enemies/ChaseEnemy.gd"
 
 func _ready() -> void:
@@ -11,7 +28,7 @@ func _ready() -> void:
 	faction = "faction_gang"
 	is_hostile = false
 	npc_name = "帮派枪手"
-	money_drop = 15
+	money_drop = randi_range(1, 100)
 
 	shoot_sound = "AK_fire"
 	reload_sound = "AK_reload"

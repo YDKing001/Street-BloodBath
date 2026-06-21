@@ -19,15 +19,26 @@
 [ext_resource type="Script" uid="uid://co6e41l8xka6j" path="res://src/level/TimeTint.gd" id="15_tint"]
 [ext_resource type="Script" uid="uid://dw3311ldnwif7" path="res://src/level/Headlight.gd" id="16_headlight"]
 [ext_resource type="PackedScene" uid="uid://c4bmkxg412bax" path="res://src/level/TrashCan.tscn" id="19_da7y7"]
+[ext_resource type="PackedScene" uid="uid://bb0gyl52micd2" path="res://src/level/MParkObj01.tscn" id="19_s0p4o"]
 [ext_resource type="PackedScene" uid="uid://bwgirqvrusc2" path="res://src/level/StreetLight.tscn" id="19_u6v82"]
+[ext_resource type="PackedScene" uid="uid://dgct2rh6pk7x5" path="res://src/level/MParkObj02.tscn" id="20_4ratm"]
 [ext_resource type="PackedScene" uid="uid://cm8k38gc7l0ao" path="res://src/weapons/WorldWeapon.tscn" id="21_5h8n5"]
+[ext_resource type="PackedScene" uid="uid://pgk75q0umqgw" path="res://src/level/MParkObj03.tscn" id="21_j66mo"]
+[ext_resource type="PackedScene" uid="uid://ct7i36dljwbgi" path="res://src/level/MParkObj04.tscn" id="22_rko62"]
 [ext_resource type="Resource" uid="uid://cpcr48qwuvoee" path="res://resources/weapon_pistol.tres" id="23_kfd00"]
+[ext_resource type="PackedScene" uid="uid://brte1h17101bi" path="res://src/level/ParkObj01.tscn" id="23_u0mew"]
 [ext_resource type="PackedScene" uid="uid://nftbp85pdkhj" path="res://src/level/AmmoCrate.tscn" id="24_qg4qm"]
+[ext_resource type="PackedScene" uid="uid://c37f1i4vdla2r" path="res://src/level/ParkObj03.tscn" id="24_qmc87"]
 [ext_resource type="PackedScene" path="res://src/level/M4AmmoCrate.tscn" id="25_c6ac8"]
+[ext_resource type="PackedScene" uid="uid://blhy3fg3wm4q" path="res://src/level/ParkObj04.tscn" id="25_lsov3"]
 [ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon_M4A1.tscn" id="26_n1kll"]
+[ext_resource type="PackedScene" uid="uid://mg7pmnf1lolh" path="res://src/level/ParkObj05.tscn" id="26_oxr23"]
 [ext_resource type="PackedScene" path="res://src/level/ShotgunAmmoCrate.tscn" id="26_ruhhy"]
+[ext_resource type="PackedScene" uid="uid://hd1jgtaga5mm" path="res://src/level/ParkObj06.tscn" id="27_kn043"]
 [ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon_Shotgun.tscn" id="27_ruhhy"]
 [ext_resource type="PackedScene" uid="uid://dx5gloagk72mp" path="res://src/level/StreetObj01.tscn" id="28_obj1"]
+[ext_resource type="PackedScene" uid="uid://wgsebqtxfkwy" path="res://src/level/ParkObj07.tscn" id="28_ypii6"]
+[ext_resource type="PackedScene" uid="uid://cpuci2s5w4ksc" path="res://src/level/Tree06.tscn" id="29_frpif"]
 [ext_resource type="PackedScene" uid="uid://fffxsppbmw8x" path="res://src/level/StreetObj02.tscn" id="29_obj2"]
 [ext_resource type="PackedScene" uid="uid://cup1qhtb6vao1" path="res://src/level/StreetObj03.tscn" id="30_obj3"]
 [ext_resource type="PackedScene" uid="uid://e2gu0qk1cq5x" path="res://src/level/StreetObj04.tscn" id="31_obj4"]
@@ -389,8 +400,9 @@ position = Vector2(2014, 663)
 position = Vector2(1144, 782)
 material_type = "NM"
 
-[node name="Obj08" parent="." unique_id=1364607368 instance=ExtResource("35_obj8")]
+[node name="Obj08_M" parent="." unique_id=1364607368 instance=ExtResource("35_obj8")]
 position = Vector2(627, 1674)
+hp = 50000
 
 [node name="Tree01" parent="." unique_id=1765899336 instance=ExtResource("36_8ffmy")]
 position = Vector2(2356, 627)
@@ -508,3 +520,45 @@ position = Vector2(965, 786.00006)
 
 [node name="MackTruck" parent="." unique_id=644307341 instance=ExtResource("49_h1w08")]
 position = Vector2(947, 1224)
+
+[node name="MParkObj01_M" parent="." unique_id=24831448 instance=ExtResource("19_s0p4o")]
+position = Vector2(4197, 1392)
+
+[node name="MParkObj02_M" parent="." unique_id=1548495629 instance=ExtResource("20_4ratm")]
+position = Vector2(4186, 1704)
+
+[node name="MParkObj03_M" parent="." unique_id=1873724858 instance=ExtResource("21_j66mo")]
+position = Vector2(3681, 1776)
+
+[node name="MParkObj04_M" parent="." unique_id=1200402995 instance=ExtResource("22_rko62")]
+position = Vector2(2725, 1751)
+
+[node name="ParkObj01" parent="." unique_id=1707663655 instance=ExtResource("23_u0mew")]
+position = Vector2(1756, 1738)
+
+[node name="ParkObj03_M" parent="." unique_id=1543700418 instance=ExtResource("24_qmc87")]
+position = Vector2(2617, 1452)
+
+[node name="ParkObj04_M" parent="." unique_id=915388031 instance=ExtResource("24_qmc87")]
+position = Vector2(3204, 1450)
+
+[node name="ParkObj05_M" parent="." unique_id=1794644378 instance=ExtResource("25_lsov3")]
+position = Vector2(3088, 1486)
+
+[node name="ParkObj06" parent="." unique_id=1111942250 instance=ExtResource("26_oxr23")]
+position = Vector2(425, 1451)
+
+[node name="ParkObj07" parent="." unique_id=1800596403 instance=ExtResource("27_kn043")]
+position = Vector2(418, 1333)
+
+[node name="ParkObj09" parent="." unique_id=1962210442 instance=ExtResource("27_kn043")]
+position = Vector2(86, 1328)
+
+[node name="ParkObj08" parent="." unique_id=194864359 instance=ExtResource("27_kn043")]
+position = Vector2(667, 1336)
+
+[node name="ParkObj10" parent="." unique_id=725955997 instance=ExtResource("28_ypii6")]
+position = Vector2(102, 1360)
+
+[node name="Tree06" parent="." unique_id=1144308619 instance=ExtResource("29_frpif")]
+position = Vector2(2012, 1492)

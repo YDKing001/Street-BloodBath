@@ -22,6 +22,7 @@ const SOUNDS: Dictionary = {
 	empty_magazine = preload("res://assets/sound_effect/emptyMagazine.mp3"),
 	hit_rock = preload("res://assets/sound_effect/hitRock.mp3"),
 	hit_metal = preload("res://assets/sound_effect/hitMetal.mp3"),
+	breaking_glass = preload("res://assets/sound_effect/breaking_glass.mp3"),
 }
 
 var _ui_player: AudioStreamPlayer

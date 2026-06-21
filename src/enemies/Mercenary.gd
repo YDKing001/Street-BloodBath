@@ -1,4 +1,24 @@
-# src/enemies/Mercenary.gd
+# ============================================================
+# Mercenary.gd — 雇佣兵
+# 继承：ChaseEnemy → EnemyBase
+# 设定：均衡型，有闪避有连射，会扔手雷
+#
+# 战斗参数速查：
+#   max_health = 120        — 血量
+#   move_speed = 120        — 移动速度
+#   detect_range = 600      — 发现敌人的距离
+#   shoot_range = 1000      — 开火距离
+#   shoot_interval = 0.3    — 射击间隔（秒）
+#   damage = 45             — 每发子弹伤害
+#   burst_chance = 0.5      — 连射概率
+#   burst_count_min/max     — 连射弹数（3~5发）
+#   burst_fire_rate = 0.10  — 连射间隔（秒）
+#   enable_combat_dash = true — 开启闪避
+#   dash_chance = 0.5       — 闪避概率
+#   body_armor = 60         — 防弹衣护甲值
+#   throwable_chance = 0.25 — 投掷物（手雷）概率
+#   throwable_cooldown = 10 — 投掷物冷却（秒）
+# ============================================================
 extends "res://src/enemies/ChaseEnemy.gd"
 
 func _ready() -> void:
@@ -11,7 +31,7 @@ func _ready() -> void:
 	faction = "faction_mercenary"
 	is_hostile = false
 	npc_name = "雇佣兵"
-	money_drop = 20
+	money_drop = randi_range(1, 100)
 	body_armor = 60
 	body_armor_durability = 200
 	enable_combat_dash = true

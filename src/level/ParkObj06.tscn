@@ -1,31 +1,48 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://hd1jgtaga5mm"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/parkPieces/parkPiece06.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://m087u5yw2f55" path="res://assets/sprites/parkPieces/parkPiece06.png" id="1_tex"]
 [ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_lamp"]
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="99_shadow"]
 
 [sub_resource type="RectangleShape2D" id="BaseShape"]
-size = Vector2(100, 21)
-[sub_resource type="RectangleShape2D" id="MidShape"]
-size = Vector2(190, 42)
-[sub_resource type="RectangleShape2D" id="OcclusionRect"]
-size = Vector2(246, 131)
+size = Vector2(231, 44.5)
 
-[node name="ParkObj06" type="StaticBody2D" groups=["cover"]]
+[sub_resource type="RectangleShape2D" id="MidShape"]
+size = Vector2(219, 42)
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(246, 97.5)
+
+[node name="ParkObj06" type="StaticBody2D" unique_id=1146494932 groups=["cover"]]
 collision_layer = 17
 collision_mask = 0
-[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="DropShadow" parent="." unique_id=142479798 instance=ExtResource("99_shadow")]
+shadow_width = 200
+shadow_height = 60
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1823604046]
 texture = ExtResource("1_tex")
-[node name="BaseCollision" type="CollisionShape2D" parent="."]
-position = Vector2(0, 50)
+
+[node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=380277848]
+position = Vector2(-2.5, 38.25)
 shape = SubResource("BaseShape")
-[node name="MidBody" type="StaticBody2D" parent="." groups=["cover"]]
+
+[node name="MidBody" type="StaticBody2D" parent="." unique_id=598874670 groups=["cover"]]
 collision_layer = 16
 collision_mask = 0
-[node name="MidCollision" type="CollisionShape2D" parent="MidBody"]
-position = Vector2(0, 20)
+
+[node name="MidCollision" type="CollisionShape2D" parent="MidBody" unique_id=536798951]
+position = Vector2(-5.5, 20)
 shape = SubResource("MidShape")
-[node name="OcclusionZone" type="Area2D" parent="."]
+
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=209554254]
 script = ExtResource("2_lamp")
-[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone"]
-position = Vector2(0, -5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=761770933]
+position = Vector2(0, -21.75)
 shape = SubResource("OcclusionRect")
+
+[node name="DropShadow2" parent="." unique_id=46838824 instance=ExtResource("99_shadow")]
+shadow_width = 100
+shadow_height = 40

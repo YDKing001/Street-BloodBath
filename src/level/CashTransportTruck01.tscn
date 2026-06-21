@@ -8,7 +8,7 @@
 size = Vector2(228.5, 80)
 
 [node name="CashTransportTruck01" type="CharacterBody2D" unique_id=290573014]
-collision_layer = 16
+collision_layer = 1 | 16
 collision_mask = 0
 script = ExtResource("1_script")
 

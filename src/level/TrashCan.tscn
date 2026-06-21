@@ -7,7 +7,7 @@
 size = Vector2(94, 34)
 
 [sub_resource type="RectangleShape2D" id="BulletShape"]
-size = Vector2(98.33333, 78.33333)
+size = Vector2(98.33333, 96.666664)
 
 [node name="TrashCan" type="StaticBody2D" unique_id=2054224213 groups=["cover"]]
 scale = Vector2(0.6, 0.6)
@@ -31,5 +31,5 @@ collision_layer = 16
 collision_mask = 0
 
 [node name="BulletCollision" type="CollisionShape2D" parent="BulletBody" unique_id=770163716]
-position = Vector2(0.833334, 9.166666)
+position = Vector2(0.833334, -1.390775e-06)
 shape = SubResource("BulletShape")

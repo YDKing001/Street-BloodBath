@@ -39,6 +39,8 @@ func _ready() -> void:
 		tw.tween_property(flame, "scale", Vector2(0.35, 0.40), randf_range(0.15, 0.3))
 		tw.tween_property(flame, "scale", Vector2(0.15, 0.20), randf_range(0.15, 0.3))
 
+	AudioManager.play("breaking_glass", global_position, 1.0, false)
+
 	var area := Area2D.new()
 	var col := CollisionShape2D.new()
 	col.shape = CircleShape2D.new()

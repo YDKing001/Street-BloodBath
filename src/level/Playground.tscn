@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://x24bfskpvhqk" path="res://assets/sprites/parkPieces/adventurePlaygroundStructure.png" id="1_tex"]
 [ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_lamp"]
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="3_eky8u"]
 
 [sub_resource type="RectangleShape2D" id="BaseShape"]
 size = Vector2(380, 284)
@@ -10,7 +11,7 @@ size = Vector2(380, 284)
 size = Vector2(357, 200)
 
 [sub_resource type="RectangleShape2D" id="OcclusionRect"]
-size = Vector2(432, 412)
+size = Vector2(431, 287)
 
 [node name="Playground" type="StaticBody2D" unique_id=1195433362 groups=["cover"]]
 collision_layer = 17
@@ -35,5 +36,10 @@ shape = SubResource("MidShape")
 script = ExtResource("2_lamp")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=984846864]
-position = Vector2(-1, -3)
+position = Vector2(-1.5, -65.5)
 shape = SubResource("OcclusionRect")
+
+[node name="DropShadow" parent="." unique_id=46838824 instance=ExtResource("3_eky8u")]
+shadow_width = 400
+shadow_height = 400
+y_offset = 150.0

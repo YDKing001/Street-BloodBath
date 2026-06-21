@@ -635,8 +635,10 @@ func _player_has_weapon(player: Node2D) -> bool:
 
 
 func _find_faction_target() -> Node2D:
-	# 所有阵营都敌对玩家，互相之间按派系敌对
-	var opposing_groups: Array[String] = ["faction_player"]
+	# 不主动敌对玩家，被攻击后才敌对
+	var opposing_groups: Array[String] = []
+	if player_attacked_me:
+		opposing_groups.append("faction_player")
 	if faction == "faction_mercenary":
 		opposing_groups.append_array(["faction_police", "faction_gang"])
 	elif faction == "faction_gang":
