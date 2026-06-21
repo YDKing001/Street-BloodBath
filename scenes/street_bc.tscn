@@ -238,7 +238,7 @@ close_at_midnight = true
 base_energy = 1.5
 
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
-position = Vector2(632.00006, 857)
+position = Vector2(635, 879.00006)
 
 [node name="TimeTint" type="CanvasLayer" parent="." unique_id=1642057492]
 layer = 100

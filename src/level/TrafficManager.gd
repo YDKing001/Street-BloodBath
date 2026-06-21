@@ -73,7 +73,7 @@ func _get_viewport_half_width() -> float:
 
 
 func _setup_car_defs() -> void:
-	var base: String = "res://pixel sprite/wupin/"
+	var base: String = "res://pixel sprite/vehicle/"
 	_car_defs = [
 		{ "type": "black", "texture": load(base + "black_car.png"), "speed_mul": 1.0 },
 		{ "type": "red", "texture": load(base + "red_car.png"), "speed_mul": 1.1 },

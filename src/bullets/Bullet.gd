@@ -72,6 +72,8 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if body.is_in_group("cover"):
 		_play_hit_effects("metal")  # 特效始终播放
+		if body.has_method("take_damage"):
+			_hit_character(body, damage)
 		if randf() <= ricochet_chance:
 			_try_ricochet()
 		else:

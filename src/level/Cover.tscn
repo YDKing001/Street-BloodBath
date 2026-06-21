@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dccwhpqlbcfvf"]
 
-[ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/wupin/black_car.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://fvpirwwqc4oc" path="res://pixel sprite/vehicle/black_car.png" id="1_tex"]
 [ext_resource type="Script" uid="uid://lb3tu1g3y44p" path="res://src/level/CoverOcclusion.gd" id="2_occ"]
 
 [sub_resource type="RectangleShape2D" id="OcclusionRect"]

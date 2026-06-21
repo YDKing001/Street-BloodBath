@@ -128,6 +128,11 @@ func _ready() -> void:
 	_try_add_item(flash_item, 10)
 	_try_add_item(molotov_item, 10)
 
+	var m4_item: ItemData = load("res://resources/items/m4a1_weapon.tres")
+	var m4_ammo: ItemData = load("res://resources/items/m4a1_ammo.tres")
+	_try_add_item(m4_item, 1)
+	_try_add_item(m4_ammo, 200)
+
 	if GameState:
 		GameState.apply_to_player(self)
 		call_deferred("_restore_enemies")

@@ -15,6 +15,8 @@
 # ============================================================
 extends Node
 
+@export var frag_base_damage: float = 200.0
+
 func setup(type: String, pos: Vector2, radius: float, scene_ref: Node2D):
 	print("[Mechanics] 启动, type=", type, " pos=", pos, " radius=", radius)
 
@@ -62,7 +64,7 @@ func _apply_frag_hit(target: Node2D, pos: Vector2, radius: float, scene_ref: Nod
 	var dist = pos.distance_to(target.global_position)
 	var t = clamp(1.0 - dist / radius, 0.0, 1.0)
 
-	var dmg = int(80.0 * t)
+	var dmg = int(frag_base_damage * t)
 	if dmg > 0:
 		target.take_damage(dmg, pos)
 		print("[Frag] 伤害: ", target.name, " dmg=", dmg)

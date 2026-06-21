@@ -106,11 +106,11 @@ func _physics_process(delta: float) -> void:
 			_honk()
 			_jam_timer = randf_range(3.0, 8.0)
 
-	# --- 车道Y轴锁定：变道时平滑过渡，巡航时锁定到初始车道 ---
-	if _target_y != 0.0 and abs(position.y - _target_y) > 2.0:
-		position.y = move_toward(position.y, _target_y, _lane_change_spd * delta)
-	elif _target_y == 0.0:
-		position.y = _orig_y
+	# --- 车道回正：所有状态平滑拉回 ---
+	var target_lane_y: float = _orig_y
+	if _target_y != 0.0:
+		target_lane_y = _target_y
+	position.y = move_toward(position.y, target_lane_y, _lane_change_spd * delta)
 
 	# --- 物理移动 + 碰撞检测 ---
 	if _hit_cooldown <= 0.0:
@@ -399,6 +399,8 @@ func _explode():
 	var cloud := Sprite2D.new()
 	cloud.texture = cloud_tex
 	cloud.global_position = global_position
+	cloud.centered = true
+	cloud.offset = Vector2(0, -150)
 	cloud.z_index = 200
 	cloud.scale = Vector2(0.2, 0.2)
 	cloud.modulate = Color(0.4, 0.4, 0.4, 0.8)
@@ -469,9 +471,9 @@ func _explode():
 func _spawn_wreckage():
 	var wreckage := Sprite2D.new()
 	for child in get_children():
-		if child is Sprite2D and child.texture:
+		if child is Sprite2D and child.texture and child.texture.resource_path != "":
 			wreckage.texture = child.texture
-			wreckage.scale = child.scale * 0.7
+			wreckage.scale = Vector2(child.scale.x * 0.9, child.scale.y * 0.7)
 			break
 	wreckage.global_position = global_position
 	wreckage.modulate = Color(0.3, 0.3, 0.3, 0.6)
