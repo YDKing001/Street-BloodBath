@@ -52,6 +52,12 @@ var _player: Node
 @onready var BleedBG: ColorRect = $BleedBG
 @onready var PainBG: ColorRect = $PainBG
 @onready var FractureBG: ColorRect = $FractureBG
+# 负面效果 tooltip
+var _effect_tooltip: Panel
+var _effect_tooltip_label: Label
+var _effect_tooltip_timer: float = 0.0
+var _effect_tooltip_key: String = ""
+
 @onready var BleedIcon: TextureRect = $BleedIcon
 @onready var PainIcon: TextureRect = $PainIcon
 @onready var FractureIcon: TextureRect = $FractureIcon
@@ -112,6 +118,28 @@ func _ready() -> void:
 	if TimeManager:
 		TimeManager.time_changed.connect(_on_time_changed)
 		_on_time_changed(TimeManager.day, TimeManager.time_of_day, TimeManager.game_minute)
+
+	# 负面效果 tooltip
+	var tt_bg := StyleBoxFlat.new()
+	tt_bg.bg_color = Color(0, 0, 0, 0.85)
+	tt_bg.set_corner_radius_all(4)
+	tt_bg.border_width_left = 1
+	tt_bg.border_width_right = 1
+	tt_bg.border_width_top = 1
+	tt_bg.border_width_bottom = 1
+	tt_bg.border_color = Color.WHITE
+	_effect_tooltip = Panel.new()
+	_effect_tooltip.name = "EffectTooltip"
+	_effect_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_effect_tooltip.z_index = 100
+	_effect_tooltip.add_theme_stylebox_override("panel", tt_bg)
+	_effect_tooltip.hide()
+	add_child(_effect_tooltip)
+	_effect_tooltip_label = Label.new()
+	_effect_tooltip_label.name = "EffectTooltipLabel"
+	_effect_tooltip_label.add_theme_color_override("font_color", Color.WHITE)
+	_effect_tooltip_label.position = Vector2(6, 4)
+	_effect_tooltip.add_child(_effect_tooltip_label)
 
 
 func _setup_bar_fills() -> void:
@@ -239,6 +267,46 @@ func _process(_delta: float) -> void:
 	else:
 		_fade_bar(_stamina_fill_red, 0.0)
 		_fade_bar(_stamina_fill_white, 1.0)
+
+	# 负面效果 tooltip 检测
+	_update_effect_tooltip(_delta)
+
+
+func _update_effect_tooltip(p_delta: float):
+	var mouse_pos := get_viewport().get_mouse_position()
+	var hovered_key: String = ""
+	if BleedBG.visible and BleedBG.get_global_rect().has_point(mouse_pos):
+		hovered_key = "bleeding"
+	elif PainBG.visible and PainBG.get_global_rect().has_point(mouse_pos):
+		hovered_key = "pain"
+	elif FractureBG.visible and FractureBG.get_global_rect().has_point(mouse_pos):
+		hovered_key = "fracture"
+	if hovered_key == "":
+		_effect_tooltip_key = ""
+		_effect_tooltip_timer = 0.0
+		_effect_tooltip.hide()
+		return
+	if hovered_key != _effect_tooltip_key:
+		_effect_tooltip_key = hovered_key
+		_effect_tooltip_timer = 0.0
+	else:
+		_effect_tooltip_timer += p_delta
+		if _effect_tooltip_timer >= 0.4 and not _effect_tooltip.visible:
+			var info: String = ""
+			match hovered_key:
+				"bleeding": info = "流血\n每5秒-1生命  |  持续%d秒" % int(_player.bleeding_timer)
+				"pain": info = "疼痛\n每5秒-1生命  |  持续%d秒" % int(_player.pain_timer)
+				"fracture": info = "骨折\n移速×%.1f  |  持续%d秒" % [_player.fracture_speed_mult, int(_player.fracture_timer)]
+			_effect_tooltip_label.text = info
+			var label_min: Vector2 = _effect_tooltip_label.get_minimum_size()
+			_effect_tooltip.size = label_min + Vector2(14, 10)
+			_effect_tooltip.position = mouse_pos + Vector2(15, 15)
+			var vp_size: Vector2 = get_viewport().get_visible_rect().size
+			if _effect_tooltip.position.x + _effect_tooltip.size.x > vp_size.x:
+				_effect_tooltip.position.x = mouse_pos.x - _effect_tooltip.size.x - 15
+			if _effect_tooltip.position.y + _effect_tooltip.size.y > vp_size.y:
+				_effect_tooltip.position.y = mouse_pos.y - _effect_tooltip.size.y - 15
+			_effect_tooltip.visible = true
 
 
 func _update_effect_indicators():

@@ -891,6 +891,71 @@ func _use_item_qty(slot_index: int, qty: int) -> void:
 				qty = ammo_used
 	_remove_item(slot_index, qty)
 
+func _use_item_from_loot(item: ItemData) -> void:
+	# 战利品界面直接装备，不经过背包
+	match item.item_type:
+		ItemData.ItemType.WEAPON:
+			if equipment["weapon"] != null:
+				_unequip("weapon")
+			_equip_weapon(item)
+			equipment_changed.emit("weapon")
+		ItemData.ItemType.ARMOR:
+			if item.armor_value <= 30:
+				if equipment["helmet"] != null:
+					_unequip("helmet")
+				equipment["helmet"] = item
+				head_armor = item.armor_value
+				head_armor_max = item.armor_value
+				head_armor_durability = item.current_durability if item.current_durability >= 0 else item.durability
+				equipment_changed.emit("helmet")
+			else:
+				if equipment["vest"] != null:
+					_unequip("vest")
+				equipment["vest"] = item
+				body_armor = item.armor_value
+				body_armor_max = item.armor_value
+				body_armor_durability = item.current_durability if item.current_durability >= 0 else item.durability
+				equipment_changed.emit("vest")
+
+
+func _swap_backpack_slots(from: int, to: int):
+	var temp = backpack[from]
+	backpack[from] = backpack[to]
+	backpack[to] = temp
+	backpack_changed.emit(from)
+	backpack_changed.emit(to)
+
+
+func _equip_from_item(item: ItemData, equip_slot: String):
+	match equip_slot:
+		"helmet":
+			if equipment["helmet"] != null:
+				_unequip("helmet")
+			equipment["helmet"] = item
+			head_armor = item.armor_value
+			head_armor_max = item.armor_value
+			head_armor_durability = item.current_durability if item.current_durability >= 0 else item.durability
+			equipment_changed.emit("helmet")
+		"vest":
+			if equipment["vest"] != null:
+				_unequip("vest")
+			equipment["vest"] = item
+			body_armor = item.armor_value
+			body_armor_max = item.armor_value
+			body_armor_durability = item.current_durability if item.current_durability >= 0 else item.durability
+			equipment_changed.emit("vest")
+		"weapon":
+			if equipment["weapon"] != null:
+				_unequip("weapon")
+			_equip_weapon(item)
+			equipment_changed.emit("weapon")
+		"throwable":
+			if equipment["throwable"] != null:
+				_unequip("throwable")
+			equipment["throwable"] = item
+			equipment_changed.emit("throwable")
+
+
 func pickup_weapon(data: WeaponBase, saved_ammo: int = -1) -> void:
 	if data == null:
 		return

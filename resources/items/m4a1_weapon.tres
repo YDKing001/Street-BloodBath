@@ -1,12 +1,13 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://beo7jwd7new3"]
 
-[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/M4.png" id="2_icon"]
-[ext_resource type="Resource" path="res://resources/weapon_m4a1.tres" id="3_wdata"]
+[ext_resource type="Script" uid="uid://s70yj8x3jbkp" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://ddhqa8lw1ms44" path="res://assets/sprites/M4.png" id="2_icon"]
+[ext_resource type="Resource" uid="uid://1hv4124h64g6" path="res://resources/weapon_m4a1.tres" id="3_wdata"]
 
 [resource]
 script = ExtResource("1")
 item_name = "M4A1"
 icon = ExtResource("2_icon")
 item_type = 0
+description = "伤害45，比AK伤害略低，但射速更快，射击更稳。"
 weapon_data = ExtResource("3_wdata")
