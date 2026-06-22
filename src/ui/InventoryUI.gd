@@ -79,8 +79,6 @@ var _equip_hit_areas: Dictionary = {}
 @onready var weapon_icon: TextureRect = $MainPanel/LeftPanel/WeaponSlot/WeaponIcon
 @onready var vest_empty: Label = $MainPanel/LeftPanel/VestSlot/VestEmpty
 @onready var vest_icon: TextureRect = $MainPanel/LeftPanel/VestSlot/VestIcon
-@onready var throwable_empty: Label = $MainPanel/LeftPanel/ThrowableSlot/ThrowableEmpty
-@onready var throwable_icon: TextureRect = $MainPanel/LeftPanel/ThrowableSlot/ThrowableIcon
 @onready var grid_container: GridContainer = $MainPanel/RightPanel/GridContainer
 @onready var grid_title: Label = $MainPanel/RightPanel/GridTitle
 @onready var popup_overlay: Panel = $PopupOverlay
@@ -96,7 +94,7 @@ func _ready() -> void:
 		_player.backpack_changed.connect(_on_player_backpack_changed)
 		_player.equipment_changed.connect(_on_player_equipment_changed)
 
-	for slot_name in ["HelmetSlot", "VestSlot", "ThrowableSlot", "WeaponSlot"]:
+	for slot_name in ["HelmetSlot", "VestSlot", "WeaponSlot"]:
 		var style := StyleBoxFlat.new()
 		style.corner_radius_top_left = 4
 		style.corner_radius_top_right = 4
@@ -115,7 +113,6 @@ func _ready() -> void:
 		$MainPanel/LeftPanel/HelmetSlot.gui_input.connect(_on_helmet_slot_input)
 		$MainPanel/LeftPanel/WeaponSlot.gui_input.connect(_on_weapon_slot_input)
 		$MainPanel/LeftPanel/VestSlot.gui_input.connect(_on_vest_slot_input)
-	$MainPanel/LeftPanel/ThrowableSlot.gui_input.connect(_on_throwable_slot_input)
 
 	_hide_crosshair()
 	# paused removed for HUD animations
@@ -323,18 +320,6 @@ func _refresh_equipment() -> void:
 		weapon_empty.show()
 		_set_equip_style("WeaponSlot", null)
 
-	# Throwable
-	var throwable: ItemData = _player.equipment.get("throwable") as ItemData
-	if throwable:
-		throwable_icon.texture = throwable.icon
-		throwable_icon.show()
-		throwable_empty.hide()
-		_set_equip_style("ThrowableSlot", throwable)
-	else:
-		throwable_icon.texture = null
-		throwable_icon.hide()
-		throwable_empty.show()
-		_set_equip_style("ThrowableSlot", null)
 
 
 func _set_equip_style(slot_name: String, item: ItemData) -> void:
@@ -453,7 +438,7 @@ func _get_hovered_slot() -> int:
 	for i in range(_slot_panels.size()):
 		if _slot_panels[i].get_global_rect().has_point(mouse_pos):
 			return i
-	for equip_key in ["HelmetSlot", "VestSlot", "WeaponSlot", "ThrowableSlot"]:
+	for equip_key in ["HelmetSlot", "VestSlot", "WeaponSlot"]:
 		var panel: Panel = $MainPanel/LeftPanel.get_node(equip_key)
 		if panel.get_global_rect().has_point(mouse_pos):
 			return -2
@@ -467,7 +452,7 @@ func _show_tooltip(slot_index: int):
 	if slot_index == -2:
 		var equip_key: String = ""
 		var mouse_pos := get_viewport().get_mouse_position()
-		for ek in ["HelmetSlot", "VestSlot", "WeaponSlot", "ThrowableSlot"]:
+		for ek in ["HelmetSlot", "VestSlot", "WeaponSlot"]:
 			var p: Panel = $MainPanel/LeftPanel.get_node(ek)
 			if p.get_global_rect().has_point(mouse_pos):
 				equip_key = ek
@@ -646,12 +631,6 @@ func _on_vest_slot_input(event: InputEvent) -> void:
 		_player._unequip("vest")
 
 
-func _on_throwable_slot_input(event: InputEvent) -> void:
-	if _loot_mode: return
-	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
-		return
-	if _player and _player.equipment.get("throwable"):
-		_player._unequip("throwable")
 
 
 func _on_weapon_slot_input(event: InputEvent) -> void:
@@ -780,7 +759,7 @@ func _finish_drag():
 
 
 func _get_equip_target(mp: Vector2) -> String:
-	var m := {"helmet": "HelmetSlot", "vest": "VestSlot", "weapon": "WeaponSlot", "throwable": "ThrowableSlot"}
+	var m := {"helmet": "HelmetSlot", "vest": "VestSlot", "weapon": "WeaponSlot"}
 	for ek in m:
 		var p: Panel = $MainPanel/LeftPanel.get_node(m[ek])
 		if p.get_global_rect().has_point(mp):

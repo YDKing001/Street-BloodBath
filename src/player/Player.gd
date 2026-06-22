@@ -972,6 +972,24 @@ func _equip_from_item(item: ItemData, equip_slot: String):
 			equipment_changed.emit("throwable")
 
 
+func _equip_quick_throwable(item: ItemData):
+	if equipment["throwable"] == item:
+		_unequip_throwable()
+		return
+	if equipment["throwable"] != null:
+		_unequip_throwable()
+	equipment["throwable"] = item
+	equipment_changed.emit("throwable")
+
+
+func _use_item_by_data(item: ItemData):
+	for i in range(backpack_size):
+		var slot = backpack[i]
+		if slot != null and slot.item == item:
+			_use_item(i)
+			return
+
+
 func pickup_weapon(data: WeaponBase, saved_ammo: int = -1) -> void:
 	if data == null:
 		return
@@ -1237,6 +1255,7 @@ func _unequip_throwable() -> void:
 		_aim_line.clear_points()
 		_aim_line.visible = false
 	_is_holding_grenade = false
+	queue_redraw()
 	equipment_changed.emit("throwable")
 
 

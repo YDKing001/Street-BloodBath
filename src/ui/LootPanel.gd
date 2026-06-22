@@ -48,11 +48,9 @@ var _tooltip_is_loot: bool = false
 @onready var helmet_icon: TextureRect = $LeftPanel/HelmetSlot/HelmetIcon
 @onready var weapon_icon: TextureRect = $LeftPanel/WeaponSlot/WeaponIcon
 @onready var vest_icon: TextureRect = $LeftPanel/VestSlot/VestIcon
-@onready var throwable_icon: TextureRect = $LeftPanel/ThrowableSlot/ThrowableIcon
 @onready var helmet_empty: Label = $LeftPanel/HelmetSlot/HelmetEmpty
 @onready var vest_empty: Label = $LeftPanel/VestSlot/VestEmpty
 @onready var weapon_empty: Label = $LeftPanel/WeaponSlot/WeaponEmpty
-@onready var throwable_empty: Label = $LeftPanel/ThrowableSlot/ThrowableEmpty
 
 # 拖拽
 var _dragging: bool = false
@@ -206,8 +204,6 @@ func _setup_scroll():
 
 func _refresh_equipment():
 	if not _player: return
-	var icons := {"helmet": helmet_icon, "vest": vest_icon, "weapon": weapon_icon, "throwable": throwable_icon}
-	var empties := {"helmet": helmet_empty, "vest": vest_empty, "weapon": weapon_empty, "throwable": throwable_empty}
 	for ek in icons:
 		var item: ItemData = _player.equipment.get(ek) as ItemData
 		if item and item.icon:
@@ -221,7 +217,6 @@ func _refresh_equipment():
 
 
 func _setup_equip_drag():
-	var eq_slots := {"helmet": "HelmetSlot", "vest": "VestSlot", "weapon": "WeaponSlot", "throwable": "ThrowableSlot"}
 	for equip_key in eq_slots:
 		var panel: Panel = $LeftPanel.get_node(eq_slots[equip_key])
 		if panel.gui_input.is_connected(_on_equip_slot_input):
@@ -457,7 +452,6 @@ func _on_equip_slot_input(event: InputEvent, equip_key: String) -> void:
 	_refresh_grids()
 	_refresh_equipment()
 
-
 func _on_player_slot_clicked(event: InputEvent, index: int) -> void:
 	if not (event is InputEventMouseButton and event.pressed):
 		return
@@ -548,7 +542,6 @@ func _finish_drag():
 
 
 func _get_equip_target(mp: Vector2) -> String:
-	var slots := {"helmet": "HelmetSlot", "vest": "VestSlot", "weapon": "WeaponSlot", "throwable": "ThrowableSlot"}
 	for ek in slots:
 		var p: Panel = $LeftPanel.get_node(slots[ek])
 		if p.get_global_rect().has_point(mp):

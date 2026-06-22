@@ -730,7 +730,7 @@ frame 3: right leg forward, right arm forward,
 frame 4: left leg catches up, arms neutral.
 Silver hoop earring visible on left ear, toothpick visible, same confident street swagger, jacket hem bounces with stride.
 Frame 5 on every row: transition back toward frame 1 pose for seamless loop.
-NOTE: All 4 directions are hand-drawn (no flip_h mirroring). Asymmetric details —
+NOTE: All 4 directions are hand-drawn. Asymmetric details —
 silver chain only on right hip, earring only on left ear — would break if mirrored.
 
 ```

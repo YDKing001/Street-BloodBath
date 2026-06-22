@@ -72,7 +72,7 @@ func _ready() -> void:
 	_throwable_hint_sprite = Sprite2D.new()
 	_throwable_hint_sprite.name = "ThrowableHint"
 	_throwable_hint_sprite.visible = false
-	_throwable_hint_sprite.scale = Vector2(0.5, 0.5)
+	_throwable_hint_sprite.scale = Vector2(0.15, 0.15)
 	_throwable_hint_sprite.position = Vector2(20, -10)
 	_throwable_hint_sprite.z_index = 101
 	add_child(_throwable_hint_sprite)
@@ -180,7 +180,7 @@ func set_throwable_hint(icon: Texture2D, quantity: int) -> void:
 		_throwable_hint_sprite.texture = icon
 		_throwable_hint_sprite.visible = true
 	if _throwable_hint_label:
-		_throwable_hint_label.text = "×" + str(quantity)
+		_throwable_hint_label.text = "x" + str(quantity)
 		_throwable_hint_label.visible = true
 
 

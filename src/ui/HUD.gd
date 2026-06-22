@@ -61,6 +61,13 @@ var _effect_tooltip_key: String = ""
 @onready var BleedIcon: TextureRect = $BleedIcon
 @onready var PainIcon: TextureRect = $PainIcon
 @onready var FractureIcon: TextureRect = $FractureIcon
+# 快捷槽
+@onready var ThrowableSlot: Control = $ThrowableSlot
+@onready var MedicineSlot: Control = $MedicineSlot
+var _throwables: Array = []
+var _medicines: Array = []
+var _current_throwable_index: int = -1
+var _current_medicine_index: int = -1
 var _hp_fill_white: ColorRect
 var _hp_fill_yellow: ColorRect
 var _hp_fill_red: ColorRect
@@ -118,6 +125,10 @@ func _ready() -> void:
 	if TimeManager:
 		TimeManager.time_changed.connect(_on_time_changed)
 		_on_time_changed(TimeManager.day, TimeManager.time_of_day, TimeManager.game_minute)
+
+	$ThrowableSlot/ArrowBtn.pressed.connect(_on_throwable_arrow_clicked)
+	$MedicineSlot/ArrowBtn.pressed.connect(_on_medicine_arrow_clicked)
+	_refresh_quick_slots()
 
 	# 负面效果 tooltip
 	var tt_bg := StyleBoxFlat.new()
@@ -213,9 +224,17 @@ func _set_bar_fill(fill: ColorRect, pct: float, parent_bg: ColorRect) -> void:
 		hl.offset_right = w
 
 
+var _quick_slot_timer: float = 0.0
+
 func _process(_delta: float) -> void:
 	if not _player or not is_instance_valid(_player):
 		return
+
+	# 快捷槽定时刷新
+	_quick_slot_timer += _delta
+	if _quick_slot_timer >= 1.0:
+		_quick_slot_timer = 0.0
+		_refresh_quick_slots()
 
 	# 死亡后退场动画：让黄红延迟条慢慢缩到 0
 	var hp_pct: float
@@ -451,6 +470,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_B:
 			_toggle_backpack()
+		elif event.keycode == KEY_1:
+			_use_quick_throwable()
+		elif event.keycode == KEY_2:
+			_use_quick_medicine()
 
 func _toggle_backpack() -> void:
 	var inv = get_tree().get_first_node_in_group("inventory_ui")
@@ -463,3 +486,107 @@ func _toggle_backpack() -> void:
 			con.close_panel()
 	else:
 		_open_backpack()
+
+# ========== 快捷槽 ==========
+
+func _get_available_throwables() -> Array:
+	var result: Array = []
+	if not _player: return result
+	for i in range(_player.backpack_size):
+		var slot = _player.get_item(i)
+		if slot != null:
+			var item: ItemData = slot.item as ItemData
+			if item and item.item_type == ItemData.ItemType.THROWABLE:
+				if not result.has(item):
+					result.append(item)
+	return result
+
+
+func _get_available_medicines() -> Array:
+	var result: Array = []
+	if not _player: return result
+	for i in range(_player.backpack_size):
+		var slot = _player.get_item(i)
+		if slot != null:
+			var item: ItemData = slot.item as ItemData
+			if item and item.item_type == ItemData.ItemType.CONSUMABLE:
+				if item.heal_amount > 0 or item.removes_bleeding or item.removes_pain or item.removes_fracture or item.removes_all:
+					if not result.has(item):
+						result.append(item)
+	return result
+
+
+func _refresh_quick_slots():
+	if not _player: return
+	_throwables = _get_available_throwables()
+	_medicines = _get_available_medicines()
+
+	if _throwables.size() > 0:
+		if _current_throwable_index < 0 or _current_throwable_index >= _throwables.size():
+			_current_throwable_index = 0
+		var item: ItemData = _throwables[_current_throwable_index]
+		$ThrowableSlot/ItemIcon.texture = item.icon
+		$ThrowableSlot.visible = true
+		$ThrowableSlot/ArrowBtn.visible = _throwables.size() > 1
+		$ThrowableSlot/KeyHint.text = str(_current_throwable_index + 1) + "/" + str(_throwables.size())
+		var bg: ColorRect = $ThrowableSlot/SlotBg
+		bg.color = _quality_bg(item)
+	else:
+		_current_throwable_index = -1
+		$ThrowableSlot.visible = false
+
+	if _medicines.size() > 0:
+		if _current_medicine_index < 0 or _current_medicine_index >= _medicines.size():
+			_current_medicine_index = 0
+		var item: ItemData = _medicines[_current_medicine_index]
+		$MedicineSlot/ItemIcon.texture = item.icon
+		$MedicineSlot.visible = true
+		$MedicineSlot/ArrowBtn.visible = _medicines.size() > 1
+		var bg: ColorRect = $MedicineSlot/SlotBg
+		bg.color = _quality_bg(item)
+		# 药品显示耐久
+		var dur: int = item.current_durability
+		if dur < 0: dur = item.max_durability
+		if dur > 0:
+			$MedicineSlot/KeyHint.text = str(dur)
+		else:
+			$MedicineSlot/KeyHint.text = "2"
+	else:
+		_current_medicine_index = -1
+		$MedicineSlot.visible = false
+		$MedicineSlot/KeyHint.text = "2"
+
+
+func _quality_bg(item: ItemData) -> Color:
+	var c := item.rarity_color
+	c.a = 0.6
+	return c
+
+
+func _on_throwable_arrow_clicked():
+	if _throwables.size() == 0: return
+	_current_throwable_index = (_current_throwable_index + 1) % _throwables.size()
+	_refresh_quick_slots()
+
+
+func _on_medicine_arrow_clicked():
+	if _medicines.size() == 0: return
+	_current_medicine_index = (_current_medicine_index + 1) % _medicines.size()
+	_refresh_quick_slots()
+
+
+func _use_quick_throwable():
+	if _throwables.size() == 0 or _current_throwable_index < 0: return
+	var item: ItemData = _throwables[_current_throwable_index]
+	if _player.equipment.get("throwable") == item:
+		_player._unequip_throwable()
+	else:
+		_player._equip_quick_throwable(item)
+	_refresh_quick_slots()
+
+
+func _use_quick_medicine():
+	if _medicines.size() == 0 or _current_medicine_index < 0: return
+	var item: ItemData = _medicines[_current_medicine_index]
+	_player._use_item_by_data(item)
+	_refresh_quick_slots()
