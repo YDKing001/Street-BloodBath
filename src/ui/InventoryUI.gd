@@ -104,11 +104,14 @@ func _rarity_bg(item: ItemData) -> Color:
 	if not item:
 		return RARITY_COLORS["gray"]
 	var rc: Color = item.rarity_color
-	if abs(rc.r - 0.5) < 0.01 and rc.g < 0.01 and abs(rc.b - 0.5) < 0.01:
+	# 紫：高红蓝 + 低绿
+	if rc.r > 0.4 and rc.g < 0.3 and rc.b > 0.4:
 		return RARITY_COLORS["purple"]
-	elif rc.b > 0.4 and rc.r < 0.3 and rc.g < 0.3:
+	# 蓝：高蓝 + 低红
+	elif rc.b > 0.5 and rc.r < 0.3:
 		return RARITY_COLORS["blue"]
-	elif rc.r > 0.4 and rc.g > 0.3 and rc.b < 0.2:
+	# 金/橙：高红绿 + 低蓝
+	elif rc.r > 0.4 and rc.g > 0.3 and rc.b < 0.3:
 		return RARITY_COLORS["gold"]
 	return RARITY_COLORS["gray"]
 
@@ -263,7 +266,14 @@ func _refresh_grid() -> void:
 				icon.texture = item_data.icon
 			icon.show()
 			var qty: int = slot["quantity"]
-			if qty > 1:
+			# 有耐久系统的消耗品（药品）：显示耐久而非数量
+			if item_data and item_data.max_durability > 0:
+				var dur: int = item_data.current_durability
+				if dur < 0:
+					dur = item_data.max_durability
+				qty_label.text = str(dur)
+				qty_label.show()
+			elif qty > 1:
 				qty_label.text = str(qty)
 				qty_label.show()
 			else:
