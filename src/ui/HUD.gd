@@ -18,9 +18,12 @@ var _player: Node
 @onready var HealthBar_Yellow: ColorRect = $HealthBar_Yellow
 @onready var HealthBar_Red: ColorRect = $HealthBar_Red
 @onready var StaminaBar: ColorRect = $StaminaBar
-@onready var BleedIcon: ColorRect = $BleedIcon
-@onready var PainIcon: ColorRect = $PainIcon
-@onready var FractureIcon: ColorRect = $FractureIcon
+@onready var BleedBG: ColorRect = $BleedBG
+@onready var PainBG: ColorRect = $PainBG
+@onready var FractureBG: ColorRect = $FractureBG
+@onready var BleedIcon: TextureRect = $BleedIcon
+@onready var PainIcon: TextureRect = $PainIcon
+@onready var FractureIcon: TextureRect = $FractureIcon
 var _hp_fill_white: ColorRect
 var _hp_fill_yellow: ColorRect
 var _hp_fill_red: ColorRect
@@ -58,10 +61,10 @@ func _ready() -> void:
 
 	_setup_bar_fills()
 
-	# 负面效果图标 _draw 信号
-	BleedIcon.draw.connect(_on_bleed_icon_draw)
-	PainIcon.draw.connect(_on_pain_icon_draw)
-	FractureIcon.draw.connect(_on_fracture_icon_draw)
+	# 负面效果背景 _draw 信号（倒计时弧线画在背景上）
+	BleedBG.draw.connect(_on_bleed_icon_draw)
+	PainBG.draw.connect(_on_pain_icon_draw)
+	FractureBG.draw.connect(_on_fracture_icon_draw)
 
 	_player = get_tree().get_first_node_in_group("player")
 	if _player:
@@ -210,31 +213,37 @@ func _process(_delta: float) -> void:
 func _update_effect_indicators():
 	if not _player:
 		return
-	BleedIcon.visible = _player.bleeding_timer > 0
-	PainIcon.visible = _player.pain_timer > 0
-	FractureIcon.visible = _player.fracture_timer > 0
-	if BleedIcon.visible:
-		BleedIcon.queue_redraw()
-	if PainIcon.visible:
-		PainIcon.queue_redraw()
-	if FractureIcon.visible:
-		FractureIcon.queue_redraw()
+	var show_bleed: bool = _player.bleeding_timer > 0
+	var show_pain: bool = _player.pain_timer > 0
+	var show_fracture: bool = _player.fracture_timer > 0
+	BleedBG.visible = show_bleed
+	BleedIcon.visible = show_bleed
+	PainBG.visible = show_pain
+	PainIcon.visible = show_pain
+	FractureBG.visible = show_fracture
+	FractureIcon.visible = show_fracture
+	if show_bleed:
+		BleedBG.queue_redraw()
+	if show_pain:
+		PainBG.queue_redraw()
+	if show_fracture:
+		FractureBG.queue_redraw()
 
 
 func _on_bleed_icon_draw():
 	if not _player or _player.bleeding_timer <= 0:
 		return
-	_draw_effect_arc(BleedIcon, _player.bleeding_timer, 300.0, Color.WHITE)
+	_draw_effect_arc(BleedBG, _player.bleeding_timer, 300.0, Color.WHITE)
 
 func _on_pain_icon_draw():
 	if not _player or _player.pain_timer <= 0:
 		return
-	_draw_effect_arc(PainIcon, _player.pain_timer, 300.0, Color.WHITE)
+	_draw_effect_arc(PainBG, _player.pain_timer, 300.0, Color.WHITE)
 
 func _on_fracture_icon_draw():
 	if not _player or _player.fracture_timer <= 0:
 		return
-	_draw_effect_arc(FractureIcon, _player.fracture_timer, 600.0, Color.BLACK)
+	_draw_effect_arc(FractureBG, _player.fracture_timer, 600.0, Color.BLACK)
 
 func _draw_effect_arc(icon: ColorRect, remaining: float, max_duration: float, color: Color):
 	var ratio: float = clamp(remaining / max_duration, 0.0, 1.0)
@@ -245,7 +254,7 @@ func _draw_effect_arc(icon: ColorRect, remaining: float, max_duration: float, co
 	var points: Array[Vector2] = [center]
 	var steps: int = max(1, int(ratio * 32))
 	for i in range(steps + 1):
-		var a: float = deg_to_rad(angle_from + float(i) * (360.0 * ratio) / float(steps))
+		var a: float = deg_to_rad(angle_from - float(i) * (360.0 * ratio) / float(steps))
 		points.append(center + Vector2(cos(a), sin(a)) * r)
 	icon.draw_colored_polygon(PackedVector2Array(points), Color(color, 0.5))
 

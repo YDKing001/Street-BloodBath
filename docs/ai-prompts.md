@@ -2202,3 +2202,128 @@ top lid panel foreshortened as narrow strip above front face.
 
 **ZH:**
 > 1024×1040像素精灵序列帧表，1×1网格，单帧物件，2D俯视角像素上宽下窄，重型钢制现金保险箱，正面可见顶部细条，深炭灰钢纹理，品红纯色背景(RGB 255,0,255)，NES红白机配色，硬像素边缘，平面着色，复古游戏物件，所有可见角厚金属加固包边，正面居中大型双钥匙孔，可见侧粗金属折叠把手，顶盖透视缩短为正面以上窄条。
+
+---
+
+## 四十八、绷带图标（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single rolled gauze bandage icon,
+inventory item style, top-down 45-degree view,
+NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A tightly rolled white gauze bandage cylinder, lying diagonally across the canvas,
+creamy off-white color with faint beige undertone (#F5F0E0 to #E8DCC8 range),
+the roll seen from a slight angle showing the spiral wrapped layers on the visible end face,
+thin loose tail of bandage trailing off the roll by about 2-3 pixels,
+subtle texture lines wrapping around the cylinder body indicating the gauze weave,
+a tiny faded red cross symbol faintly printed near one edge of the roll,
+compact, clean, basic first-aid supply look.
+Fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，单个卷状纱布绷带图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。紧卷白色纱布绷带圆柱体斜置于画布对角线，奶油白微带米黄底色(#F5F0E0至#E8DCC8范围)，轻微角度可见卷端面螺旋缠绕层，约2-3像素短绷带尾松脱垂下，柱体表面细微纹理线表现纱布织纹，卷端近缘处细小褪色红十字标记，紧凑整洁基础急救品感。撑满画面居中。
+
+---
+
+## 四十九、止痛药图标（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single painkiller pill bottle icon,
+inventory item style, top-down 45-degree view,
+NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A small amber prescription pill bottle, standing upright at a slight tilt,
+classic 1970s brownish-orange pharmacy bottle with white child-proof screw cap on top,
+translucent amber plastic body with visible pill silhouettes inside (2-3 small round tablets),
+faded off-white prescription label wrapped around the bottle body,
+label has a few tiny unreadable text lines and a faint red "Rx" symbol,
+the bottle casting a subtle 2-pixel shadow to the bottom-right,
+generic over-the-counter painkiller look, slightly worn label edges.
+Fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，单个止痛药瓶图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。小号琥珀色处方药瓶微倾斜直立，经典1970年代棕橙药房瓶身配白色防童开螺旋瓶盖，半透明琥珀塑料瓶身可见内部药片轮廓（2-3颗小圆片），褪色灰白处方标签裹于瓶身，标签上数行极小不可读文字和淡红"Rx"标记，瓶右下约2像素淡影，普通非处方止痛药感标签边缘微磨损。撑满画面居中。
+
+---
+
+## 五十、注射器图标（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single medical syringe icon,
+inventory item style, top-down 45-degree view,
+NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A disposable medical syringe, lying diagonally across the canvas,
+clear plastic barrel with visible measurement markings (tiny black tick lines),
+silver metallic needle at the tip, about 6-8 pixels long, sharp and thin,
+the barrel filled about 2/3 with a pale greenish-yellow liquid (morphine/stimulant style),
+dark grey rubber plunger stopper visible inside the barrel near the back end,
+white plastic plunger rod extending from the rear,
+transparent barrel showing slight light refraction and liquid meniscus line,
+compact medical look, sterile and clinical.
+Fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，单个医用注射器图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。一次性医用注射器斜置于画布对角线，透明塑料针筒带可见刻度标记（细小黑色刻度线），针尖银色金属约6-8像素长细而尖锐，针筒内约2/3充浅黄绿色药液（吗啡/兴奋剂风格），深灰橡胶活塞塞可见于针筒内近末端，白色塑料推杆从末端伸出，透明针筒微折光可见液面弯月线，紧凑医疗风格无菌临床感。撑满画面居中。
+
+---
+
+## 五十一、医疗包图标（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single field medkit bag icon,
+inventory item style, top-down 45-degree view,
+NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A compact olive drab military-style canvas first aid pouch, viewed from slightly above,
+rectangular shape with rounded corners, dark olive green (#4A5D23 to #3B4A1B range),
+heavy-duty khaki zipper running across the top edge, zipper pull tab visible at one end,
+bold white cross symbol centered on the front face, slightly weathered and chipped paint,
+two small black metal D-ring attachment points on the sides,
+a strip of dark brown leather reinforcement along the bottom edge,
+the canvas showing subtle fabric texture and one or two faint scuff marks,
+rugged field medic aesthetic, compact but substantial.
+Fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，单个野战医疗包图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。紧凑型橄榄绿军用风格帆布急救包微俯视，圆角矩形，深橄榄绿(#4A5D23至#3B4A1B范围)，重型卡其色拉链横贯顶缘一端可见拉链头，正面居中醒目白十字标记微风化剥落涂装，两侧各一小黑色金属D形环挂点，底缘深棕色皮革加固条，帆布显细微织物纹理和一两处淡擦痕，粗犷战地医护感紧凑但有分量。撑满画面居中。
+
+---
+
+## 五十二、医疗箱图标（单张，品红背景）
+
+**EN:**
+```
+128x128 pixel art, single large medical crate icon,
+inventory item style, top-down 45-degree view,
+NES limited palette, clean hard pixel edges,
+solid magenta background (RGB 255,0,255), no gradient.
+
+A sturdy white metal medical supply case, viewed from a slight top-down angle showing
+the top lid and the front face, rectangular hard-shell case,
+bright white enameled metal body (#F0F0F0 to #D8D8D8 range) with slight grey shading,
+prominent bold red cross emblem centered on the top lid, large and highly visible,
+two silver metal latch clasps on the front face holding the lid shut,
+sturdy black plastic handle on the top, molded and thick,
+red cross symbol also printed smaller on the front face below the latches,
+metal corner reinforcements on all visible corners, dark grey metal brackets,
+the case slightly scuffed with one or two faint scratch marks on the white enamel,
+heavy-duty ambulance or field hospital grade, looks like it holds significant supplies.
+Fills the canvas, centered.
+```
+
+**ZH:**
+> 128×128像素，单个大型医疗箱图标，背包物品风格，斜45度视角，NES红白机配色，硬像素边缘，品红纯色背景(255,0,255)，无渐变。坚固白色金属医疗补给箱微俯视角可观顶盖和正面，矩形硬壳箱体，亮白搪瓷金属(#F0F0F0至#D8D8D8范围)微灰阴影，顶盖居中醒目粗红十字标志大而高可见度，正面两银色金属搭扣锁住箱盖，顶部粗黑塑料提手模压厚实，正面搭扣下方较小红十字标志，所有可见角金属加固包边深灰金属角码，白色搪瓷表面微磨损带一两处细划痕，重型救护车或野战医院级别显然装载大量补给。撑满画面居中。

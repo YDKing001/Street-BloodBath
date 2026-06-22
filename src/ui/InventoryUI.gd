@@ -266,8 +266,11 @@ func _refresh_grid() -> void:
 				icon.texture = item_data.icon
 			icon.show()
 			var qty: int = slot["quantity"]
+			# 一次性物品（注射器）：不显示任何数字
+			if item_data and item_data.instant_use:
+				qty_label.hide()
 			# 有耐久系统的消耗品（药品）：显示耐久而非数量
-			if item_data and item_data.max_durability > 0:
+			elif item_data and item_data.max_durability > 0:
 				var dur: int = item_data.current_durability
 				if dur < 0:
 					dur = item_data.max_durability
@@ -308,7 +311,15 @@ func _refresh_loot_grid() -> void:
 				icon.texture = item_data.icon
 			icon.show()
 			var qty: int = entry.get("quantity", 1)
-			if qty > 1:
+			if item_data and item_data.instant_use:
+				qty_label.hide()
+			elif item_data and item_data.max_durability > 0:
+				var dur: int = item_data.current_durability
+				if dur < 0:
+					dur = item_data.max_durability
+				qty_label.text = str(dur)
+				qty_label.show()
+			elif qty > 1:
 				qty_label.text = str(qty)
 				qty_label.show()
 			else:
@@ -407,25 +418,16 @@ func _drop_slot_to_world(slot_index: int) -> void:
 		ww.weapon_resource = item.weapon_data
 		ww.global_position = drop_pos
 		_player.get_tree().current_scene.add_child(ww)
-	elif item.icon:
-		var pickup := Area2D.new()
-		pickup.set_script(load("res://src/level/WorldItem.gd"))
+	else:
+		var wi_scene := load("res://src/level/WorldItem.tscn") as PackedScene
+		var pickup: Area2D = wi_scene.instantiate()
 		pickup.item_data = item
 		pickup.item_qty = 1
-		pickup.collision_layer = 64
-		pickup.collision_mask = 2
-		var col := CollisionShape2D.new()
-		col.shape = CircleShape2D.new()
-		col.shape.radius = 20.0
-		pickup.add_child(col)
-		var sprite := Sprite2D.new()
-		sprite.texture = item.icon
-		sprite.scale = Vector2(0.3, 0.3)
-		sprite.centered = true
-		pickup.add_child(sprite)
 		pickup.global_position = drop_pos
-		pickup.set_meta("bob_base_y", drop_pos.y)
-		pickup.set_meta("bob_time", randf() * TAU)
+		if item.icon:
+			var sprite: Sprite2D = pickup.get_node("Sprite2D")
+			sprite.texture = item.icon
+			sprite.scale = Vector2(0.3, 0.3)
 		_player.get_tree().current_scene.add_child(pickup)
 	_player._remove_item(slot_index, 1)
 

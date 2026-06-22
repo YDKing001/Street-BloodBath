@@ -42,7 +42,7 @@ var faction: String = "faction_player"
 @export var move_speed: float = 200.0
 var base_move_speed: float = move_speed
 @export var sprint_multiplier: float = 1.5
-@export var max_health: int = 100
+@export var max_health: int = 10000
 @export var invincible_time: float = 0.5
 @export var muzzle_distance: float = 28.0
 
@@ -168,7 +168,7 @@ func _ready() -> void:
 	# 测试药品
 	_try_add_item(load("res://resources/items/medicines/bandage.tres"), 2)
 	_try_add_item(load("res://resources/items/medicines/painkiller.tres"), 2)
-	_try_add_item(load("res://resources/items/medicines/syringe.tres"), 2)
+	_try_add_item(load("res://resources/items/medicines/syringe.tres"), 1)
 	_try_add_item(load("res://resources/items/medicines/medkit.tres"), 1)
 	_try_add_item(load("res://resources/items/medicines/medical_box.tres"), 1)
 
@@ -599,7 +599,7 @@ func _on_hurtbox_area_entered(_area: Area2D) -> void:
 	_next_hit_is_head = false
 
 
-func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, _knockback_force: float = 5.0) -> void:
+func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	if is_invincible or is_dead:
 		return
 	AudioManager.play("enemy_hit1" if randf() < 0.5 else "enemy_hit2", global_position, 0.0, false)
@@ -642,6 +642,15 @@ func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, _knockback_
 	hurt_timer.start(invincible_time)
 
 	anim.play_hit()
+
+	# 枪击负面效果判定（击退力<=5为枪击，手雷/燃烧瓶不触发）
+	if knockback_force <= 5.0 and randf() < 0.3:
+		var effects = ["bleeding", "pain", "fracture"]
+		var effect = effects[randi() % effects.size()]
+		match effect:
+			"bleeding": add_bleeding(300.0)
+			"pain": add_pain(300.0)
+			"fracture": add_fracture(600.0)
 
 	health_changed.emit(health, max_health)
 	if GameState:
@@ -730,7 +739,11 @@ func _try_add_item(item: ItemData, quantity: int = 1) -> bool:
 				var qty = 1
 				if item.stackable:
 					qty = min(quantity, item.max_stack)
-				backpack[i] = { "item": item, "quantity": qty }
+				var slot_item: ItemData = item
+				if not item.stackable:
+					slot_item = item.duplicate()
+					slot_item.current_durability = slot_item.max_durability
+				backpack[i] = { "item": slot_item, "quantity": qty }
 				backpack_changed.emit(i)
 				quantity -= qty
 				added = true
@@ -769,12 +782,15 @@ func _use_item(slot_index: int) -> void:
 					dur = item.max_durability
 				var missing: int = max_health - health
 
+				# 耐久耗尽不能再使用
+				if item.max_durability > 0 and dur <= 0:
+					return
+
 				if item.instant_use:
-					# 注射器：直接快速回血，用完销毁
-					actual_heal = item.heal_amount
-					if item.max_durability > 0 and dur <= 0:
+					# 一次性物品（注射器）：满血禁用
+					if health >= max_health:
 						return
-					_start_heal_over_time(actual_heal, item.use_time)
+					_start_heal_over_time(item.heal_amount, item.use_time)
 					_remove_item(slot_index, 1)
 					return
 
@@ -782,6 +798,7 @@ func _use_item(slot_index: int) -> void:
 					# 医疗箱：按缺失血量回血，1秒10点
 					actual_heal = min(missing, dur)
 					dur -= actual_heal
+					_start_heal_over_time(actual_heal, float(actual_heal) / 10.0)
 				else:
 					# 普通药品：按缺血、耐久算实际回血
 					actual_heal = min(item.heal_amount, missing)
@@ -1220,15 +1237,18 @@ func _spawn_afterimages():
 func _start_heal_over_time(total_heal: int, duration: float):
 	var heal_per_sec: float = float(total_heal) / max(duration, 0.1)
 	var elapsed: float = 0.0
+	var heal_accum: float = 0.0
 	while elapsed < duration:
 		await get_tree().create_timer(0.1).timeout
 		elapsed += 0.1
 		if is_dead:
 			return
-		var tick_heal: int = int(heal_per_sec * 0.1)
+		heal_accum += heal_per_sec * 0.1
+		var tick_heal: int = int(heal_accum)
 		if tick_heal > 0:
 			health = min(health + tick_heal, max_health)
 			health_changed.emit(health, max_health)
+			heal_accum -= float(tick_heal)
 
 
 func add_bleeding(duration: float = 300.0):

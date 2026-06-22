@@ -81,6 +81,9 @@ enum ShootLock {
 }
 
 var health: int = max_health
+var bleeding_timer: float = 0.0
+var pain_timer: float = 0.0
+var _effect_tick_timer: float = 0.0
 var shoot_ctrl: ShootController
 var _can_shoot_bits: int = 0
 var can_shoot: bool:
@@ -278,6 +281,23 @@ func _on_stun_ended() -> void:
 	print("[EnemyBase] 致盲结束: ", name)
 
 func _process(delta: float) -> void:
+	# 负面效果倒计时
+	_effect_tick_timer += delta
+	if _effect_tick_timer >= 5.0:
+		_effect_tick_timer = 0.0
+		if bleeding_timer > 0:
+			health -= 1
+			bleeding_timer -= 5.0
+			if health <= 0 and not is_dying:
+				die()
+				return
+		if pain_timer > 0:
+			health -= 1
+			pain_timer -= 5.0
+			if health <= 0 and not is_dying:
+				die()
+				return
+
 	_debug_timer += delta
 	if _debug_timer > 3.0:
 		_debug_timer = 0.0
@@ -599,6 +619,13 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 		_start_dash(attacker_pos)
 		return
 
+	# 枪击负面效果（敌人无骨折，只流血/疼痛）
+	if knockback_force <= 5.0 and randf() < 0.3:
+		if randf() < 0.5:
+			add_bleeding(300.0)
+		else:
+			add_pain(300.0)
+
 	anim.play_hit()
 	_flash_red()
 	if randf() < 0.6 and anim.sprite.sprite_frames.has_animation("fangun_right"):
@@ -848,3 +875,10 @@ func _throw_grenade() -> void:
 	var target_pos: Vector2 = global_position + dir * dist
 	throwable.throw_to(global_position, target_pos, self)
 	get_tree().current_scene.add_child(throwable)
+
+
+func add_bleeding(duration: float = 300.0):
+	bleeding_timer = max(bleeding_timer, duration)
+
+func add_pain(duration: float = 300.0):
+	pain_timer = max(pain_timer, duration)
