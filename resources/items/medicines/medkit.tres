@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/medicines/aid_kit.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+item_name = "医疗包"
+icon = ExtResource("2")
+item_type = 2
+description = "专业医疗包，缓慢回复80点生命并治疗骨折。"
+stackable = true
+max_stack = 99
+heal_amount = 80
+max_durability = 200
+current_durability = 200
+use_time = 10.0
+removes_fracture = true
+rarity_color = Color(0.2, 0.5, 1, 1)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/medicines/pill_bottle.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+item_name = "止痛药"
+icon = ExtResource("2")
+item_type = 2
+description = "缓解疼痛，缓慢回复50点生命并去除疼痛效果。"
+stackable = true
+max_stack = 99
+heal_amount = 50
+max_durability = 100
+current_durability = 100
+use_time = 10.0
+removes_pain = true
+rarity_color = Color(0.5, 0.5, 0.5, 1)

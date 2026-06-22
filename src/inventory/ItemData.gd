@@ -23,6 +23,15 @@ enum ItemType {
 @export var durability: int = 0
 @export var stored_ammo: int = -1
 @export var current_durability: int = -1
+# 药品/消耗品新增字段
+@export var max_durability: int = -1
+@export var use_time: float = 0.0
+@export var instant_use: bool = false
+@export var removes_bleeding: bool = false
+@export var removes_pain: bool = false
+@export var removes_fracture: bool = false
+@export var removes_all: bool = false
+
 @export var rarity_color: Color = Color.GRAY
 @export var throwable_scene: PackedScene
 @export var weapon_data: WeaponBase

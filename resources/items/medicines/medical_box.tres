@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/medicines/medical_box.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+item_name = "医疗箱"
+icon = ExtResource("2")
+item_type = 2
+description = "超大医疗箱，按缺失血量消耗耐久回血，每秒10点，移除所有负面效果。"
+stackable = true
+max_stack = 99
+heal_amount = 0
+max_durability = 500
+current_durability = 500
+use_time = 1.0
+removes_all = true
+rarity_color = Color(0.6, 0.2, 0.8, 1)
