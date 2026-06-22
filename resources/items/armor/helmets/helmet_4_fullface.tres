@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/armor_gear/full-face_heavy_ballistic_helmet.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+item_name = "全封闭重型防弹头盔"
+icon = ExtResource("2")
+item_type = 4
+description = "全封闭重型防弹头盔，排爆级，90头部护甲，350耐久，降低5%移速。"
+stackable = false
+armor_value = 90
+durability = 350
+rarity_color = Color(1, 0.85, 0.2, 1)

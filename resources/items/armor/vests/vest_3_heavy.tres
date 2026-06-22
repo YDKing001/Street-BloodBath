@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/armor_gear/heavy_assault_bulletproofvest.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+item_name = "重型突击防弹背心"
+icon = ExtResource("2")
+item_type = 4
+description = "重型突击防弹背心，军用战斗级防护，70身体护甲，200耐久。"
+stackable = false
+armor_value = 70
+durability = 200
+rarity_color = Color(0.6, 0.2, 0.8, 1)

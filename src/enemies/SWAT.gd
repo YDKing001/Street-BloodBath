@@ -16,8 +16,8 @@
 #   enable_combat_dash = true — 开启闪避
 #   dash_chance = 0.9       — 闪避触发概率
 #   dash_cooldown = 1.2     — 闪避冷却（秒）
-#   body_armor = 60         — 防弹衣护甲值
-#   head_armor = 30         — 头盔护甲值
+#   body_armor = 70         — 防弹衣护甲值
+#   head_armor = 70         — 头盔护甲值
 #   throwable_chance = 0.3  — 投掷物使用概率
 #   throwable_cooldown = 10 — 投掷物冷却（秒）
 # ============================================================
@@ -34,10 +34,10 @@ func _ready() -> void:
 	is_hostile = false
 	npc_name = "特警"
 	money_drop = randi_range(1, 100)
-	body_armor = 60
+	body_armor = 70
 	body_armor_durability = 200
-	head_armor = 30
-	head_armor_durability = 100
+	head_armor = 70
+	head_armor_durability = 200
 	enable_combat_dash = true
 	dash_chance = 0.9
 	dash_cooldown = 1.2
@@ -71,8 +71,8 @@ func _ready() -> void:
 
 	var m4_ammo: ItemData = load("res://resources/items/m4a1_ammo.tres")
 	var m4_weapon: ItemData = load("res://resources/items/m4a1_weapon.tres")
-	var vest: ItemData = load("res://resources/items/bulletproof_vest_level3.tres")
-	var helmet: ItemData = load("res://resources/items/helmet_basic.tres")
+	var vest: ItemData = load("res://resources/items/armor/vests/vest_3_heavy.tres")
+	var helmet: ItemData = load("res://resources/items/armor/helmets/helmet_3_highcut_black.tres")
 	loot_pool = [
 		{ "item": m4_ammo, "min_qty": 1, "max_qty": 30, "chance": 1.0 },
 		{ "item": vest, "min_qty": 1, "max_qty": 1, "chance": 1.0 },

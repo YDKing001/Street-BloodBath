@@ -318,6 +318,11 @@ func _make_slot(icon: Texture2D, qty: int, item_data: ItemData, _is_loot: bool) 
 
 	if item_data and item_data.instant_use:
 		label.hide()
+	elif item_data and item_data.durability > 0:
+		var dur: int = item_data.current_durability
+		if dur < 0: dur = item_data.durability
+		label.text = str(dur)
+		label.show()
 	elif item_data and item_data.max_durability > 0:
 		var dur: int = item_data.current_durability
 		if dur < 0: dur = item_data.max_durability
@@ -357,7 +362,10 @@ func _on_loot_slot_clicked(event: InputEvent, index: int) -> void:
 	# 双击装备类直接装上
 	if _db_slot == index and _db_timer > 0:
 		if item_data.item_type == ItemData.ItemType.WEAPON or item_data.item_type == ItemData.ItemType.ARMOR:
-			_player._equip_from_item(item_data, "weapon" if item_data.item_type == ItemData.ItemType.WEAPON else "vest" if item_data.armor_value > 30 else "helmet")
+			var slot: String = "helmet"
+			if item_data.item_type == ItemData.ItemType.WEAPON: slot = "weapon"
+			elif "防弹" in item_data.item_name: slot = "vest"
+			_player._equip_from_item(item_data, slot)
 			_loot_items.remove_at(index)
 			_refresh_grids()
 			_refresh_equipment()

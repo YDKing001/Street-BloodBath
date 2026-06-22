@@ -55,6 +55,9 @@ var _drag_start_is_loot: bool = false
 var _drag_start_equip_slot: String = ""
 var _drag_preview: TextureRect = null
 var _drag_start_panel: Panel = null
+var _pending_drag_slot: int = -1
+var _pending_drag_is_loot: bool = false
+var _drag_mouse_start: Vector2 = Vector2.ZERO
 
 var _loot_mode: bool = false
 var _loot_items: Array[Dictionary] = []
@@ -142,6 +145,12 @@ func _process(delta: float) -> void:
 		_db_timer -= delta
 		if _db_timer <= 0.0:
 			_db_slot = -1
+
+	# 挂起拖拽：移动超过3px才启动预览
+	if _pending_drag_slot >= 0 and not _dragging:
+		if _drag_mouse_start.distance_to(get_viewport().get_mouse_position()) > 3.0:
+			_start_drag(_pending_drag_slot, _pending_drag_is_loot)
+			_pending_drag_slot = -1
 
 	# 拖拽预览跟随鼠标
 	if _dragging and _drag_preview:
@@ -363,6 +372,11 @@ func _refresh_grid() -> void:
 			var qty: int = slot["quantity"]
 			if item_data and item_data.instant_use:
 				qty_label.hide()
+			elif item_data and item_data.durability > 0:
+				var dur: int = item_data.current_durability
+				if dur < 0: dur = item_data.durability
+				qty_label.text = str(dur)
+				qty_label.show()
 			elif item_data and item_data.max_durability > 0:
 				var dur: int = item_data.current_durability
 				if dur < 0: dur = item_data.max_durability
@@ -405,6 +419,11 @@ func _refresh_loot_grid() -> void:
 			var qty: int = entry.get("quantity", 1)
 			if item_data and item_data.instant_use:
 				qty_label.hide()
+			elif item_data and item_data.durability > 0:
+				var dur: int = item_data.current_durability
+				if dur < 0: dur = item_data.durability
+				qty_label.text = str(dur)
+				qty_label.show()
 			elif item_data and item_data.max_durability > 0:
 				var dur: int = item_data.current_durability
 				if dur < 0: dur = item_data.max_durability
@@ -534,15 +553,19 @@ func _on_slot_input(event: InputEvent, slot_index: int) -> void:
 			return
 		_db_slot = slot_index
 		_db_timer = 0.3
-		# 开始拖拽
-		_start_drag(slot_index, true)
+		# 挂起拖拽，移动超过3px才启动
+		_pending_drag_slot = slot_index
+		_pending_drag_is_loot = true
+		_drag_mouse_start = get_viewport().get_mouse_position()
 		return
 
 	# 普通模式
 	if _player.get_item(slot_index) == null:
 		return
-	# 开始拖拽
-	_start_drag(slot_index, false)
+	# 挂起拖拽，移动超过3px才启动
+	_pending_drag_slot = slot_index
+	_pending_drag_is_loot = false
+	_drag_mouse_start = get_viewport().get_mouse_position()
 	# 双击检测
 	if _db_slot == slot_index and _db_timer > 0:
 		_player._use_item(slot_index)
@@ -640,11 +663,12 @@ func _on_weapon_slot_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# 左键松开 → 结束拖拽
+	# 左键松开 → 结束拖拽或清除挂起
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		if _dragging:
 			_finish_drag()
 			return
+		_pending_drag_slot = -1
 		if _drag_slot != -1:
 			if not _is_mouse_over_grid():
 				_drop_slot_to_world(_drag_slot)

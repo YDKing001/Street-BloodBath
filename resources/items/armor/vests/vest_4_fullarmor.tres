@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/armor_gear/full-armor_tactical_vest.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+item_name = "全甲战术防弹背心"
+icon = ExtResource("2")
+item_type = 4
+description = "全甲战术防弹背心，重型军用特种部队级防护，90身体护甲，500耐久，降低10%移速。"
+stackable = false
+armor_value = 90
+durability = 500
+rarity_color = Color(1, 0.85, 0.2, 1)

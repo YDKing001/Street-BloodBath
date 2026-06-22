@@ -19,7 +19,7 @@
 extends "res://src/enemies/ChaseEnemy.gd"
 
 func _ready() -> void:
-	max_health = 100
+	max_health = 150
 	move_speed = 100.0
 	detect_range = 400.0
 	shoot_range = 900
@@ -29,6 +29,10 @@ func _ready() -> void:
 	is_hostile = false
 	npc_name = "帮派枪手"
 	money_drop = randi_range(1, 100)
+	body_armor = 30
+	body_armor_durability = 100
+	head_armor = 30
+	head_armor_durability = 100
 
 	shoot_sound = "AK_fire"
 	reload_sound = "AK_reload"
@@ -58,8 +62,12 @@ func _ready() -> void:
 
 	var ak_ammo: ItemData = load("res://resources/items/ak_ammo.tres")
 	var ak_weapon: ItemData = load("res://resources/items/ak_weapon.tres")
+	var vest: ItemData = load("res://resources/items/armor/vests/vest_1_soft.tres")
+	var helmet: ItemData = load("res://resources/items/armor/helmets/helmet_1_basic.tres")
 	loot_pool = [
 		{ "item": ak_ammo, "min_qty": 1, "max_qty": 30, "chance": 1.0 },
+		{ "item": vest, "min_qty": 1, "max_qty": 1, "chance": 1.0 },
+		{ "item": helmet, "min_qty": 1, "max_qty": 1, "chance": 1.0 },
 		{ "item": ak_weapon, "min_qty": 1, "max_qty": 1, "chance": 1.0 },
 	]
 

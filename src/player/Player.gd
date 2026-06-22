@@ -145,8 +145,8 @@ func _ready() -> void:
 
 	var pistol_item: ItemData = load("res://resources/items/pistol.tres")
 	var ammo_item: ItemData = load("res://resources/items/pistol_ammo.tres")
-	var helmet_item: ItemData = load("res://resources/items/helmet_basic.tres")
-	var vest_item: ItemData = load("res://resources/items/bulletproof_vest_level3.tres")
+	var helmet_item: ItemData = load("res://resources/items/armor/helmets/helmet_3_highcut_black.tres")
+	var vest_item: ItemData = load("res://resources/items/armor/vests/vest_3_heavy.tres")
 	var frag_item: ItemData = load("res://resources/items/throwables/frag_grenade.tres")
 	var smoke_item: ItemData = load("res://resources/items/throwables/smoke_grenade.tres")
 	var flash_item: ItemData = load("res://resources/items/throwables/flashbang.tres")
@@ -166,11 +166,19 @@ func _ready() -> void:
 	_try_add_item(m4_ammo, 200)
 
 	# 测试药品
-	_try_add_item(load("res://resources/items/medicines/bandage.tres"), 2)
-	_try_add_item(load("res://resources/items/medicines/painkiller.tres"), 2)
+	_try_add_item(load("res://resources/items/medicines/bandage.tres"), 1)
+	_try_add_item(load("res://resources/items/medicines/painkiller.tres"), 1)
 	_try_add_item(load("res://resources/items/medicines/syringe.tres"), 1)
 	_try_add_item(load("res://resources/items/medicines/medkit.tres"), 1)
 	_try_add_item(load("res://resources/items/medicines/medical_box.tres"), 1)
+	# 全套护甲测试
+	_try_add_item(load("res://resources/items/armor/vests/vest_1_soft.tres"), 1)
+	_try_add_item(load("res://resources/items/armor/vests/vest_2_standard.tres"), 1)
+	_try_add_item(load("res://resources/items/armor/vests/vest_4_fullarmor.tres"), 1)
+	_try_add_item(load("res://resources/items/armor/helmets/helmet_1_basic.tres"), 1)
+	_try_add_item(load("res://resources/items/armor/helmets/helmet_2_standard.tres"), 1)
+	_try_add_item(load("res://resources/items/armor/helmets/helmet_3_highcut_green.tres"), 1)
+	_try_add_item(load("res://resources/items/armor/helmets/helmet_4_fullface.tres"), 1)
 
 	if GameState:
 		GameState.apply_to_player(self)
@@ -298,6 +306,13 @@ func _process(delta: float) -> void:
 		move_speed = base_move_speed * fracture_speed_mult
 	else:
 		move_speed = base_move_speed
+	# 重型护甲移速惩罚（4级防弹衣-10%，4级头盔-5%，可叠加）
+	var _heavy_penalty: float = 0.0
+	var _vest: ItemData = equipment["vest"] as ItemData
+	if _vest and _vest.armor_value >= 90: _heavy_penalty += 0.10
+	var _helm: ItemData = equipment["helmet"] as ItemData
+	if _helm and _helm.armor_value >= 90: _heavy_penalty += 0.05
+	move_speed *= (1.0 - _heavy_penalty)
 
 
 func _physics_process(_delta: float) -> void:
@@ -833,7 +848,8 @@ func _use_item(slot_index: int) -> void:
 					weapon.ammo_changed.emit(weapon.current_ammo, capacity)
 					_remove_item(slot_index, 1)
 		ItemData.ItemType.ARMOR:
-			if item.armor_value <= 30:
+			# 用名称区分头盔和防弹衣
+			if "头盔" in item.item_name:
 				if equipment["helmet"] != null:
 					_unequip("helmet")
 				equipment["helmet"] = item
@@ -900,7 +916,7 @@ func _use_item_from_loot(item: ItemData) -> void:
 			_equip_weapon(item)
 			equipment_changed.emit("weapon")
 		ItemData.ItemType.ARMOR:
-			if item.armor_value <= 30:
+			if "头盔" in item.item_name:
 				if equipment["helmet"] != null:
 					_unequip("helmet")
 				equipment["helmet"] = item
