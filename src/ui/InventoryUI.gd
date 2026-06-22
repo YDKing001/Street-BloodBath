@@ -5,27 +5,32 @@
 #   - 背包网格：物品图标、数量/耐久显示、品质背景色
 #   - 装备槽位：头盔/武器/防弹衣/投掷物
 #   - 战利品模式：容器拾取界面
-#   - 物品交互：双击使用、右键丢弃、拖出丢弃
+#   - 物品交互：拖拽（格↔格/格→装备栏/格→战利品）、双击使用/装备
+#   - 拖拽预览：自动匹配源格子图标大小（EXPAND_IGNORE_SIZE+STRETCH_SCALE）
+#   - 右键丢弃、中键滚轮翻页、ScrollContainer滑条
+#   - 物品悬浮Tooltip：品质色背景+白框，0.4s延迟弹出
 #   - 世界物品掉落：通过 WorldItem.tscn 场景实例化
 #
 # 不负责（交给其他脚本）：
-#   - 物品使用逻辑 → Player.gd._use_item
+#   - 物品使用/装备逻辑 → Player.gd._use_item / _equip_from_item
 #   - 物品数据定义 → ItemData.gd
 #   - 世界物品悬停/拾取 → WorldItem.gd
 #
 # 继承关系：
-#   父类：CanvasLayer
+#   父类：CanvasLayer (layer=200, 高于HUD的100)
 #   子类：无
 #
 # 关键状态变量（本文件是权威来源）：
 #   - _loot_mode / _loot_items → 战利品面板
-#   - _db_slot / _db_timer → 双击检测
+#   - _db_slot / _db_timer → 双击检测（0.3s）
+#   - _dragging / _drag_start_* → 拖拽状态
 #   - _slot_panels / _slot_styles → 网格缓存
 #
 # ⚠️ 修改注意事项：
 #   - _refresh_grid 和 _refresh_loot_grid 的耐久/数量显示需要同步维护
 #   - _rarity_bg 颜色检测阈值影响品质背景色判定
 #   - _drop_slot_to_world 武器用 WorldWeapon.tscn，其他用 WorldItem.tscn
+#   - 拖拽新增函数在文件末尾 _start_drag / _finish_drag / _drop_to_*
 # ============================================================
 extends CanvasLayer
 

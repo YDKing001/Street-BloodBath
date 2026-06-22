@@ -5,8 +5,8 @@ var _font: Font
 var _text: String = ""
 var _color: Color = Color.WHITE
 var _pos: Vector2 = Vector2.ZERO
-var _timer: float = 0.6
-var _speed: float = 70.0
+var _timer: float = 2.0
+var _speed: float = 20.0
 
 
 func setup(font: Font, text: String, color: Color, pos: Vector2) -> void:

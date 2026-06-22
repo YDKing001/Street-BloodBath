@@ -419,7 +419,7 @@ func _on_money_changed(amount: int) -> void:
 		if delta > 0:
 			AudioManager.play_ui("dollor_earn")
 		var tw := create_tween()
-		tw.tween_method(_set_money_display.bind(amount), float(prev), float(amount), 0.3)
+		tw.tween_method(_set_money_display.bind(amount), float(prev), float(amount), 2.0)
 	else:
 		money_label.text = "$%d" % amount
 
