@@ -1,3 +1,32 @@
+# ============================================================
+# Crosshair.gd — 准心系统
+#
+# 职责（本文件管什么）：
+#   - 鼠标隐藏 + 自定义准心精灵跟随
+#   - 射击扩散/衰减（开火增大 → 时间消退）
+#   - 首次显示逻辑：战斗状态检测 + 10s超时自动隐藏
+#   - UI模式切换：enter_ui_mode/enter_game_mode 集中管理光标状态
+#   - 悬停检测：HoverArea 检测敌人/掩体
+#   - 投掷物提示图标（装备投掷物时显示数量）
+#
+# 不负责（交给其他脚本）：
+#   - 射击执行 → Player.gd / WeaponBase
+#   - 投掷物投掷 → Player.gd
+#   - 锁定系统 → LockOnManager
+#
+# 继承关系：
+#   父类：Node2D
+#   子类：无
+#
+# 关键状态变量（本文件是权威来源）：
+#   - spread → 当前扩散值（影响准心缩放）
+#   - _aim_visible → 准心是否可见
+#   - enter_ui_mode/enter_game_mode → 准心+光标统一状态切换
+#
+# ⚠️ 修改注意事项：
+#   - 禁止其他文件直接操作 Input.set_mouse_mode，统一走 enter_ui_mode/enter_game_mode
+#   - 修改状态切换函数时必须一次性完成所有相关操作（准心+光标+计时器）
+# ============================================================
 extends Node2D
 
 @export var spread_increase_per_shot: float = 0.9

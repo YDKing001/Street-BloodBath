@@ -1,4 +1,35 @@
-# src/ui/HUD.gd — 玩家HUD：血条/体力条/弹药/时间/金钱/背包（CanvasLayer,z_index=100）
+# ============================================================
+# HUD.gd — 玩家主HUD
+#
+# 职责（本文件管什么）：
+#   - 血条：三色重叠（白/黄/红），三角洲风格阶梯延迟消退
+#   - 体力条：双色交替（白>=30% / 红<30%），同血条架构
+#   - 负面效果指示器：贴图+深色背景框+顺时针倒计时弧线
+#   - 弹药/时间/金钱/护甲显示
+#   - 背包按钮、伤害闪红、浮动金币数字
+#   - 死亡退场：黄红残影慢慢缩零
+#
+# 不负责（交给其他脚本）：
+#   - 背包物品列表 → InventoryUI.gd
+#   - 准心 → Crosshair.gd
+#   - 暂停菜单 → PauseMenu.gd
+#   - 死亡画面 → DeathScreen.gd
+#
+# 继承关系：
+#   父类：CanvasLayer (z_index=100)
+#   子类：无
+#
+# 关键状态变量（本文件是权威来源）：
+#   - HealthBar_White/Yellow/Red + _hp_fill_* → 血条三层
+#   - StaminaBar + _stamina_fill_* → 体力条
+#   - bar_catchup_yellow/red → 延迟追赶时间常数
+#   - _death_anim → 死亡退场动画状态
+#
+# ⚠️ 修改注意事项：
+#   - 血条位置/大小在 HUD.tscn 编辑器中直接拖拽
+#   - 修改 _process 时注意 _death_anim 状态的早退判定
+#   - _fade_bar 同时处理主条和边框透明度
+# ============================================================
 extends CanvasLayer
 
 @onready var health_label: Label = $Panel/HealthLabel

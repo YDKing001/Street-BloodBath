@@ -1,4 +1,9 @@
-# src/ui/MainMenu.gd
+# ============================================================
+# MainMenu.gd — 主菜单
+#
+# 职责：继续游戏/新游戏按钮、读取存档状态、初始化GameState
+# 父类：CanvasLayer
+# ============================================================
 extends CanvasLayer
 
 @onready var continue_btn: Button = $Panel/ContinueBtn

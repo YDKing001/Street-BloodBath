@@ -93,7 +93,7 @@ position = Vector2(4096, 1024)
 texture = ExtResource("7_bg")
 
 [node name="Player" parent="." unique_id=1425848047 instance=ExtResource("1_player")]
-position = Vector2(528, 1229)
+position = Vector2(143, 1223)
 
 [node name="HUD" parent="." unique_id=445422631 instance=ExtResource("4_hud")]
 
@@ -519,7 +519,7 @@ position = Vector2(275, 837)
 position = Vector2(965, 786.00006)
 
 [node name="MackTruck" parent="." unique_id=644307341 instance=ExtResource("49_h1w08")]
-position = Vector2(947, 1224)
+position = Vector2(525, 1212)
 
 [node name="MParkObj01_M" parent="." unique_id=24831448 instance=ExtResource("19_s0p4o")]
 position = Vector2(4197, 1392)

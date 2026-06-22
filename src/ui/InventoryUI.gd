@@ -1,4 +1,32 @@
-# src/ui/InventoryUI.gd
+# ============================================================
+# InventoryUI.gd — 背包/装备界面
+#
+# 职责（本文件管什么）：
+#   - 背包网格：物品图标、数量/耐久显示、品质背景色
+#   - 装备槽位：头盔/武器/防弹衣/投掷物
+#   - 战利品模式：容器拾取界面
+#   - 物品交互：双击使用、右键丢弃、拖出丢弃
+#   - 世界物品掉落：通过 WorldItem.tscn 场景实例化
+#
+# 不负责（交给其他脚本）：
+#   - 物品使用逻辑 → Player.gd._use_item
+#   - 物品数据定义 → ItemData.gd
+#   - 世界物品悬停/拾取 → WorldItem.gd
+#
+# 继承关系：
+#   父类：CanvasLayer
+#   子类：无
+#
+# 关键状态变量（本文件是权威来源）：
+#   - _loot_mode / _loot_items → 战利品面板
+#   - _db_slot / _db_timer → 双击检测
+#   - _slot_panels / _slot_styles → 网格缓存
+#
+# ⚠️ 修改注意事项：
+#   - _refresh_grid 和 _refresh_loot_grid 的耐久/数量显示需要同步维护
+#   - _rarity_bg 颜色检测阈值影响品质背景色判定
+#   - _drop_slot_to_world 武器用 WorldWeapon.tscn，其他用 WorldItem.tscn
+# ============================================================
 extends CanvasLayer
 
 const RARITY_COLORS: Dictionary = {
@@ -488,6 +516,7 @@ func _input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("ui_cancel"):
 		close_inventory()
+		get_viewport().set_input_as_handled()
 
 
 func close_inventory() -> void:

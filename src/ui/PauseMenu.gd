@@ -1,4 +1,9 @@
-# src/ui/PauseMenu.gd
+# ============================================================
+# PauseMenu.gd — 暂停菜单
+#
+# 职责：ESC暂停、存档/读档槽位管理、返回主菜单、退出游戏
+# 父类：CanvasLayer
+# ============================================================
 extends CanvasLayer
 
 @onready var panel: Panel = $Panel
@@ -13,14 +18,19 @@ var _pending_delete_path: String = ""
 func _ready() -> void:
 	hide()
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process_unhandled_input(true)
 	confirm_panel.hide()
 
 
 func _process(_delta: float) -> void:
+	pass
+
+
+func _unhandled_input(event: InputEvent) -> void:
 	if not _esc_ready:
 		_esc_ready = true
 		return
-	if Input.is_action_just_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel"):
 		if confirm_panel.visible:
 			_confirm_no()
 		elif visible:
