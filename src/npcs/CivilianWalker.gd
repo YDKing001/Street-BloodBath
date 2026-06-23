@@ -14,24 +14,24 @@ extends CharacterBody2D
 @export var move_dir: int = 1
 @export var flee_boundary_top: float = -9999.0
 @export var flee_up_escape: bool = false
+@export var push_cooldown_time: float = 4.0
 
 var _state: int = 0
 var _timer: float = 0.0
+var _push_cooldown: float = 0.0
+var _pushed_lines: Array[String] = ["撞我干嘛？", "有病吗？", "离我远点。"]
+var _blocking_lines: Array[String] = ["别挡路啊。", "请让一让。"]
 
-var _stuck_timer: float = 0.0
+var _detour_dir: float = 0.0
 var _stuck_pos: Vector2 = Vector2.ZERO
-var _stuck_cooldown: float = 0.0
-var _push_timer: float = 0.0
+var _stuck_frames: int = 0
 var _push_dir: Vector2 = Vector2.ZERO
 var _is_pushing: bool = false
-const STUCK_WINDOW: float = 0.8
-const STUCK_THRESHOLD: float = 8.0
-const PUSH_COOLDOWN: float = 10.0
-const PUSH_TIME: float = 0.4
-const PUSH_SPEED: float = 1.0
-const FALLBACK_TIME: float = 0.5
+var _push_timer: float = 0.0
+var _blocked_cooldown: float = 0.0  # _handle_blocked 冷却（秒），防止互让→卡墙→绕行→转圈
+const PUSH_TIME: float = 0.2
 const SCAN_RANGE: float = 30.0
-const SCAN_STEP: float = 10.0
+const SCAN_STEP: float = 15.0
 
 @onready var _idle_sprite: AnimatedSprite2D = $IdleSprite
 @onready var _walk_sprite: AnimatedSprite2D = $WalkSprite
@@ -55,7 +55,7 @@ func _physics_process(delta: float) -> void:
 		if _push_timer <= 0.0:
 			_is_pushing = false
 		else:
-			velocity = _push_dir * walk_speed * PUSH_SPEED
+			velocity = _push_dir * walk_speed * 1.5
 			move_and_slide()
 			return
 
@@ -71,13 +71,14 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_timer -= delta
+	_detour_dir = move_toward(_detour_dir, 0.0, delta * 3.0)
 	match _state:
 		0:
 			velocity = Vector2.ZERO
 			if _timer <= 0:
 				_switch_to_walk()
 		1:
-			velocity = Vector2(move_dir * walk_speed * 0.4, 0)
+			velocity = Vector2(move_dir * walk_speed * 0.4, _detour_dir * walk_speed * 0.6)
 			if _timer <= 0:
 				_switch_to_idle()
 		2:
@@ -94,6 +95,35 @@ func _physics_process(delta: float) -> void:
 
 	global_position.y = clamp(global_position.y, sidewalk_y_min, sidewalk_y_max)
 	move_and_slide()
+	# 移动单位相互避让（不重置 _stuck_pos，避免误判卡墙→绕行→转圈）
+	for i in range(get_slide_collision_count()):
+		var col := get_slide_collision(i)
+		var other := col.get_collider()
+		if not other or not (other.is_in_group("civilians") or other.is_in_group("enemies") or other.is_in_group("player")):
+			continue
+		var my_dir := Vector2.RIGHT * move_dir
+		var my_side := Vector2(-my_dir.y, my_dir.x) * (1.0 if randf() > 0.5 else -1.0)
+		global_position += my_side * randf_range(15.0, 25.0)
+
+	# 推撞对话
+	_push_cooldown -= delta
+	var player := get_tree().get_first_node_in_group("player") as CharacterBody2D
+	if player and global_position.distance_to(player.global_position) < 40.0:
+		if _push_cooldown <= 0.0:
+			_push_cooldown = push_cooldown_time
+			var text: String
+			if _state == 1:
+				text = _blocking_lines[randi() % _blocking_lines.size()]
+			else:
+				text = _pushed_lines[randi() % _pushed_lines.size()]
+			var bubble_scene := load("res://src/dialogue/DialogueBubble.tscn") as PackedScene
+			var bubble: Node = bubble_scene.instantiate()
+			var d := DialogueData.new()
+			d.speaker_name = ""
+			d.text = text
+			d.next_id = -1
+			add_child(bubble)
+			bubble.start([d])
 
 	if _state == 0:
 		_idle_sprite.visible = true
@@ -108,25 +138,47 @@ func _physics_process(delta: float) -> void:
 		if _walk_sprite.sprite_frames and _walk_sprite.sprite_frames.has_animation(a):
 			_walk_sprite.play(a)
 
-	if _stuck_cooldown > 0.0:
-		_stuck_cooldown -= delta
-	else:
+	# 即时避障：位移不足或碰撞→绕行→推离→循环（带冷却，防止互让→卡墙→绕行→转圈）
+	_blocked_cooldown -= delta
+	if _state == 1 and not _is_pushing:
 		var moved: float = global_position.distance_to(_stuck_pos)
-		if moved < STUCK_THRESHOLD:
-			_stuck_timer += delta
-			if _stuck_timer >= STUCK_WINDOW:
-				_trigger_push()
+		if moved < 2.0 or get_last_slide_collision():
+			_stuck_frames += 1
+			if _stuck_frames >= 2 and _blocked_cooldown <= 0.0:
+				_handle_blocked()
 		else:
-			_stuck_timer = 0.0
+			_stuck_frames = 0
 		_stuck_pos = global_position
 
 
+func _try_move_dir(test_dir: Vector2, dist: float) -> bool:
+	var space := get_world_2d().direct_space_state
+	var query := PhysicsRayQueryParameters2D.create(global_position, global_position + test_dir * dist, collision_mask)
+	query.exclude = [self]
+	return space.intersect_ray(query).is_empty()
+
+
+func _handle_blocked() -> void:
+	if _blocked_cooldown > 0.0:
+		return
+	_stuck_frames = 0
+	_stuck_pos = global_position
+	if _try_move_dir(Vector2.UP, 30.0):
+		_detour_dir = -1.0
+		_blocked_cooldown = 0.5
+		return
+	if _try_move_dir(Vector2.DOWN, 30.0):
+		_detour_dir = 1.0
+		_blocked_cooldown = 0.5
+		return
+	_trigger_push()
+	_blocked_cooldown = 0.5
+
+
 func _trigger_push() -> void:
-	_stuck_cooldown = PUSH_COOLDOWN
-	_stuck_timer = 0.0
+	var space := get_world_2d().direct_space_state
 	var blocked_sum := Vector2.ZERO
 	var blocked_count := 0
-	var space := get_world_2d().direct_space_state
 	for deg in range(0, 360, int(SCAN_STEP)):
 		var rad := deg_to_rad(float(deg))
 		var scan_dir := Vector2.RIGHT.rotated(rad)
@@ -139,17 +191,15 @@ func _trigger_push() -> void:
 		_push_dir = -blocked_sum.normalized()
 		_push_dir += Vector2(randf_range(-0.2, 0.2), randf_range(-0.2, 0.2))
 		_push_dir = _push_dir.normalized()
-		_push_timer = PUSH_TIME
 	else:
 		_push_dir = -velocity.normalized() if velocity.length() > 0 else Vector2.UP
-		_push_timer = FALLBACK_TIME
+	_push_timer = PUSH_TIME
 	_is_pushing = true
 
 
 func _switch_to_walk() -> void:
 	_state = 1
 	_timer = randf_range(walk_time_min, walk_time_max)
-	_stuck_timer = 0.0
 
 
 func _switch_to_idle() -> void:
@@ -164,3 +214,7 @@ func _on_gunshot(origin: Vector2, _range: float) -> void:
 	_state = 2
 	move_dir = -1 if global_position.x < origin.x else 1
 	_walk_sprite.speed_scale = 2.0
+
+
+func interact() -> void:
+	pass

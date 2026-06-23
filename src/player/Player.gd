@@ -360,6 +360,16 @@ func _physics_process(_delta: float) -> void:
 		velocity = input_dir.normalized() * speed
 		move_and_slide()
 
+	# 移动单位相互避让
+	for i in range(get_slide_collision_count()):
+		var col_av := get_slide_collision(i)
+		var other_av := col_av.get_collider()
+		if not other_av or not (other_av.is_in_group("civilians") or other_av.is_in_group("enemies")):
+			continue
+		var my_dir := velocity.normalized() if velocity.length() > 0 else Vector2.RIGHT
+		var my_side := Vector2(-my_dir.y, my_dir.x) * (1.0 if randf() > 0.5 else -1.0)
+		global_position += my_side * randf_range(15.0, 25.0)
+
 	if input_dir.length() > 0.1:
 		if not _walking:
 			_walking = true

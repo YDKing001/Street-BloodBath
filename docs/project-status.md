@@ -1,8 +1,8 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-06-22  
+> 更新日期：2026-06-24  
 > 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**Alpha** — 战斗系统完善（车辆/投掷物/掩体/阵营/闪避）
+> 阶段：**Alpha** — 背包/装备/药品/路人NPC/UI交互全面升级
 
 ---
 
@@ -2057,4 +2057,121 @@ EnemyBase 预加载 5 个死亡音效（enemyDeath01~05.mp3），死亡时随机
 ### 设施
 - ParkObj01-07 + Tree06 加 DropShadow
 - LampOcclusion 支持敌人触发透明
+
+## 八十二、HUD 血条体力条重写（2026-06-22）
+
+### 血条
+- 三色重叠 ColorRect 方案（白/黄/红），TextureProgressBar 弃用
+- 三角洲风格延迟消退：白即时、黄 0.5s、红 1.0s lerp 追赶
+- 独立轨道层 BarTrack/StaminaTrack 常驻白灰背景 `(0.82, 0.82, 0.82, 0.45)`
+- 边框（1px 深色）+ 高光线（2px 顶部）+ Tween 0.2s 透明度切换
+- 死亡退场：黄红残影慢慢缩零
+- 编辑器可视化：tscn 节点可拖拽定位/缩放
+
+### 体力条
+- 双色交替（白≥30% / 红<30%）
+- 架构同血条三层
+
+## 八十三、药品系统 + 负面效果（2026-06-22）
+
+### 药品（5 种 .tres）
+- 绷带/止痛药/注射器/医疗包/医疗箱
+- 耐久系统：`current_durability` 追踪，用完销毁
+- 注射器一次性使用（`instant_use`），满血禁用
+- 医疗箱按缺失血量消耗耐久回血（1 秒 10 点）
+- 药品品质色（灰/蓝/紫）+ 耐久数字显示
+
+### 负面效果
+- 流血/疼痛/骨折三种，枪击 30% 概率触发
+- 每 5 秒扣 1HP，骨折移速 ×0.7
+- HUD 状态图标：贴图 + 深色背景框 + 顺时针倒计时弧线
+- 药品可移除对应负面效果
+- 敌人也支持流血/疼痛（无骨折）
+- 判定：knockback_force≤5 是枪击，手雷/燃烧瓶不触发
+
+## 八十四、InventoryUI 全面升级（2026-06-22-23）
+
+### 拖拽系统
+- 背包格↔背包格交换、背包→装备栏装备、装备栏→背包卸下
+- 战利品↔背包转移、战利品→装备栏直接装备
+- 双击背包物品使用/装备、单击装备栏卸下
+- 预览图标 `EXPAND_IGNORE_SIZE + STRETCH_SCALE` 匹配源格子大小
+- 右键丢弃、中键滚轮翻页、ScrollContainer 滚动条
+
+### Tooltip 悬浮
+- 鼠标悬停 0.4s 弹出，品质色背景 + 白框
+- 物品名 + description，支持装备栏
+- 屏幕边界自动翻转
+
+### 品质颜色
+- 蓝/紫/金品质色检测（`_rarity_bg`），和 LootPanel 统一
+
+### 其他
+- 耐久显示替代数量（药品/护甲）
+- instant_use 物品隐藏数字
+- 投掷物装备槽完全移除，改用快捷键 1
+
+## 八十五、LootPanel 搜刮面板升级（2026-06-23）
+
+- 装备栏支持：读取 `_player.equipment` 显示图标
+- 双击战利品武器/护甲直接装备
+- 单击装备栏卸下
+- 拖拽：背包↔装备↔战利品
+- Tooltip + 品质色 + 耐久显示同步 InventoryUI
+- 空标签正确显隐 + `equipment_changed` 信号刷新
+- ESC 关闭防穿透
+
+## 八十六、快捷键槽（2026-06-23）
+
+- 血条左侧投掷物框（按 1 装备/取消）、右侧药品框（按 2 使用）
+- 箭头切换类型、品质色背景、左上角数量/耐久数字
+- 空时隐藏黑框、自动扫描背包
+- 投掷物落点 `queue_redraw()` 修复
+
+## 八十七、护甲系统扩展（2026-06-23）
+
+### 9 件新护甲
+- 4 件防弹衣：软质(灰30/100)、标准(蓝50/150)、重型(紫70/200)、全甲(金90/500)
+- 5 件头盔：基础(灰30/100)、标准(蓝50/150)、高切黑/绿(紫70/200)、全封闭(金90/350)
+- 名称区分头盔/防弹衣（`"头盔" in item_name`），不再用 armor_value 误判
+
+### 移速惩罚
+- 4 级防弹衣 -10%、4 级头盔 -5%，可叠加最高 -15%
+- `_physics_process` 实时检测装备计算
+
+### 敌人装备
+- SWAT：helmet_3_highcut_black + vest_3_heavy
+- Mercenary：helmet_3_highcut_green + vest_3_heavy（新增头盔）
+- GangAK：helmet_1_basic + vest_1_soft（新增护甲）+ HP 100→150
+
+### 其他
+- `_equip_from_item` / `_use_item_from_loot` 统一装备逻辑
+- `_swap_backpack_slots` 背包交换
+- 护甲耐久背包显示
+
+## 八十八、路人 NPC 系统（2026-06-23-24）
+
+### 通用脚本
+- `CivilianNPC.gd`：8 方向随机巡逻 + 视野裁剪 + E 对话 + 枪声逃离
+- `CivilianWalker.gd`：人行道水平走动 + 休息 + 斥力推离 + 枪声逃离
+- `CivilianManager.gd`：生成/回收（枪声 60s 冷却），单模板动态换皮
+
+### AutoSprite.gd
+- `@tool` 编辑器预览 + 精灵表自动 4×4 切帧
+- `frame_duration` setter 改即重建，Inspector 里调立即生效
+- 6 个 NPC 场景：BankWoman, YoungMan, YoungWoman, BlackKTVHostess, WhiteKTVHostess, GangLeader
+- DropShadow + CapsuleShape2D 碰撞 + 0.35 scale
+
+### 碰撞与避障
+- `collision_layer=4, collision_mask=1|2` 与主角互相阻挡
+- 被推时骂人对话（"撞我干嘛？" / "请让一让"）
+- 即时避障：碰撞→左/右/上/下绕行→360° 推离→循环
+- 所有移动单位相互避让：撞到人 → 侧移 15-25px 错开
+
+## 八十九、交互优化（2026-06-23）
+
+- 背包 B 打开 → ESC 关闭，不弹暂停菜单
+- InventoryUI/LootPanel layer=200（HUD=100），不被血条遮挡
+- PauseMenu `_unhandled_input` 配合 `set_input_as_handled()` 防穿透
+- 主角/敌人/NPC 碰撞层修正（`collision_mask` 互补）
 - 卡车 collision_layer 加 layer 1 修复阻挡

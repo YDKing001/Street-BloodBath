@@ -41,6 +41,7 @@
 [ext_resource type="PackedScene" uid="uid://cpuci2s5w4ksc" path="res://src/level/Tree06.tscn" id="29_frpif"]
 [ext_resource type="PackedScene" uid="uid://fffxsppbmw8x" path="res://src/level/StreetObj02.tscn" id="29_obj2"]
 [ext_resource type="PackedScene" uid="uid://cup1qhtb6vao1" path="res://src/level/StreetObj03.tscn" id="30_obj3"]
+[ext_resource type="PackedScene" path="res://src/npcs/CivilianManager.tscn" id="30_spawner"]
 [ext_resource type="PackedScene" uid="uid://e2gu0qk1cq5x" path="res://src/level/StreetObj04.tscn" id="31_obj4"]
 [ext_resource type="PackedScene" uid="uid://cufd85yknsnye" path="res://src/level/StreetObj05.tscn" id="32_obj5"]
 [ext_resource type="PackedScene" uid="uid://d0n1yypdr80pv" path="res://src/level/StreetObj06.tscn" id="33_obj6"]
@@ -65,12 +66,11 @@
 [ext_resource type="PackedScene" uid="uid://bm3k5ji0tiuwt" path="res://src/level/WorldItem_BulletProofVest.tscn" id="51_xouxd"]
 [ext_resource type="PackedScene" uid="uid://d24k8wmpl0dfl" path="res://src/level/WorldItem_WaterBottle.tscn" id="52_8jnyj"]
 [ext_resource type="PackedScene" uid="uid://dccwhpqlbcfvf" path="res://src/level/Cover_black.tscn" id="53_h1w08"]
-[ext_resource type="PackedScene" path="res://src/npcs/YoungMan.tscn" id="67_j66mo"]
+[ext_resource type="PackedScene" uid="uid://ds0o6rlxcvu84" path="res://src/npcs/YoungMan.tscn" id="67_j66mo"]
 [ext_resource type="PackedScene" path="res://src/npcs/YoungWoman.tscn" id="68_rko62"]
-[ext_resource type="PackedScene" path="res://src/npcs/BlackKTVHostess.tscn" id="69_qmc87"]
-[ext_resource type="PackedScene" path="res://src/npcs/WhiteKTVHostess.tscn" id="70_lsov3"]
-[ext_resource type="PackedScene" path="res://src/npcs/CivilianManager.tscn" id="30_spawner"]
- 
+[ext_resource type="PackedScene" uid="uid://bms6yt83hw1jy" path="res://src/npcs/BlackKTVHostess.tscn" id="69_qmc87"]
+[ext_resource type="PackedScene" uid="uid://d0tm6e3ywl14h" path="res://src/npcs/WhiteKTVHostess.tscn" id="70_lsov3"]
+[ext_resource type="PackedScene" path="res://src/npcs/GangLeader.tscn" id="71_lsov3"]
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
 size = Vector2(40, 2100)
@@ -525,7 +525,7 @@ position = Vector2(275, 837)
 position = Vector2(965, 862)
 
 [node name="MackTruck" parent="." unique_id=644307341 instance=ExtResource("49_h1w08")]
-position = Vector2(525, 1212)
+position = Vector2(1020, 1199)
 
 [node name="MParkObj01_M" parent="." unique_id=24831448 instance=ExtResource("19_s0p4o")]
 position = Vector2(4197, 1392)
@@ -569,7 +569,6 @@ position = Vector2(102, 1360)
 [node name="Tree06" parent="." unique_id=1144308619 instance=ExtResource("29_frpif")]
 position = Vector2(2012, 1492)
 
-
 [node name="YoungMan" parent="." unique_id=407267587 instance=ExtResource("67_j66mo")]
 position = Vector2(182, 1105)
 collision_layer = 0
@@ -585,3 +584,6 @@ position = Vector2(709, 711)
 position = Vector2(823, 743)
 
 [node name="CivilianManager" parent="." unique_id=1999999999 instance=ExtResource("30_spawner")]
+
+[node name="GangLeader" parent="." unique_id=2034853547 instance=ExtResource("71_lsov3")]
+position = Vector2(397, 1207)

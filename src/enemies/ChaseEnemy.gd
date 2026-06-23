@@ -103,8 +103,6 @@ func _physics_process(delta: float) -> void:
 		_throwable_timer -= delta
 	if _bark_cooldown > 0.0:
 		_bark_cooldown -= delta
-	if _stuck_cooldown > 0.0:
-		_stuck_cooldown -= delta
 	_debug_repl_alpha = max(0.0, _debug_repl_alpha - delta / 2.0)
 
 	if is_dying or _rolling or _reloading or is_stunned or _is_dashing:
@@ -444,11 +442,34 @@ func _handle_push(delta: float) -> bool:
 	return true
 
 
+func _try_move_dir(test_dir: Vector2, dist: float) -> bool:
+	var space := get_world_2d().direct_space_state
+	var query := PhysicsRayQueryParameters2D.create(global_position, global_position + test_dir * dist, collision_mask)
+	query.exclude = [self]
+	return space.intersect_ray(query).is_empty()
+
+
+func _handle_blocked(cur_dir: Vector2) -> void:
+	_stuck_timer = 0
+	_stuck_pos = global_position
+	var left_dir := Vector2(-cur_dir.y, cur_dir.x)
+	var right_dir := Vector2(cur_dir.y, -cur_dir.x)
+	if _try_move_dir(left_dir, 30.0):
+		global_position += left_dir * 30.0
+		_stuck_pos = global_position
+		return
+	if _try_move_dir(right_dir, 30.0):
+		global_position += right_dir * 30.0
+		_stuck_pos = global_position
+		return
+	_trigger_push(cur_dir)
+	_stuck_pos = global_position
+
+
 func _check_stuck(delta: float, dir: Vector2) -> void:
 	if _stuck_cooldown > 0.0:
 		_stuck_timer = 0.0
 		return
-
 	var moved: float = global_position.distance_to(_stuck_pos)
 	if moved < STUCK_THRESHOLD:
 		_stuck_timer += delta
@@ -458,7 +479,6 @@ func _check_stuck(delta: float, dir: Vector2) -> void:
 		_stuck_timer = 0.0
 	_stuck_pos = global_position
 	_throwable_timer = throwable_cooldown * 0.5
-
 
 func _trigger_push(cur_dir: Vector2) -> void:
 	_stuck_cooldown = PUSH_COOLDOWN
