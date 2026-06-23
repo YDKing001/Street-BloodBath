@@ -639,12 +639,8 @@ func _find_faction_target() -> Node2D:
 	var opposing_groups: Array[String] = []
 	if player_attacked_me:
 		opposing_groups.append("faction_player")
-	if faction == "faction_mercenary":
-		opposing_groups.append_array(["faction_police", "faction_gang"])
-	elif faction == "faction_gang":
-		opposing_groups.append_array(["faction_police", "faction_mercenary"])
-	else:
-		opposing_groups.append_array(["faction_gang", "faction_mercenary"])
+	# 测试：阵营中立
+	pass
 
 	var nearest: Node2D = null
 	var nearest_dist: float = hearing_range

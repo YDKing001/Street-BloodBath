@@ -160,7 +160,7 @@ func _unlock_shoot(lock: int):
 func _ready() -> void:
 	add_to_group(faction)
 	add_to_group("enemies")
-	collision_mask = 1 | 4
+	collision_mask = 1 | 2 | 4
 	LockOnManager.register_enemy(self)
 	shoot_timer.wait_time = shoot_interval
 

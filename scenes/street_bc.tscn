@@ -65,6 +65,12 @@
 [ext_resource type="PackedScene" uid="uid://bm3k5ji0tiuwt" path="res://src/level/WorldItem_BulletProofVest.tscn" id="51_xouxd"]
 [ext_resource type="PackedScene" uid="uid://d24k8wmpl0dfl" path="res://src/level/WorldItem_WaterBottle.tscn" id="52_8jnyj"]
 [ext_resource type="PackedScene" uid="uid://dccwhpqlbcfvf" path="res://src/level/Cover_black.tscn" id="53_h1w08"]
+[ext_resource type="PackedScene" path="res://src/npcs/YoungMan.tscn" id="67_j66mo"]
+[ext_resource type="PackedScene" path="res://src/npcs/YoungWoman.tscn" id="68_rko62"]
+[ext_resource type="PackedScene" path="res://src/npcs/BlackKTVHostess.tscn" id="69_qmc87"]
+[ext_resource type="PackedScene" path="res://src/npcs/WhiteKTVHostess.tscn" id="70_lsov3"]
+[ext_resource type="PackedScene" path="res://src/npcs/CivilianManager.tscn" id="30_spawner"]
+ 
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
 size = Vector2(40, 2100)
@@ -251,7 +257,7 @@ close_at_midnight = true
 base_energy = 1.5
 
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
-position = Vector2(738.00006, 787)
+position = Vector2(727, 863.00006)
 
 [node name="TimeTint" type="CanvasLayer" parent="." unique_id=1642057492]
 layer = 100
@@ -306,7 +312,7 @@ text = "—"
 metadata/_edit_use_anchors_ = true
 
 [node name="TrashCan" parent="." unique_id=1309999573 instance=ExtResource("19_da7y7")]
-position = Vector2(1004.00006, 698.00006)
+position = Vector2(1425, 708)
 
 [node name="StreetLight1" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
 position = Vector2(221, 719)
@@ -348,7 +354,7 @@ script = ExtResource("14_light")
 pulse = true
 
 [node name="Police04" parent="." unique_id=49744051 instance=ExtResource("3_police")]
-position = Vector2(481, 788)
+position = Vector2(288, 1035)
 
 [node name="WorldWeapon" parent="." unique_id=1459379158 instance=ExtResource("21_5h8n5")]
 position = Vector2(58, 758)
@@ -358,22 +364,22 @@ position = Vector2(136, 755)
 weapon_resource = ExtResource("23_kfd00")
 
 [node name="AmmoCrate2" parent="." unique_id=256221781 instance=ExtResource("24_qg4qm")]
-position = Vector2(473, 744)
+position = Vector2(501, 854)
 
 [node name="AmmoCrate" parent="." unique_id=994818109 instance=ExtResource("24_qg4qm")]
-position = Vector2(354, 810)
+position = Vector2(206, 859)
 
 [node name="M4AmmoCrate" parent="." unique_id=1714817630 instance=ExtResource("25_c6ac8")]
-position = Vector2(389, 749)
+position = Vector2(324, 857)
 
 [node name="WorldWeapon_M4A1" parent="." unique_id=383646911 instance=ExtResource("26_n1kll")]
 position = Vector2(55, 838)
 
 [node name="ShotgunAmmoCrate" parent="." unique_id=1641175118 instance=ExtResource("26_ruhhy")]
-position = Vector2(644, 733)
+position = Vector2(370, 856)
 
 [node name="ShotgunAmmoCrate2" parent="." unique_id=1506657888 instance=ExtResource("26_ruhhy")]
-position = Vector2(325, 750)
+position = Vector2(444, 852)
 
 [node name="WorldWeapon_Shotgun" parent="." unique_id=238983616 instance=ExtResource("27_ruhhy")]
 position = Vector2(140, 845)
@@ -388,7 +394,7 @@ position = Vector2(420, 798)
 position = Vector2(1359, 784)
 
 [node name="Obj04" parent="." unique_id=403601210 instance=ExtResource("31_obj4")]
-position = Vector2(572, 805)
+position = Vector2(577, 860)
 
 [node name="Obj05" parent="." unique_id=938952518 instance=ExtResource("32_obj5")]
 position = Vector2(192, 699)
@@ -510,13 +516,13 @@ position = Vector2(2044, 779)
 enemy_scene = ExtResource("46_t13nw")
 
 [node name="WorldItem_BulletProofVest" parent="." unique_id=382948432 instance=ExtResource("51_xouxd")]
-position = Vector2(279, 763)
+position = Vector2(305, 758)
 
 [node name="WorldItem_WaterBottle" parent="." unique_id=706622819 instance=ExtResource("52_8jnyj")]
 position = Vector2(275, 837)
 
 [node name="Cover2" parent="." unique_id=524867843 instance=ExtResource("53_h1w08")]
-position = Vector2(965, 786.00006)
+position = Vector2(965, 862)
 
 [node name="MackTruck" parent="." unique_id=644307341 instance=ExtResource("49_h1w08")]
 position = Vector2(525, 1212)
@@ -562,3 +568,20 @@ position = Vector2(102, 1360)
 
 [node name="Tree06" parent="." unique_id=1144308619 instance=ExtResource("29_frpif")]
 position = Vector2(2012, 1492)
+
+
+[node name="YoungMan" parent="." unique_id=407267587 instance=ExtResource("67_j66mo")]
+position = Vector2(182, 1105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="YoungWoman" parent="." unique_id=1513145271 instance=ExtResource("68_rko62")]
+position = Vector2(95, 1107)
+
+[node name="BlackKTVHostess" parent="." unique_id=1586037319 instance=ExtResource("69_qmc87")]
+position = Vector2(709, 711)
+
+[node name="WhiteKTVHostess" parent="." unique_id=1312223019 instance=ExtResource("70_lsov3")]
+position = Vector2(823, 743)
+
+[node name="CivilianManager" parent="." unique_id=1999999999 instance=ExtResource("30_spawner")]

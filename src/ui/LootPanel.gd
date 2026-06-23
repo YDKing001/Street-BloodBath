@@ -204,6 +204,8 @@ func _setup_scroll():
 
 func _refresh_equipment():
 	if not _player: return
+	var icons := {"helmet": helmet_icon, "vest": vest_icon, "weapon": weapon_icon}
+	var empties := {"helmet": helmet_empty, "vest": vest_empty, "weapon": weapon_empty}
 	for ek in icons:
 		var item: ItemData = _player.equipment.get(ek) as ItemData
 		if item and item.icon:
@@ -217,6 +219,7 @@ func _refresh_equipment():
 
 
 func _setup_equip_drag():
+	var eq_slots := {"helmet": "HelmetSlot", "vest": "VestSlot", "weapon": "WeaponSlot"}
 	for equip_key in eq_slots:
 		var panel: Panel = $LeftPanel.get_node(eq_slots[equip_key])
 		if panel.gui_input.is_connected(_on_equip_slot_input):
@@ -542,6 +545,7 @@ func _finish_drag():
 
 
 func _get_equip_target(mp: Vector2) -> String:
+	var slots := {"helmet": "HelmetSlot", "vest": "VestSlot", "weapon": "WeaponSlot"}
 	for ek in slots:
 		var p: Panel = $LeftPanel.get_node(slots[ek])
 		if p.get_global_rect().has_point(mp):

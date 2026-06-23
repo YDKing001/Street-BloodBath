@@ -141,6 +141,8 @@ signal equipment_changed(slot_type: String)
 func _ready() -> void:
 	add_to_group("player")
 	add_to_group(faction)
+	set_collision_mask_value(1, true)
+	set_collision_mask_value(4, true)
 	backpack.resize(backpack_size)
 
 	var pistol_item: ItemData = load("res://resources/items/pistol.tres")

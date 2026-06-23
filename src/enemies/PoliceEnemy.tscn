@@ -445,7 +445,6 @@ one_shot = true
 scale = Vector2(0.35, 0.35)
 sprite_frames = SubResource("SpriteFrames_aygdg")
 animation = &"idle"
-frame_progress = 0.72374725
 
 [node name="HurtBox" type="Area2D" parent="." unique_id=1303303473]
 collision_layer = 32
