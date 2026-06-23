@@ -554,7 +554,7 @@ frame 3: right leg forward, left arm forward,
 frame 4: legs together, arms neutral.
 Same brisk business pace, jacket hem bounces with stride.
 Frame 5 on every row: transition back toward frame 1 pose for seamless loop.
-NOTE: All 4 directions hand-drawn (no flip_h). Briefcase always in right hand — mirroring would switch hands.
+
 ```
 
 **ZH:**
@@ -1890,6 +1890,48 @@ Row 4 (bottom): shoot facing DOWN-RIGHT (diagonal toward bottom-right, AK-47 at 
 
 **ZH:**
 > 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，正面俯视平面视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。街头帮派分子，粗犷城市风：黑色头巾或杜拉格包头，金链露颈，白色工字背心或宽松篮球背心，松垮牛仔裤微露腰，黑色运动鞋，无护甲战术装备，双臂花臂纹身——帮派符号和草写文字。双手持AK-47突击步枪抵肩射击姿势：AK-47带标志性弯曲30发香蕉弹匣，木质前护木和枪托，枪管上方裸露导气管，深色金属机匣，枪背带松散垂挂。步枪抵肩，木质枪托贴肩，枪管指向前方。行1（顶行）向上射击（背面，步枪对齐身体竖直中线，枪管直指前方远离观众——身体完全遮挡枪身，仅枪口尖端从双肩正中上方露出，看不见其他枪身部件，枪身严格竖直不偏斜），4帧射击带后坐力；行2向下射击（正面，步枪对齐身体竖直中线，枪管直指前方——沿竖直轴极度透视缩短，枪管呈现为胸前正中短竖柱，弯曲弹匣压缩为下方矮方块，双手握把和前握把可见，枪身严格竖直不偏斜），4帧射击带后坐力；行3向右射击（右侧影，AK-47全长完整可见——木质枪托、深色机匣、裸露导气管、弯曲香蕉弹匣、木质前护木全部清晰展示，枪身平行地面），4帧射击带后坐力；行4（底行）向右下射击（斜向右下，AK-47 45°斜挎身体，弯曲弹匣和木质枪托清晰可见下），4帧射击带后坐力。
+
+---
+
+## 三十九点十一、帮派首领空手站立（4行×4列，4方向）
+
+**EN:**
+```
+1024x1040 pixel art sprite sheet, 4x4 grid (4 columns x 4 rows), same character throughout,
+top-down 45-degree view, all frames same character,
+solid magenta background (RGB 255,0,255), 4px magenta gap between frames,
+NES limited palette, 2-heads-tall, clean hard pixel edges, no gradient.
+
+Latino male gang leader, late 30s, slicked-back dark hair with grey streaks at temples,
+thick carefully-groomed goatee with grey flecks, deep-set eyes with a hard commanding stare,
+heavy gold chain with a thick rope-style link around the neck, hangs visibly over the chest,
+black short-sleeve guayabera button-up shirt (hidden buttons, straight hem) with subtle white embroidery stripes,
+rolled-up sleeves showing full-sleeve tattoos on both forearms — intricate gang iconography and script,
+dark charcoal pressed trousers (not jeans), polished black leather dress shoes with subtle shine,
+multiple heavy gold rings on fingers of both hands,
+thick cigar clenched in the corner of mouth, faint wisp of grey smoke curling up 2-3 pixels,
+slightly heavier muscular build than regular gang members — the well-fed boss physique,
+unarmed, hands loose at sides with fingers slightly curled (ring-adorned knuckles visible),
+upright commanding posture, chest slightly puffed, elbows slightly out — the don't-mess-with-me stance.
+
+Row 1 (top): stand facing UP (rear view, slicked-back hair visible from behind, broad shoulders,
+guayabera back panel with embroidery stripe pattern faintly visible, gold chain clasp at nape,
+trousers crease line down center, polished shoes from behind, short legs, body taller than legs), 1 idle frame,
+Row 2: stand facing DOWN (front view, face with goatee and cigar fully visible, thick gold chain
+draped over chest, guayabera front with embroidery detail, gold rings on fingers visible at sides,
+short legs, body taller than legs), 1 idle frame,
+Row 3: stand facing RIGHT (right profile, slicked-back hair profile, cigar jutting from mouth corner,
+gold chain draping across chest in profile, guayabera sleeve rolled up showing forearm tattoos,
+gold rings visible on hand at side, polished shoe profile, short legs, body taller than legs), 1 idle frame,
+Row 4 (bottom): stand facing DOWN-RIGHT (diagonal toward bottom-right, body at 45° angle,
+goatee and cigar visible from diagonal angle, chain and guayabera chest detail visible,
+rings glint on both hands at sides, short legs, body taller than legs), 1 idle frame.
+NOTE: All 4 directions hand-drawn. Asymmetric details — cigar always in right corner of mouth,
+tattoo patterns differ per arm — would break if mirrored.
+```
+
+**ZH:**
+> 1024×1040像素精灵序列帧表，4×4网格（4列×4行），全帧同一角色，斜45度顶视角，品红纯色背景(RGB 255,0,255)，帧间4px品红间隔，NES红白机配色，二头身，硬像素边缘，无渐变。拉丁裔男性帮派首领，年近40，黑发后梳太阳穴灰白挑染，浓密精心修剪山羊胡夹灰白须，深陷双眼冷厉威慑注视，颈挂粗麻花链节式厚金链垂于胸前，黑色短袖瓜亚贝拉衬衫（隐扣直摆）带淡白刺绣竖条纹，卷袖露前臂通体纹身——精细帮派图腾和草写文字，深炭灰笔挺西裤（非牛仔裤），锃亮黑色漆皮正装皮鞋微反光，双手多枚厚重金戒指，嘴角斜叼粗雪茄微缕灰烟2-3像素上卷，体型比普通帮派分子稍壮——吃好喝好的老大身材，徒手无武器，双手松散垂两侧手指微蜷（戒指关节可见），挺立威压站姿胸微挺肘微外扩——别惹我的气场。行1（顶行）向上站立（背面，后脑可见后梳发，宽肩，瓜亚贝拉背板刺绣条纹隐约可见，颈后金链扣，西裤中缝线，皮鞋后视角，短腿，身体比腿长），1帧待机；行2向下站立（正面，面部山羊胡和雪茄完全可见，粗金链垂胸，瓜亚贝拉正面刺绣细节，双手金戒垂两侧清晰可见，短腿，身体比腿长），1帧待机；行3向右站立（右侧影，后梳发侧影，嘴角雪茄突出，金链侧影垂胸，瓜亚贝拉卷袖露前臂纹身，手侧金戒可见，皮鞋侧影，短腿，身体比腿长），1帧待机；行4（底行）向右下站立（斜向右下，身体45°角，斜角可见山羊胡和雪茄，链与瓜亚贝拉前胸细节可见，双手戒指闪，短腿，身体比腿长），1帧待机。注意：4方向全部手绘。不对称细节——雪茄始终在右嘴角，两臂纹身图案不同——镜像会穿帮。
 
 ---
 

@@ -128,6 +128,21 @@ func _ready() -> void:
 
 	$ThrowableSlot/ArrowBtn.pressed.connect(_on_throwable_arrow_clicked)
 	$MedicineSlot/ArrowBtn.pressed.connect(_on_medicine_arrow_clicked)
+	# 快捷槽数量/耐久标签（左上角）
+	var tl := Label.new()
+	tl.name = "QtyLabel"
+	tl.add_theme_color_override("font_color", Color.WHITE)
+	tl.add_theme_font_size_override("font_size", 10)
+	tl.position = Vector2(2, 0)
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$ThrowableSlot.add_child(tl)
+	var ml := Label.new()
+	ml.name = "QtyLabel"
+	ml.add_theme_color_override("font_color", Color.WHITE)
+	ml.add_theme_font_size_override("font_size", 10)
+	ml.position = Vector2(2, 0)
+	ml.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$MedicineSlot.add_child(ml)
 	_refresh_quick_slots()
 
 	# 负面效果 tooltip
@@ -528,7 +543,10 @@ func _refresh_quick_slots():
 		$ThrowableSlot/ItemIcon.texture = item.icon
 		$ThrowableSlot.visible = true
 		$ThrowableSlot/ArrowBtn.visible = _throwables.size() > 1
-		$ThrowableSlot/KeyHint.text = str(_current_throwable_index + 1) + "/" + str(_throwables.size())
+		$ThrowableSlot/KeyHint.text = "1"
+		var tq: Label = $ThrowableSlot/QtyLabel
+		tq.text = str(_count_backpack_item(item))
+		tq.visible = true
 		var bg: ColorRect = $ThrowableSlot/SlotBg
 		bg.color = _quality_bg(item)
 	else:
@@ -542,19 +560,29 @@ func _refresh_quick_slots():
 		$MedicineSlot/ItemIcon.texture = item.icon
 		$MedicineSlot.visible = true
 		$MedicineSlot/ArrowBtn.visible = _medicines.size() > 1
-		var bg: ColorRect = $MedicineSlot/SlotBg
-		bg.color = _quality_bg(item)
-		# 药品显示耐久
+		$MedicineSlot/KeyHint.text = "2"
 		var dur: int = item.current_durability
 		if dur < 0: dur = item.max_durability
+		var mq: Label = $MedicineSlot/QtyLabel
 		if dur > 0:
-			$MedicineSlot/KeyHint.text = str(dur)
+			mq.text = str(dur)
+			mq.visible = true
 		else:
-			$MedicineSlot/KeyHint.text = "2"
+			mq.visible = false
+		var bg: ColorRect = $MedicineSlot/SlotBg
+		bg.color = _quality_bg(item)
 	else:
 		_current_medicine_index = -1
 		$MedicineSlot.visible = false
-		$MedicineSlot/KeyHint.text = "2"
+
+
+func _count_backpack_item(target: ItemData) -> int:
+	var count := 0
+	for i in range(_player.backpack_size):
+		var slot = _player.get_item(i)
+		if slot != null and slot.item == target:
+			count += slot.quantity
+	return count
 
 
 func _quality_bg(item: ItemData) -> Color:
