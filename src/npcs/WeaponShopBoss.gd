@@ -7,6 +7,43 @@
 #
 # 父类：CharacterBody2D
 # 挂载场景：res://src/npcs/YoungMan.tscn
+#
+# ============================================================
+#  价格数据库（改价格直接改这里，对应 _setup_shop_items()）
+# ============================================================
+#  头盔：
+#    helmet_1_basic             $100    (3)
+#    helmet_2_standard          $300    (3)
+#    helmet_3_highcut_black    $1000    (3)
+#    helmet_3_highcut_green     $100    (3)
+#    helmet_4_fullface          $100    (1)
+#  防弹衣：
+#    vest_1_soft                $500    (3)
+#    vest_2_standard           $1200    (3)
+#    vest_3_heavy              $3000    (3)
+#    vest_4_fullarmor           $100    (1)
+#  武器：
+#    ak_weapon                  $500    (3)
+#    m4a1_weapon                $800    (3)
+#    shotgun_weapon            $1200    (3)
+#  弹药：
+#    ak_ammo                     $50   (∞, 30发/组)
+#    m4a1_ammo                   $80   (∞, 30发/组)
+#    shotgun_ammo               $100   (∞, 20发/组)
+#  投掷物：
+#    frag_grenade                $80    (5)
+#    smoke_grenade              $120    (5)
+#    flashbang                  $150    (5)
+#    molotov                    $100    (5)
+#  药品：
+#    bandage                    $100  (100)
+#    painkiller                 $100  (100)
+#    syringe                    $500   (30)
+#    medkit                     $500   (50)
+#    medical_box                $2000   (10)
+#  杂物：
+#    water_bottle                 $1 (1000)
+# ============================================================
 extends CharacterBody2D
 
 enum DState { NONE, MAIN_MENU, DIALOG_SEQ, SHOP }
@@ -21,7 +58,7 @@ var _shop_money: int = 114514
 
 @export var boss_name: String = "武器店老板"
 @export var label_offset: Vector2 = Vector2(-50, -80)
-@export var shop_items: Array[Dictionary] = []
+var shop_items: Array[Dictionary] = []
 
 var _dialog_lines: Array[Dictionary] = []  # 在 _ready 中用 boss_name 初始化
 
@@ -53,18 +90,38 @@ func _ready() -> void:
 
 func _setup_shop_items() -> void:
 	shop_items = [
+		# ====== 头盔 ======
 		{ "item": "res://resources/items/armor/helmets/helmet_1_basic.tres", "price": 100, "max_qty": 3 },
 		{ "item": "res://resources/items/armor/helmets/helmet_2_standard.tres", "price": 300, "max_qty": 3 },
 		{ "item": "res://resources/items/armor/helmets/helmet_3_highcut_black.tres", "price": 1000, "max_qty": 3 },
+		{ "item": "res://resources/items/armor/helmets/helmet_3_highcut_green.tres", "price": 100, "max_qty": 3 },
+		{ "item": "res://resources/items/armor/helmets/helmet_4_fullface.tres", "price": 100, "max_qty": 1 },
+		# ====== 防弹衣 ======
 		{ "item": "res://resources/items/armor/vests/vest_1_soft.tres", "price": 500, "max_qty": 3 },
 		{ "item": "res://resources/items/armor/vests/vest_2_standard.tres", "price": 1200, "max_qty": 3 },
 		{ "item": "res://resources/items/armor/vests/vest_3_heavy.tres", "price": 3000, "max_qty": 3 },
+		{ "item": "res://resources/items/armor/vests/vest_4_fullarmor.tres", "price": 100, "max_qty": 1 },
+		# ====== 武器 ======
 		{ "item": "res://resources/items/ak_weapon.tres", "price": 500, "max_qty": 3 },
 		{ "item": "res://resources/items/m4a1_weapon.tres", "price": 800, "max_qty": 3 },
 		{ "item": "res://resources/items/shotgun_weapon.tres", "price": 1200, "max_qty": 3 },
+		# ====== 弹药（每组30/20发） ======
 		{ "item": "res://resources/items/ak_ammo.tres", "price": 50, "max_qty": 9999, "qty_per_purchase": 30 },
 		{ "item": "res://resources/items/m4a1_ammo.tres", "price": 80, "max_qty": 9999, "qty_per_purchase": 30 },
 		{ "item": "res://resources/items/shotgun_ammo.tres", "price": 100, "max_qty": 9999, "qty_per_purchase": 20 },
+		# ====== 投掷物 ======
+		{ "item": "res://resources/items/throwables/frag_grenade.tres", "price": 80, "max_qty": 5 },
+		{ "item": "res://resources/items/throwables/smoke_grenade.tres", "price": 120, "max_qty": 5 },
+		{ "item": "res://resources/items/throwables/flashbang.tres", "price": 150, "max_qty": 5 },
+		{ "item": "res://resources/items/throwables/molotov.tres", "price": 100, "max_qty": 5 },
+		# ====== 药品 ======
+		{ "item": "res://resources/items/medicines/bandage.tres", "price": 100, "max_qty": 100 },
+		{ "item": "res://resources/items/medicines/painkiller.tres", "price": 100, "max_qty": 100 },
+		{ "item": "res://resources/items/medicines/syringe.tres", "price": 500, "max_qty": 30 },
+		{ "item": "res://resources/items/medicines/medkit.tres", "price": 500, "max_qty": 50 },
+		{ "item": "res://resources/items/medicines/medical_box.tres", "price": 2000, "max_qty": 10 },
+		# ====== 杂物 ======
+		{ "item": "res://resources/items/water_bottle.tres", "price": 1, "max_qty": 1000 },
 	]
 
 
@@ -145,7 +202,7 @@ func _show_main_menu() -> void:
 	var dlg := _get_dialog()
 	_disconnect_dialog()
 	dlg.option_selected.connect(_on_option_selected)
-	dlg.show_choices(boss_name, ["对话", "购买装备", "离开"])
+	dlg.show_choices(boss_name, ["对话", "交易", "离开"])
 
 
 func _on_option_selected(index: int) -> void:

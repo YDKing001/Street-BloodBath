@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d0tm6e3ywl14h"]
 
-[ext_resource type="Script" uid="uid://cb574vibyff1y" path="res://src/npcs/CivilianNPC.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/npcs/HostessBoss.gd" id="1_script"]
 [ext_resource type="Script" uid="uid://d4mwxeoeviegx" path="res://src/npcs/AutoSprite.gd" id="2_auto"]
 [ext_resource type="Texture2D" uid="uid://c4bgkv6gyhg0r" path="res://pixel sprite/actor/white_KTV_hostess/white_KTV_hostess_idle.png" id="3_idle"]
 [ext_resource type="Texture2D" uid="uid://bam7s1ybbj4e0" path="res://pixel sprite/actor/white_KTV_hostess/white_KTV_hostess_walk.png" id="4_walk"]
@@ -292,8 +292,6 @@ height = 16.0
 
 [node name="WhiteKTVHostess" type="CharacterBody2D" unique_id=1873314387]
 script = ExtResource("1_script")
-npc_name = "KTV女郎"
-dialogue_lines = Array[String](["这条街晚上很热闹的~", "帅哥要一起喝一杯嘛？", "讨厌啦，别盯着人家看。"])
 
 [node name="IdleSprite" type="AnimatedSprite2D" parent="." unique_id=1628950449]
 scale = Vector2(0.35, 0.35)

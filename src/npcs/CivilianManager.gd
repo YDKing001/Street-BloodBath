@@ -3,8 +3,8 @@ extends Node2D
 
 @export var sidewalk_y_min: float = 720.0
 @export var sidewalk_y_max: float = 820.0
-@export var min_interval: float = 2.0
-@export var max_interval: float = 5.0
+@export var min_interval: float = 5.0
+@export var max_interval: float = 12.0
 @export var walk_speed: float = 100.0
 @export var flee_speed: float = 130.0
 @export var enabled: bool = true

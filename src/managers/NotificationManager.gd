@@ -39,10 +39,13 @@ func _play_next() -> void:
 
 
 func _show_rare(data: Dictionary) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 300
+	get_tree().root.add_child(layer)
 	var scene: PackedScene = load(RARE_POPUP)
 	var popup: Control = scene.instantiate()
-	_popup_add_child(popup)
-	popup.popup_closed.connect(_on_popup_closed)
+	popup.popup_closed.connect(_on_popup_closed.bind(layer))
+	layer.add_child(popup)
 	popup.setup(data["name"], data["icon"], data["color"])
 
 
@@ -62,6 +65,8 @@ func _popup_add_child(popup: Control) -> void:
 		get_tree().current_scene.add_child(popup)
 
 
-func _on_popup_closed() -> void:
+func _on_popup_closed(layer: CanvasLayer = null) -> void:
 	print("[NotificationManager] popup closed")
+	if layer:
+		layer.queue_free()
 	call_deferred("_play_next")

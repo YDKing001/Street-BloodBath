@@ -71,6 +71,8 @@
 [ext_resource type="PackedScene" uid="uid://bms6yt83hw1jy" path="res://src/npcs/BlackKTVHostess.tscn" id="69_qmc87"]
 [ext_resource type="PackedScene" uid="uid://d0tm6e3ywl14h" path="res://src/npcs/WhiteKTVHostess.tscn" id="70_lsov3"]
 [ext_resource type="PackedScene" path="res://src/npcs/GangLeader.tscn" id="71_lsov3"]
+[ext_resource type="Script" uid="uid://bpnv3mw52gell" path="res://src/npcs/MercenaryInformant.gd" id="72_mercshop"]
+[ext_resource type="Texture2D" uid="uid://ct5578wmiq7m" path="res://pixel sprite/actor/mercenary/mercenaryWalk.png" id="74_merctex"]
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
 size = Vector2(40, 2100)
@@ -90,6 +92,202 @@ size = Vector2(80, 80)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_d0qmm"]
 size = Vector2(80, 80)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_q37j5"]
+atlas = ExtResource("74_merctex")
+region = Rect2(512, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p1p2s"]
+atlas = ExtResource("74_merctex")
+region = Rect2(512, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_frpif"]
+atlas = ExtResource("74_merctex")
+region = Rect2(768, 0, 256, 260)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_kkp50"]
+animations = [{
+"frames": [],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_q37j5")
+}],
+"loop": true,
+"name": &"down",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_p1p2s")
+}],
+"loop": true,
+"name": &"left",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_p1p2s")
+}],
+"loop": true,
+"name": &"right",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_frpif")
+}],
+"loop": true,
+"name": &"up",
+"speed": 4.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l65kj"]
+atlas = ExtResource("74_merctex")
+region = Rect2(0, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_421jc"]
+atlas = ExtResource("74_merctex")
+region = Rect2(256, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mlimf"]
+atlas = ExtResource("74_merctex")
+region = Rect2(512, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6wvow"]
+atlas = ExtResource("74_merctex")
+region = Rect2(768, 260, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xx8hr"]
+atlas = ExtResource("74_merctex")
+region = Rect2(0, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nnjgu"]
+atlas = ExtResource("74_merctex")
+region = Rect2(256, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mxmca"]
+atlas = ExtResource("74_merctex")
+region = Rect2(512, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5lmpy"]
+atlas = ExtResource("74_merctex")
+region = Rect2(768, 780, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_olyc5"]
+atlas = ExtResource("74_merctex")
+region = Rect2(0, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b4y2d"]
+atlas = ExtResource("74_merctex")
+region = Rect2(256, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jtwrp"]
+atlas = ExtResource("74_merctex")
+region = Rect2(512, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2db07"]
+atlas = ExtResource("74_merctex")
+region = Rect2(768, 520, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ofchp"]
+atlas = ExtResource("74_merctex")
+region = Rect2(0, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rv6x2"]
+atlas = ExtResource("74_merctex")
+region = Rect2(256, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wbmtt"]
+atlas = ExtResource("74_merctex")
+region = Rect2(512, 0, 256, 260)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3yjii"]
+atlas = ExtResource("74_merctex")
+region = Rect2(768, 0, 256, 260)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_u5put"]
+animations = [{
+"frames": [],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_l65kj")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_421jc")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_mlimf")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_6wvow")
+}],
+"loop": true,
+"name": &"down",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_xx8hr")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_nnjgu")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_mxmca")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_5lmpy")
+}],
+"loop": true,
+"name": &"left",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_olyc5")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_b4y2d")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_jtwrp")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_2db07")
+}],
+"loop": true,
+"name": &"right",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_ofchp")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_rv6x2")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_wbmtt")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_3yjii")
+}],
+"loop": true,
+"name": &"up",
+"speed": 4.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="mercsp_shape"]
+radius = 8.0
+height = 16.0
+
 [node name="StreetBC" type="Node2D" unique_id=1094577032]
 y_sort_enabled = true
 
@@ -99,7 +297,7 @@ position = Vector2(4096, 1024)
 texture = ExtResource("7_bg")
 
 [node name="Player" parent="." unique_id=1425848047 instance=ExtResource("1_player")]
-position = Vector2(143, 1223)
+position = Vector2(562, 698)
 
 [node name="HUD" parent="." unique_id=445422631 instance=ExtResource("4_hud")]
 
@@ -185,7 +383,7 @@ position = Vector2(567, 744)
 position = Vector2(1063, 727)
 
 [node name="Police05" parent="." unique_id=1984264049 instance=ExtResource("3_police")]
-position = Vector2(1712, 751)
+position = Vector2(1507, 732)
 
 [node name="Police06" parent="." unique_id=298331210 instance=ExtResource("3_police")]
 position = Vector2(3932, 794)
@@ -257,7 +455,7 @@ close_at_midnight = true
 base_energy = 1.5
 
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
-position = Vector2(727, 863.00006)
+position = Vector2(957, 785)
 
 [node name="TimeTint" type="CanvasLayer" parent="." unique_id=1642057492]
 layer = 100
@@ -494,18 +692,18 @@ interior_scene = "res://scenes/interiors/gang_den.tscn"
 entrance_label = "帮派巢穴 (按E)"
 
 [node name="Sprite2D" type="Sprite2D" parent="GangDenEntrance" unique_id=1324086643]
-position = Vector2(1808, 761)
+position = Vector2(1811, 686)
 texture = ExtResource("45_4jg5t")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GangDenEntrance" unique_id=307501001]
-position = Vector2(1811, 749)
+position = Vector2(1815, 679)
 shape = SubResource("RectangleShape2D_d0qmm")
 
 [node name="Label" type="Label" parent="GangDenEntrance" unique_id=1410056089]
-offset_left = 1763.0
-offset_top = 792.0
-offset_right = 1867.0
-offset_bottom = 815.0
+offset_left = 1765.0
+offset_top = 582.0
+offset_right = 1869.0
+offset_bottom = 605.0
 text = "帮派巢穴 (按E)"
 
 [node name="GangSpawner" parent="GangDenEntrance" unique_id=1615630586 instance=ExtResource("47_d0qmm")]
@@ -522,7 +720,7 @@ position = Vector2(305, 758)
 position = Vector2(275, 837)
 
 [node name="Cover2" parent="." unique_id=524867843 instance=ExtResource("53_h1w08")]
-position = Vector2(965, 862)
+position = Vector2(1719.9999, 769.00006)
 
 [node name="MackTruck" parent="." unique_id=644307341 instance=ExtResource("49_h1w08")]
 position = Vector2(1020, 1199)
@@ -587,3 +785,26 @@ position = Vector2(823, 743)
 
 [node name="GangLeader" parent="." unique_id=2034853547 instance=ExtResource("71_lsov3")]
 position = Vector2(397, 1207)
+
+[node name="Mercenary_sp" type="CharacterBody2D" parent="." unique_id=1009009082]
+position = Vector2(2900, 1600)
+collision_layer = 4
+script = ExtResource("72_mercshop")
+
+[node name="IdleSprite" type="AnimatedSprite2D" parent="Mercenary_sp" unique_id=1354045696]
+scale = Vector2(0.35, 0.35)
+sprite_frames = SubResource("SpriteFrames_kkp50")
+animation = &"down"
+
+[node name="WalkSprite" type="AnimatedSprite2D" parent="Mercenary_sp" unique_id=331912353]
+visible = false
+scale = Vector2(0.35, 0.35)
+sprite_frames = SubResource("SpriteFrames_u5put")
+animation = &"up"
+frame_progress = 0.9464302
+
+[node name="DropShadow" parent="Mercenary_sp" unique_id=1176020359 instance=ExtResource("10_da7y7")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mercenary_sp" unique_id=569303793]
+position = Vector2(0, 37)
+shape = SubResource("mercsp_shape")
