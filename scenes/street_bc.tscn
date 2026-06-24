@@ -570,7 +570,7 @@ position = Vector2(102, 1360)
 position = Vector2(2012, 1492)
 
 [node name="YoungMan" parent="." unique_id=407267587 instance=ExtResource("67_j66mo")]
-position = Vector2(182, 1105)
+position = Vector2(245, 1199)
 collision_layer = 0
 collision_mask = 0
 

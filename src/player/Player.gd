@@ -48,7 +48,7 @@ var base_move_speed: float = move_speed
 
 var health: int = max_health
 var is_invincible: bool = false
-var money: int = 0
+var money: int = 10000
 
 # 负面效果系统
 var bleeding_timer: float = 0.0

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ds0o6rlxcvu84"]
 
-[ext_resource type="Script" uid="uid://cb574vibyff1y" path="res://src/npcs/CivilianNPC.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://do6exta8jddgi" path="res://src/npcs/WeaponShopBoss.gd" id="1_script"]
 [ext_resource type="Script" uid="uid://d4mwxeoeviegx" path="res://src/npcs/AutoSprite.gd" id="2_auto"]
 [ext_resource type="Texture2D" uid="uid://rrumd81r4vhs" path="res://pixel sprite/actor/young_man/young_man_idle.png" id="3_idle"]
 [ext_resource type="Texture2D" uid="uid://dd5hhvqoytq6f" path="res://pixel sprite/actor/young_man/young_man_walk.png" id="4_walk"]
@@ -291,15 +291,15 @@ radius = 8.0
 height = 16.0
 
 [node name="YoungMan" type="CharacterBody2D" unique_id=1224804653]
+collision_layer = 4
 script = ExtResource("1_script")
-npc_name = "街头青年"
-dialogue_lines = Array[String](["嘿，最近这片不太平。", "听说前几天又枪战了。", "小心点，别惹那些人。"])
+boss_name = "武器店老板 迪克·大"
 
 [node name="IdleSprite" type="AnimatedSprite2D" parent="." unique_id=1353971561]
 scale = Vector2(0.35, 0.35)
 sprite_frames = SubResource("SpriteFrames_f75jw")
-animation = &"left"
-frame_progress = 0.035530154
+animation = &"down"
+frame_progress = 0.11233124
 script = ExtResource("2_auto")
 sprite_sheet = ExtResource("3_idle")
 
@@ -307,8 +307,8 @@ sprite_sheet = ExtResource("3_idle")
 visible = false
 scale = Vector2(0.35, 0.35)
 sprite_frames = SubResource("SpriteFrames_6125y")
-animation = &"right"
-frame_progress = 0.9169773
+animation = &"down"
+frame_progress = 0.11233124
 script = ExtResource("2_auto")
 sprite_sheet = ExtResource("4_walk")
 

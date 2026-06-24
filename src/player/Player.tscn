@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://cxg18bajcx4q6" path="res://assets/sprites/aim_cross.png" id="5_crosshair_tex"]
 [ext_resource type="Script" uid="uid://wleg7bbawl20" path="res://src/weapons/GunFX.gd" id="6_gunfx"]
 [ext_resource type="Script" uid="uid://da4i6we146glv" path="res://src/player/CameraShake.gd" id="7_camera_shake"]
+[ext_resource type="Script" path="res://src/player/InteractionScanner.gd" id="8_interact"]
 
 [sub_resource type="CapsuleShape2D" id="FeetShape"]
 radius = 11.0
@@ -16,6 +17,9 @@ height = 22.0
 [sub_resource type="CapsuleShape2D" id="HurtBoxShape"]
 radius = 16.0
 height = 78.0
+
+[sub_resource type="CircleShape2D" id="InteractShape"]
+radius = 120.0
 
 [sub_resource type="CircleShape2D" id="HeadBoxShape"]
 
@@ -78,5 +82,13 @@ collision_mask = 8
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HeadBox" unique_id=441501504]
 position = Vector2(0, -38)
 shape = SubResource("HeadBoxShape")
+
+[node name="InteractionScanner" type="Area2D" parent="." unique_id=18472019]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("8_interact")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionScanner" unique_id=328654120]
+shape = SubResource("InteractShape")
 
 [connection signal="timeout" from="HurtTimer" to="." method="_on_hurt_timer_timeout"]

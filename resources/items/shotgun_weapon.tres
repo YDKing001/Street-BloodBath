@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/SG.png" id="2_icon"]
+[ext_resource type="Resource" path="res://resources/weapon_shotgun.tres" id="3_wdata"]
+
+[resource]
+script = ExtResource("1")
+item_name = "霰弹枪"
+icon = ExtResource("2_icon")
+item_type = 0
+description = "近距离12发弹丸，霰弹散射，6发弹仓逐发装填。"
+weapon_data = ExtResource("3_wdata")

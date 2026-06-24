@@ -10,6 +10,9 @@ func _ready() -> void:
 	label = Label.new()
 	label.hide()
 	add_child(label)
+	# 场景加载时可能已有重叠的 body（body_entered 只在进入时触发）
+	for body in get_overlapping_bodies():
+		_on_body_entered(body)
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("npc") or body.has_method("interact"):
