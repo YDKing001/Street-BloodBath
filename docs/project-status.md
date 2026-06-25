@@ -1,8 +1,8 @@
 # 《喋血街头》项目状态与踩坑记录
 
-> 更新日期：2026-06-24  
+> 更新日期：2026-06-25  
 > 引擎：Godot 4.6.2 | 语言：GDScript | 类型：2D 俯视 + 2.5D 街景射击 RPG  
-> 阶段：**Alpha** — 背包/装备/药品/路人NPC/UI交互全面升级
+> 阶段：**Alpha** — 交易NPC/银行劫案/死亡界面/主菜单全面升级
 
 ---
 
@@ -2175,3 +2175,108 @@ EnemyBase 预加载 5 个死亡音效（enemyDeath01~05.mp3），死亡时随机
 - PauseMenu `_unhandled_input` 配合 `set_input_as_handled()` 防穿透
 - 主角/敌人/NPC 碰撞层修正（`collision_mask` 互补）
 - 卡车 collision_layer 加 layer 1 修复阻挡
+
+## 九十、武器店老板剧情系统（2026-06-25-25）
+
+### 底部对话框 DialogBox
+- CanvasLayer 统一管理对话/选项两种模式
+- Panel 680×160 深色黑框，屏幕正下方居中
+- 对话模式：说话人名字在左（蓝白）/右（金色），中间分隔线，面对面感
+- 选择模式：W/S 或 ↑↓ 导航，▶ 箭头高亮选中项，回车确认
+- `process_mode = ALWAYS`，physics 暂停后仍响应输入
+- 信号驱动：`dialogue_advanced` / `option_selected`
+
+### WeaponShopBoss.gd
+- 靠近 60px 显示名字 → 按 E 对话（与 EnemyBase 同模式）
+- 对话状态机（NONE → MAIN_MENU → DIALOG_SEQ / SHOP），信号驱动无 await
+- 摄像机聚焦/zooom 取消，只做 physics 锁定
+- 物品价格数据库写在脚本顶部注释，`_setup_shop_items()` 统一配置
+
+### 商店模式（LootPanel）
+- `open_as_shop()` 新增 `shop_name` 参数，标题用 NPC 名字
+- 左侧显示主角金钱（绿色），右侧显示商人金钱（金色）
+- 左键购买扣钱加背包，右键卖出加钱扣商人钱
+- 卖出物品直接进商店货架（无路径物品存 `item_data` 对象本体）
+- 耐久物品按当前值比例折算价格，无定价物品默认 $100
+- 商人钱不够拒收，购买/卖出播放 `dollor_earn` 音效
+- 左右两侧均支持滚轮滚动 + 中键拖拽
+- 关闭按钮修复（商店模式 emit `shop_closed`，不卡死）
+
+## 九十一、黑老大/雇佣兵/舞女郎交易NPC（2026-06-25）
+
+### GangBoss.gd → GangLeader
+- 首次对话触发任务："和我合作，五五分成" → 接受/拒绝
+- 接受：得 $10000 + 音效，拒绝：无事
+- 任务后变为纯商店（AK + AK 弹药，大量库存）
+
+### MercenaryInformant.gd → 雇佣兵情报员
+- 任务对话："合作的话，三七分成" → 接受/拒绝
+- 接受：得三级防弹衣 + 医疗箱 + 首次获得弹窗
+- 退出后 NPC 向下走消失
+- 商店：药品 ×50 每种 + AK×1 + M4A1×1 + 子弹各 10 叠
+
+### HostessBoss.gd → 黑白 KTV 女郎
+- 巡逻 + 对话 + 商店（融合 CivilianNPC 巡逻系统）
+- 菜单选项：对话 / 交易 / 离开 → "离开" 改为 "没什么好说的了"
+- 商店只有 3 个空水瓶
+
+### 通用改动
+- 所有 Boss 菜单"购买装备"→"交易"
+- 主角名字统一改为"神秘奇男子"
+
+## 九十二、银行劫案时间线（2026-06-25）
+
+### BankRaidController.gd
+- `class_name BankRaidController` + `static var raid_active` 全局标记
+- 第 7 天 8:00 初始 → 第 8 天 9:00 开启 6 个出生点 → 10:00 三方开战
+- `raid_target = Vector2(4100, 740)` 银行大厅位置
+
+### EnemySpawner 改造
+- 新增 `enabled: bool = false`，默认关闭
+- `_ready()` 加入 `enemy_spawners` 组，方便控制器查找
+
+### 阵营敌对
+- ChaseEnemy._find_faction_target() 每帧检查 `BankRaidController.raid_active`
+- 帮派 ↔ 警察+雇佣兵，警察 ↔ 帮派+雇佣兵，雇佣兵 ↔ 帮派+警察
+- 玩家第四方中立，主动攻击某阵营才敌对
+- 劫案巡逻中每帧扫描敌对阵营，发现目标切 CHASE 追击
+- 走向银行速度 100%，SWAT hearing_range=8000 max_chase_range=5000
+
+### 击杀播报
+- EnemyBase._hit_by_player 标记（Bullet + ThrowableMechanics 设置）
+- die() 中仅 `_hit_by_player` 为真才计数
+- HUD 右侧浮动金色文字"杀死了一个XX"，2 秒淡出上飘
+- 死亡界面统计玩家亲手击杀数
+
+## 九十三、死亡界面重制（2026-06-25）
+
+- 死亡瞬间 `get_viewport().get_texture().get_image()` 截图存 `GameState.death_screenshot`
+- ScreenshotBg（α=0.25 压暗）+ DarkRedOverlay 暗红滤镜
+- "横尸街头" 暗红大字 + 黑描边 + 击杀统计
+- 渐黑 2 秒 → 停留 → 渐亮显示菜单
+- 载入存档 / 回到主界面按钮
+
+## 九十四、主菜单重制（2026-06-25）
+
+- 纯黑背景 ColorRect + CRT 扫描线 Shader
+- `title.png` 涂鸦标题 + 呼吸灯光（α 0.9↔1.0 正弦波）+ 随机微抖
+- 血迹流淌动画（2 条暗红细线缓慢下流 + 淡出）
+- 新游戏正确设置 TimeManager day=7, minute=480
+
+## 九十五、信箱剧情（2026-06-25）
+
+### PostBox
+- StaticBody2D + 碰撞 + 阴影 + OcclusionZone + InteractArea
+- 靠近自动自言自语："今天有人送信了，会是什么呢？"
+- 按 E → 信封大图特写 1.5s → 选项【打开/算了】
+- 打开 → 信大图特写 1.5s → 4 句对话 → 获得「信」
+- 算了 → 获得「信封」，背包双击信封 → 关闭 UI → 特写 + 对话 → 获得「信」
+
+### LetterPopup
+- CanvasLayer 大图特写，layer=240（低于 DialogBox 250，高于游戏画面）
+
+## 九十六、时间与频率调整（2026-06-25）
+
+- TimeManager 初始第 7 天 8:00，`real_seconds_per_game_minute = 1.0`
+- CivilianManager 生成间隔 5-12s（可调）
+- 路人听到枪声 5 秒后自动消失
