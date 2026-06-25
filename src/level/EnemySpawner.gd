@@ -6,9 +6,15 @@ extends Node2D
 @export var max_alive: int = 5
 @export var spawn_rect: Rect2 = Rect2(-250, -200, 500, 400)
 
+@export var enabled: bool = false
+
 var _timer: float = 0.0
 
+func _ready() -> void:
+	add_to_group("enemy_spawners")
+
 func _process(delta: float) -> void:
+	if not enabled: return
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = spawn_interval

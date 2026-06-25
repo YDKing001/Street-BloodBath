@@ -42,13 +42,16 @@ var faction: String = "faction_player"
 @export var move_speed: float = 200.0
 var base_move_speed: float = move_speed
 @export var sprint_multiplier: float = 1.5
-@export var max_health: int = 10000
+@export var max_health: int = 100
 @export var invincible_time: float = 0.5
 @export var muzzle_distance: float = 28.0
 
 var health: int = max_health
 var is_invincible: bool = false
-var money: int = 10000
+var money: int = 1250
+var kills_police: int = 0
+var kills_gang: int = 0
+var kills_mercenary: int = 0
 
 # 负面效果系统
 var bleeding_timer: float = 0.0
@@ -709,7 +712,12 @@ func _player_cleanup() -> void:
 	await get_tree().create_timer(1.5).timeout
 	var death_screen: CanvasLayer = get_tree().get_first_node_in_group("death_screen")
 	if death_screen:
-		death_screen.show_death()
+		death_screen.show_death(kills_police, kills_gang, kills_mercenary)
+
+func show_kill_notification(enemy_name: String) -> void:
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud and hud.has_method("show_kill_notification"):
+		hud.show_kill_notification(enemy_name)
 
 func _on_hurt_timer_timeout() -> void:
 	is_invincible = false
@@ -892,6 +900,93 @@ func _use_item(slot_index: int) -> void:
 			_equip_weapon(item)
 			_remove_item(slot_index, 1)
 			equipment_changed.emit("weapon")
+		ItemData.ItemType.KEY_ITEM:
+			if item.item_name == "信封":
+				_remove_item(slot_index, 1)
+				# 切到独立调用栈，避免 UI free 后 await 丢上下文
+				call_deferred("_play_envelope_story")
+
+func _close_all_ui() -> void:
+	for ui in get_tree().get_nodes_in_group("container_ui"):
+		if ui.has_method("close_panel"):
+			ui.close_panel()
+	for ui in get_tree().get_nodes_in_group("inventory_ui"):
+		if ui.has_method("queue_free"):
+			ui.queue_free()
+
+var _envelope_story_step: int = 0
+
+func _play_envelope_story() -> void:
+	_close_all_ui()
+	_envelope_story_step = 0
+	var t := Timer.new()
+	t.name = "_EnvelopeTimer"
+	t.one_shot = true
+	add_child(t)
+	t.timeout.connect(_on_envelope_tick)
+	t.start(0.2)
+
+func _on_envelope_tick() -> void:
+	_envelope_story_step += 1
+	var t: Timer = get_node_or_null("_EnvelopeTimer") as Timer
+	var popup: Node
+	var popup_scn: PackedScene
+	var old: Node
+	match _envelope_story_step:
+		1:  # 显示信封
+			popup_scn = load("res://src/ui/LetterPopup.tscn") as PackedScene
+			popup = popup_scn.instantiate()
+			get_tree().root.add_child(popup)
+			popup.name = "_EnvPopup"
+			popup.show_image("res://assets/sprites/envelope.png")
+			t.start(1.5)
+		2:  # 换为信
+			old = get_tree().root.get_node_or_null("_EnvPopup")
+			if old: old.queue_free()
+			popup_scn = load("res://src/ui/LetterPopup.tscn") as PackedScene
+			popup = popup_scn.instantiate()
+			get_tree().root.add_child(popup)
+			popup.name = "_EnvPopup"
+			popup.show_image("res://assets/sprites/letter.png")
+			t.start(1.5)
+		3:  # 去掉信图，开始对话
+			old = get_tree().root.get_node_or_null("_EnvPopup")
+			if old: old.queue_free()
+			if t: t.queue_free()
+			_envelope_story_step = 0
+			_show_envelope_dialog(0)
+
+var _env_dialog_lines: Array[Dictionary] = [
+	{ "speaker": "信", "text": "看到这封信的人都会", "is_player": false },
+	{ "speaker": "信", "text": "变得心想事成、好运连连、财源滚滚、精力充沛、事业顺利。", "is_player": false },
+	{ "speaker": "神秘奇男子", "text": "作为坚定的唯物主义者。", "is_player": true },
+	{ "speaker": "神秘奇男子", "text": "那我就勉为其难地相信一下吧。", "is_player": true },
+]
+
+var _env_dlg: Node = null
+
+func _show_envelope_dialog(idx: int) -> void:
+	# 先杀掉上一个对话框
+	if _env_dlg and is_instance_valid(_env_dlg):
+		_env_dlg.hide_all()
+		_env_dlg.queue_free()
+	_env_dlg = null
+
+	if idx >= _env_dialog_lines.size():
+		var letter := load("res://resources/items/letter.tres") as ItemData
+		if letter:
+			_try_add_item(letter, 1)
+			NotificationManager.push(letter.item_name, letter.icon, 1, true, letter.rarity_color)
+		return
+
+	var line: Dictionary = _env_dialog_lines[idx]
+	var dlg_scn := load("res://src/ui/DialogBox.tscn") as PackedScene
+	_env_dlg = dlg_scn.instantiate()
+	get_tree().root.add_child(_env_dlg)
+	_env_dlg.dialogue_advanced.connect(func():
+		call_deferred("_show_envelope_dialog", idx + 1)
+	)
+	_env_dlg.show_dialog(line["speaker"], line["text"], line.get("is_player", false))
 
 func _use_item_qty(slot_index: int, qty: int) -> void:
 	var slot = backpack[slot_index]

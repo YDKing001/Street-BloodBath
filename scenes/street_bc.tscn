@@ -25,17 +25,11 @@
 [ext_resource type="PackedScene" uid="uid://cm8k38gc7l0ao" path="res://src/weapons/WorldWeapon.tscn" id="21_5h8n5"]
 [ext_resource type="PackedScene" uid="uid://pgk75q0umqgw" path="res://src/level/MParkObj03.tscn" id="21_j66mo"]
 [ext_resource type="PackedScene" uid="uid://ct7i36dljwbgi" path="res://src/level/MParkObj04.tscn" id="22_rko62"]
-[ext_resource type="Resource" uid="uid://cpcr48qwuvoee" path="res://resources/weapon_pistol.tres" id="23_kfd00"]
 [ext_resource type="PackedScene" uid="uid://brte1h17101bi" path="res://src/level/ParkObj01.tscn" id="23_u0mew"]
-[ext_resource type="PackedScene" uid="uid://nftbp85pdkhj" path="res://src/level/AmmoCrate.tscn" id="24_qg4qm"]
 [ext_resource type="PackedScene" uid="uid://c37f1i4vdla2r" path="res://src/level/ParkObj03.tscn" id="24_qmc87"]
-[ext_resource type="PackedScene" path="res://src/level/M4AmmoCrate.tscn" id="25_c6ac8"]
 [ext_resource type="PackedScene" uid="uid://blhy3fg3wm4q" path="res://src/level/ParkObj04.tscn" id="25_lsov3"]
-[ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon_M4A1.tscn" id="26_n1kll"]
 [ext_resource type="PackedScene" uid="uid://mg7pmnf1lolh" path="res://src/level/ParkObj05.tscn" id="26_oxr23"]
-[ext_resource type="PackedScene" path="res://src/level/ShotgunAmmoCrate.tscn" id="26_ruhhy"]
 [ext_resource type="PackedScene" uid="uid://hd1jgtaga5mm" path="res://src/level/ParkObj06.tscn" id="27_kn043"]
-[ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon_Shotgun.tscn" id="27_ruhhy"]
 [ext_resource type="PackedScene" uid="uid://dx5gloagk72mp" path="res://src/level/StreetObj01.tscn" id="28_obj1"]
 [ext_resource type="PackedScene" uid="uid://wgsebqtxfkwy" path="res://src/level/ParkObj07.tscn" id="28_ypii6"]
 [ext_resource type="PackedScene" uid="uid://cpuci2s5w4ksc" path="res://src/level/Tree06.tscn" id="29_frpif"]
@@ -43,7 +37,6 @@
 [ext_resource type="PackedScene" uid="uid://cup1qhtb6vao1" path="res://src/level/StreetObj03.tscn" id="30_obj3"]
 [ext_resource type="PackedScene" path="res://src/npcs/CivilianManager.tscn" id="30_spawner"]
 [ext_resource type="PackedScene" uid="uid://e2gu0qk1cq5x" path="res://src/level/StreetObj04.tscn" id="31_obj4"]
-[ext_resource type="PackedScene" uid="uid://cufd85yknsnye" path="res://src/level/StreetObj05.tscn" id="32_obj5"]
 [ext_resource type="PackedScene" uid="uid://d0n1yypdr80pv" path="res://src/level/StreetObj06.tscn" id="33_obj6"]
 [ext_resource type="PackedScene" uid="uid://wvpxp7qaxj12" path="res://src/level/StreetObj07.tscn" id="34_obj7"]
 [ext_resource type="PackedScene" uid="uid://02sr3cgl2hfc" path="res://src/level/StreetObj08.tscn" id="35_obj8"]
@@ -63,16 +56,16 @@
 [ext_resource type="PackedScene" path="res://src/enemies/SWAT.tscn" id="47_ibl2p"]
 [ext_resource type="PackedScene" path="res://src/enemies/Mercenary.tscn" id="48_xouxd"]
 [ext_resource type="PackedScene" uid="uid://2fle3kg48ovq" path="res://src/level/MackTruck.tscn" id="49_h1w08"]
-[ext_resource type="PackedScene" uid="uid://bm3k5ji0tiuwt" path="res://src/level/WorldItem_BulletProofVest.tscn" id="51_xouxd"]
-[ext_resource type="PackedScene" uid="uid://d24k8wmpl0dfl" path="res://src/level/WorldItem_WaterBottle.tscn" id="52_8jnyj"]
 [ext_resource type="PackedScene" uid="uid://dccwhpqlbcfvf" path="res://src/level/Cover_black.tscn" id="53_h1w08"]
 [ext_resource type="PackedScene" uid="uid://ds0o6rlxcvu84" path="res://src/npcs/YoungMan.tscn" id="67_j66mo"]
 [ext_resource type="PackedScene" path="res://src/npcs/YoungWoman.tscn" id="68_rko62"]
 [ext_resource type="PackedScene" uid="uid://bms6yt83hw1jy" path="res://src/npcs/BlackKTVHostess.tscn" id="69_qmc87"]
 [ext_resource type="PackedScene" uid="uid://d0tm6e3ywl14h" path="res://src/npcs/WhiteKTVHostess.tscn" id="70_lsov3"]
-[ext_resource type="PackedScene" path="res://src/npcs/GangLeader.tscn" id="71_lsov3"]
+[ext_resource type="PackedScene" uid="uid://b3f1n6cfr1tys" path="res://src/npcs/GangLeader.tscn" id="71_lsov3"]
 [ext_resource type="Script" uid="uid://bpnv3mw52gell" path="res://src/npcs/MercenaryInformant.gd" id="72_mercshop"]
 [ext_resource type="Texture2D" uid="uid://ct5578wmiq7m" path="res://pixel sprite/actor/mercenary/mercenaryWalk.png" id="74_merctex"]
+[ext_resource type="PackedScene" uid="uid://c0idd5lyjvpst" path="res://src/level/PostBox.tscn" id="76_postbox"]
+[ext_resource type="Script" uid="uid://ds6ks1olcylnt" path="res://src/level/BankRaidController.gd" id="77_raidctrl"]
 
 [sub_resource type="RectangleShape2D" id="WallShapeV"]
 size = Vector2(40, 2100)
@@ -297,7 +290,7 @@ position = Vector2(4096, 1024)
 texture = ExtResource("7_bg")
 
 [node name="Player" parent="." unique_id=1425848047 instance=ExtResource("1_player")]
-position = Vector2(562, 698)
+position = Vector2(3490, 1274)
 
 [node name="HUD" parent="." unique_id=445422631 instance=ExtResource("4_hud")]
 
@@ -377,7 +370,7 @@ text = "← 旧街区 (按E)"
 metadata/_edit_use_anchors_ = true
 
 [node name="Police01" parent="." unique_id=2026148464 instance=ExtResource("3_police")]
-position = Vector2(567, 744)
+position = Vector2(565, 754)
 
 [node name="Police03" parent="." unique_id=808094986 instance=ExtResource("3_police")]
 position = Vector2(1063, 727)
@@ -386,7 +379,7 @@ position = Vector2(1063, 727)
 position = Vector2(1507, 732)
 
 [node name="Police06" parent="." unique_id=298331210 instance=ExtResource("3_police")]
-position = Vector2(3932, 794)
+position = Vector2(3930, 794)
 
 [node name="Police08" parent="." unique_id=640637901 instance=ExtResource("3_police")]
 position = Vector2(7296, 781)
@@ -455,7 +448,7 @@ close_at_midnight = true
 base_energy = 1.5
 
 [node name="Cover" parent="." unique_id=1990912771 instance=ExtResource("11_2wk35")]
-position = Vector2(957, 785)
+position = Vector2(947.00006, 781)
 
 [node name="TimeTint" type="CanvasLayer" parent="." unique_id=1642057492]
 layer = 100
@@ -510,7 +503,7 @@ text = "—"
 metadata/_edit_use_anchors_ = true
 
 [node name="TrashCan" parent="." unique_id=1309999573 instance=ExtResource("19_da7y7")]
-position = Vector2(1425, 708)
+position = Vector2(1433, 716)
 
 [node name="StreetLight1" parent="." unique_id=1135266859 instance=ExtResource("19_u6v82")]
 position = Vector2(221, 719)
@@ -555,47 +548,20 @@ pulse = true
 position = Vector2(288, 1035)
 
 [node name="WorldWeapon" parent="." unique_id=1459379158 instance=ExtResource("21_5h8n5")]
+visible = false
 position = Vector2(58, 758)
-
-[node name="WorldWeapon2" parent="." unique_id=520561851 instance=ExtResource("21_5h8n5")]
-position = Vector2(136, 755)
-weapon_resource = ExtResource("23_kfd00")
-
-[node name="AmmoCrate2" parent="." unique_id=256221781 instance=ExtResource("24_qg4qm")]
-position = Vector2(501, 854)
-
-[node name="AmmoCrate" parent="." unique_id=994818109 instance=ExtResource("24_qg4qm")]
-position = Vector2(206, 859)
-
-[node name="M4AmmoCrate" parent="." unique_id=1714817630 instance=ExtResource("25_c6ac8")]
-position = Vector2(324, 857)
-
-[node name="WorldWeapon_M4A1" parent="." unique_id=383646911 instance=ExtResource("26_n1kll")]
-position = Vector2(55, 838)
-
-[node name="ShotgunAmmoCrate" parent="." unique_id=1641175118 instance=ExtResource("26_ruhhy")]
-position = Vector2(370, 856)
-
-[node name="ShotgunAmmoCrate2" parent="." unique_id=1506657888 instance=ExtResource("26_ruhhy")]
-position = Vector2(444, 852)
-
-[node name="WorldWeapon_Shotgun" parent="." unique_id=238983616 instance=ExtResource("27_ruhhy")]
-position = Vector2(140, 845)
 
 [node name="Obj01" parent="." unique_id=112431258 instance=ExtResource("28_obj1")]
 position = Vector2(1579, 789)
 
 [node name="Obj02" parent="." unique_id=1334502102 instance=ExtResource("29_obj2")]
-position = Vector2(420, 798)
+position = Vector2(594, 790)
 
 [node name="Obj03" parent="." unique_id=1863348192 instance=ExtResource("30_obj3")]
-position = Vector2(1359, 784)
+position = Vector2(1353, 775)
 
 [node name="Obj04" parent="." unique_id=403601210 instance=ExtResource("31_obj4")]
-position = Vector2(577, 860)
-
-[node name="Obj05" parent="." unique_id=938952518 instance=ExtResource("32_obj5")]
-position = Vector2(192, 699)
+position = Vector2(403, 769)
 
 [node name="Obj06" parent="." unique_id=1524493787 instance=ExtResource("33_obj6")]
 position = Vector2(2014, 663)
@@ -654,18 +620,19 @@ interior_scene = "res://scenes/interiors/police_station.tscn"
 entrance_label = "警察局 (按E)"
 
 [node name="Sprite2D" type="Sprite2D" parent="PoliceStationEntrance" unique_id=319953630]
-position = Vector2(4199, 800)
+position = Vector2(4273, 803)
 texture = ExtResource("44_762wc")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PoliceStationEntrance" unique_id=770604698]
-position = Vector2(4226, 812)
+position = Vector2(4248, 807)
 shape = SubResource("RectangleShape2D_t13nw")
 
 [node name="Label" type="Label" parent="PoliceStationEntrance" unique_id=409730081]
-offset_left = 4120.0
-offset_top = 761.0
-offset_right = 4208.0
-offset_bottom = 784.0
+visible = false
+offset_left = 4200.0
+offset_top = 760.0
+offset_right = 4288.0
+offset_bottom = 783.0
 text = "警察局 (按E)"
 
 [node name="PoliceSpawner" parent="PoliceStationEntrance" unique_id=1676213871 instance=ExtResource("45_t13nw")]
@@ -676,11 +643,11 @@ enemy_scene = ExtResource("46_t13nw")
 position = Vector2(3500, 1031)
 enemy_scene = ExtResource("47_ibl2p")
 
-[node name="PoliceSpawner3" parent="PoliceStationEntrance" unique_id=1222560716 instance=ExtResource("45_t13nw")]
+[node name="Mercenary" parent="PoliceStationEntrance" unique_id=1222560716 instance=ExtResource("45_t13nw")]
 position = Vector2(2550, 1236)
 enemy_scene = ExtResource("48_xouxd")
 
-[node name="PoliceSpawner4" parent="PoliceStationEntrance" unique_id=2042483397 instance=ExtResource("45_t13nw")]
+[node name="Mercenary2" parent="PoliceStationEntrance" unique_id=2042483397 instance=ExtResource("45_t13nw")]
 position = Vector2(3065, 1249)
 enemy_scene = ExtResource("48_xouxd")
 
@@ -688,7 +655,7 @@ enemy_scene = ExtResource("48_xouxd")
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("43_41mpk")
-interior_scene = "res://scenes/interiors/gang_den.tscn"
+interior_scene = "res://src/level/InGangHideout.tscn"
 entrance_label = "帮派巢穴 (按E)"
 
 [node name="Sprite2D" type="Sprite2D" parent="GangDenEntrance" unique_id=1324086643]
@@ -707,20 +674,37 @@ offset_bottom = 605.0
 text = "帮派巢穴 (按E)"
 
 [node name="GangSpawner" parent="GangDenEntrance" unique_id=1615630586 instance=ExtResource("47_d0qmm")]
-position = Vector2(1832, 823)
+position = Vector2(1698, 866)
 
 [node name="GangSpawner2" parent="GangDenEntrance" unique_id=1592400772 instance=ExtResource("47_d0qmm")]
-position = Vector2(2044, 779)
+position = Vector2(2313, 849)
 enemy_scene = ExtResource("46_t13nw")
 
-[node name="WorldItem_BulletProofVest" parent="." unique_id=382948432 instance=ExtResource("51_xouxd")]
-position = Vector2(305, 758)
+[node name="BankEntrance" type="Area2D" parent="." unique_id=950202669]
+position = Vector2(5.435, 0)
+collision_mask = 2
+script = ExtResource("43_41mpk")
+interior_scene = "res://src/level/InBank.tscn"
+entrance_label = "银行大厅 (按E)"
 
-[node name="WorldItem_WaterBottle" parent="." unique_id=706622819 instance=ExtResource("52_8jnyj")]
-position = Vector2(275, 837)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BankEntrance" unique_id=1140670186]
+position = Vector2(4092.565, 740)
+shape = SubResource("RectangleShape2D_d0qmm")
+
+[node name="Label" type="Label" parent="BankEntrance" unique_id=977039125]
+offset_left = 4038.565
+offset_top = 679.0
+offset_right = 4142.565
+offset_bottom = 702.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "银行大厅(按E)"
+
+[node name="PostBox" parent="." unique_id=885454721 instance=ExtResource("76_postbox")]
+position = Vector2(157, 712)
 
 [node name="Cover2" parent="." unique_id=524867843 instance=ExtResource("53_h1w08")]
-position = Vector2(1719.9999, 769.00006)
+position = Vector2(1824, 779)
 
 [node name="MackTruck" parent="." unique_id=644307341 instance=ExtResource("49_h1w08")]
 position = Vector2(1020, 1199)
@@ -808,3 +792,6 @@ frame_progress = 0.9464302
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Mercenary_sp" unique_id=569303793]
 position = Vector2(0, 37)
 shape = SubResource("mercsp_shape")
+
+[node name="BankRaidController" type="Node" parent="." unique_id=2094122938]
+script = ExtResource("77_raidctrl")

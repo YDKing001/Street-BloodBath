@@ -4,6 +4,16 @@
 [ext_resource type="Script" uid="uid://dhaj270d38dfj" path="res://src/level/InArmShop.gd" id="2_script"]
 [ext_resource type="PackedScene" uid="uid://dwkq6n43iuyyc" path="res://src/player/Player.tscn" id="3_player"]
 [ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="4_region"]
+[ext_resource type="PackedScene" uid="uid://ds0o6rlxcvu84" path="res://src/npcs/YoungMan.tscn" id="5_irp4g"]
+[ext_resource type="PackedScene" uid="uid://bm3k5ji0tiuwt" path="res://src/level/WorldItem_BulletProofVest.tscn" id="6_tknvg"]
+[ext_resource type="PackedScene" path="res://src/level/M4AmmoCrate.tscn" id="7_trdiv"]
+[ext_resource type="PackedScene" uid="uid://nftbp85pdkhj" path="res://src/level/AmmoCrate.tscn" id="8_ca3x7"]
+[ext_resource type="PackedScene" path="res://src/level/ShotgunAmmoCrate.tscn" id="9_ui5gg"]
+[ext_resource type="PackedScene" uid="uid://cm8k38gc7l0ao" path="res://src/weapons/WorldWeapon.tscn" id="11_poaqw"]
+[ext_resource type="Resource" uid="uid://cpcr48qwuvoee" path="res://resources/weapon_pistol.tres" id="12_8bgv8"]
+[ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon_M4A1.tscn" id="13_dnpuy"]
+[ext_resource type="PackedScene" path="res://src/weapons/WorldWeapon_Shotgun.tscn" id="14_ef3pu"]
+[ext_resource type="PackedScene" uid="uid://dbxv1qq3jt6ei" path="res://src/ui/HUD.tscn" id="99_hud"]
 
 [sub_resource type="RectangleShape2D" id="WallLeftShape"]
 size = Vector2(20, 896)
@@ -94,3 +104,30 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 14
 text = "离开枪店 (E)"
 horizontal_alignment = 1
+
+[node name="YoungMan" parent="." unique_id=1224804653 instance=ExtResource("5_irp4g")]
+position = Vector2(-28, 8)
+
+[node name="WorldItem_BulletProofVest" parent="." unique_id=1948104227 instance=ExtResource("6_tknvg")]
+position = Vector2(-128, -47)
+
+[node name="M4AmmoCrate" parent="." unique_id=1368765820 instance=ExtResource("7_trdiv")]
+position = Vector2(-171, 71)
+
+[node name="AmmoCrate" parent="." unique_id=1597207607 instance=ExtResource("8_ca3x7")]
+position = Vector2(-192, 137)
+
+[node name="ShotgunAmmoCrate2" parent="." unique_id=437559833 instance=ExtResource("9_ui5gg")]
+position = Vector2(-146, 9)
+
+[node name="HUD" parent="." unique_id=307855853 instance=ExtResource("99_hud")]
+
+[node name="WorldWeapon2" parent="." unique_id=999682082 instance=ExtResource("11_poaqw")]
+position = Vector2(61, -72)
+weapon_resource = ExtResource("12_8bgv8")
+
+[node name="WorldWeapon_M4A1" parent="." unique_id=1470917435 instance=ExtResource("13_dnpuy")]
+position = Vector2(76, -3)
+
+[node name="WorldWeapon_Shotgun" parent="." unique_id=1286652757 instance=ExtResource("14_ef3pu")]
+position = Vector2(86, 60)

@@ -128,7 +128,7 @@ func _show_main_menu() -> void:
 	var dlg := _get_dialog()
 	_disconnect_dialog()
 	dlg.option_selected.connect(_on_option_selected)
-	dlg.show_choices(boss_name, ["对话", "交易", "离开"])
+	dlg.show_choices(boss_name, ["对话", "交易", "没什么好说的了"])
 
 
 func _on_option_selected(index: int) -> void:
@@ -162,7 +162,7 @@ func _show_quest_line() -> void:
 	var lines := [
 		{ "speaker": boss_name, "text": "我就知道你会来。", "is_player": false },
 		{ "speaker": boss_name, "text": "和我合作，到时候五五分成，如何？", "is_player": false },
-		{ "speaker": "主角", "text": "我再考虑考虑。", "is_player": true },
+		{ "speaker": "神秘奇男子", "text": "我再考虑考虑。", "is_player": true },
 		{ "speaker": boss_name, "text": "你没时间考虑了！", "is_player": false },
 	]
 	if _dialog_index < lines.size():

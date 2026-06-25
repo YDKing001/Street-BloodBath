@@ -475,6 +475,26 @@ func _float_money_delta(delta: int) -> void:
 	add_child(fl)
 
 
+func show_kill_notification(enemy_name: String) -> void:
+	var label := Label.new()
+	label.text = "杀死了一个" + enemy_name
+	label.horizontal_alignment = 2  # RIGHT
+	label.add_theme_color_override("font_color", Color(1, 0.85, 0.2, 1))
+	label.add_theme_font_size_override("font_size", 18)
+	var vs := get_viewport().get_visible_rect().size
+	label.offset_left = vs.x - 250
+	label.offset_top = vs.y - 200
+	label.offset_right = vs.x - 10
+	label.offset_bottom = vs.y - 170
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(label, "modulate", Color(1, 0.85, 0.2, 0), 2.0)
+	tw.tween_property(label, "offset_top", label.offset_top - 40, 2.0)
+	tw.chain().tween_callback(label.queue_free)
+
+
 func _open_backpack() -> void:
 	if get_tree().get_first_node_in_group("inventory_ui") or get_tree().get_first_node_in_group("container_ui"):
 		return

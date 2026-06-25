@@ -133,7 +133,7 @@ func _show_main_menu() -> void:
 	var dlg := _get_dialog()
 	_disconnect_dialog()
 	dlg.option_selected.connect(_on_option_selected)
-	dlg.show_choices(boss_name, ["对话", "交易", "离开"])
+	dlg.show_choices(boss_name, ["对话", "交易", "没什么好说的了"])
 
 
 func _on_option_selected(index: int) -> void:
@@ -167,9 +167,9 @@ func _show_quest_line() -> void:
 	var lines: Array[Dictionary] = [
 		{ "speaker": boss_name, "text": "内部早就得到消息了，不接应我们，你最后是死路一条。", "is_player": false },
 		{ "speaker": boss_name, "text": "合作的话，三七分成。", "is_player": false },
-		{ "speaker": "主角", "text": "怎么才七成？", "is_player": true },
+		{ "speaker": "神秘奇男子", "text": "怎么才七成？", "is_player": true },
 		{ "speaker": boss_name, "text": "七成那是人家的！", "is_player": false },
-		{ "speaker": "主角", "text": "我考虑考虑。", "is_player": true },
+		{ "speaker": "神秘奇男子", "text": "我考虑考虑。", "is_player": true },
 		{ "speaker": boss_name, "text": "明天早上就行动了，没工夫浪费时间。", "is_player": false },
 	]
 	if _dialog_index < lines.size():

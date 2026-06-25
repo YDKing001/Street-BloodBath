@@ -3,10 +3,10 @@ extends Node
 
 enum TimeOfDay { MORNING, NOON, EVENING }
 
-var day: int = 1
+var day: int = 7
 var time_of_day: TimeOfDay = TimeOfDay.NOON
-var game_minute: int = 720
-var real_seconds_per_game_minute: float = 5.0
+var game_minute: int = 480
+var real_seconds_per_game_minute: float = 1.0
 var time_scale: float = 1.0
 var _accumulated: float = 0.0
 var _paused: bool = false

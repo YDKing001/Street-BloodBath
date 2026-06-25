@@ -50,6 +50,7 @@ var _push_cooldown: float = 0.0
 var _pushed_lines: Array[String] = ["撞我干嘛？", "有病吗？", "离我远点。"]
 var _blocking_lines: Array[String] = ["别挡路啊。", "请让一让。"]
 var _timer: float = 0.0
+var _flee_timer: float = 0.0
 var _walk_dir: Vector2 = Vector2.ZERO
 var _origin_pos: Vector2
 var _is_in_view: bool = false
@@ -258,7 +259,8 @@ func _get_facing_dir() -> String:
 func _on_gunshot(origin: Vector2, _range: float) -> void:
 	if global_position.distance_to(origin) > hearing_range:
 		return
-	# 朝远离枪声方向加速跑
+	# 朝远离枪声方向加速跑，5 秒后消失
+	_flee_timer = 5.0
 	var flee_dir: int = -1 if global_position.x < origin.x else 1
 	velocity = Vector2(flee_dir * flee_speed, 0)
 	_idle_sprite.visible = false
@@ -266,7 +268,7 @@ func _on_gunshot(origin: Vector2, _range: float) -> void:
 	_walk_sprite.speed_scale = 2.0
 	_walk_dir = Vector2(flee_dir, 0)
 	_state = State.WALKING
-	_timer = 3.0
+	_timer = 5.0
 
 
 func interact() -> void:

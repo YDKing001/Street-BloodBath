@@ -15,13 +15,13 @@
 #    helmet_1_basic             $100    (3)
 #    helmet_2_standard          $300    (3)
 #    helmet_3_highcut_black    $1000    (3)
-#    helmet_3_highcut_green     $100    (3)
-#    helmet_4_fullface          $100    (1)
+#    helmet_3_highcut_green    $1000    (3)
+#    helmet_4_fullface         $9999    (1)
 #  防弹衣：
 #    vest_1_soft                $500    (3)
 #    vest_2_standard           $1200    (3)
 #    vest_3_heavy              $3000    (3)
-#    vest_4_fullarmor           $100    (1)
+#    vest_4_fullarmor          $9999    (1)
 #  武器：
 #    ak_weapon                  $500    (3)
 #    m4a1_weapon                $800    (3)
@@ -82,9 +82,9 @@ func _ready() -> void:
 	_setup_shop_items()
 	_dialog_lines = [
 		{ "speaker": boss_name, "text": "想要什么装备我这里都有，只要你有足够的钱。", "is_player": false },
-		{ "speaker": "主角", "text": "是吗？那来一辆坦克。", "is_player": true },
+		{ "speaker": "神秘奇男子", "text": "是吗？那来一辆坦克。", "is_player": true },
 		{ "speaker": boss_name, "text": "我们是正规商店。", "is_player": false },
-		{ "speaker": "主角", "text": "懂你意思。", "is_player": true },
+		{ "speaker": "神秘奇男子", "text": "懂你意思。", "is_player": true },
 	]
 
 
@@ -95,12 +95,12 @@ func _setup_shop_items() -> void:
 		{ "item": "res://resources/items/armor/helmets/helmet_2_standard.tres", "price": 300, "max_qty": 3 },
 		{ "item": "res://resources/items/armor/helmets/helmet_3_highcut_black.tres", "price": 1000, "max_qty": 3 },
 		{ "item": "res://resources/items/armor/helmets/helmet_3_highcut_green.tres", "price": 100, "max_qty": 3 },
-		{ "item": "res://resources/items/armor/helmets/helmet_4_fullface.tres", "price": 100, "max_qty": 1 },
+		{ "item": "res://resources/items/armor/helmets/helmet_4_fullface.tres", "price": 9999, "max_qty": 1 },
 		# ====== 防弹衣 ======
 		{ "item": "res://resources/items/armor/vests/vest_1_soft.tres", "price": 500, "max_qty": 3 },
 		{ "item": "res://resources/items/armor/vests/vest_2_standard.tres", "price": 1200, "max_qty": 3 },
 		{ "item": "res://resources/items/armor/vests/vest_3_heavy.tres", "price": 3000, "max_qty": 3 },
-		{ "item": "res://resources/items/armor/vests/vest_4_fullarmor.tres", "price": 100, "max_qty": 1 },
+		{ "item": "res://resources/items/armor/vests/vest_4_fullarmor.tres", "price": 9999, "max_qty": 1 },
 		# ====== 武器 ======
 		{ "item": "res://resources/items/ak_weapon.tres", "price": 500, "max_qty": 3 },
 		{ "item": "res://resources/items/m4a1_weapon.tres", "price": 800, "max_qty": 3 },
@@ -202,7 +202,7 @@ func _show_main_menu() -> void:
 	var dlg := _get_dialog()
 	_disconnect_dialog()
 	dlg.option_selected.connect(_on_option_selected)
-	dlg.show_choices(boss_name, ["对话", "交易", "离开"])
+	dlg.show_choices(boss_name, ["对话", "交易", "没什么好说的了"])
 
 
 func _on_option_selected(index: int) -> void:

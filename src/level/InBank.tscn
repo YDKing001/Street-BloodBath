@@ -1,0 +1,122 @@
+[gd_scene format=3 uid="uid://bwh6r22qbunvg"]
+[ext_resource type="PackedScene" path="res://src/ui/HUD.tscn" id="99_hud"]
+
+[ext_resource type="Texture2D" uid="uid://bp1pu2d5wutrf" path="res://assets/sprites/buildings/in_bank.png" id="1_bg"]
+[ext_resource type="Script" uid="uid://b6nulctwvrhge" path="res://src/level/InBank.gd" id="2_script"]
+[ext_resource type="PackedScene" uid="uid://dwkq6n43iuyyc" path="res://src/player/Player.tscn" id="3_player"]
+[ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="4_region"]
+[ext_resource type="PackedScene" uid="uid://capmfp0ojibdg" path="res://src/npcs/BankWoman.tscn" id="5_gibxw"]
+[ext_resource type="PackedScene" path="res://src/enemies/SWAT.tscn" id="6_l2gec"]
+[ext_resource type="PackedScene" uid="uid://houaver1xo1h" path="res://src/level/BankBox.tscn" id="7_gibxw"]
+
+[sub_resource type="RectangleShape2D" id="WallLeftShape"]
+size = Vector2(20, 546.5)
+
+[sub_resource type="RectangleShape2D" id="WallRightShape"]
+size = Vector2(20, 896)
+
+[sub_resource type="RectangleShape2D" id="WallTopShape"]
+size = Vector2(1200, 20)
+
+[sub_resource type="RectangleShape2D" id="WallBottomLeftShape"]
+size = Vector2(540, 20)
+
+[sub_resource type="RectangleShape2D" id="WallBottomRightShape"]
+size = Vector2(540, 20)
+
+[sub_resource type="RectangleShape2D" id="ExitShape"]
+size = Vector2(586, 38)
+
+[node name="InBank" type="Node2D" unique_id=1156633181]
+script = ExtResource("2_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=511800508]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_bg")
+
+[node name="WallLeft" type="StaticBody2D" parent="." unique_id=1651178676]
+collision_mask = 3
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="WallLeft" unique_id=337586584]
+position = Vector2(-192, -152)
+shape = SubResource("WallLeftShape")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft" unique_id=1713702686]
+position = Vector2(-265, 21)
+shape = SubResource("WallLeftShape")
+
+[node name="WallRight" type="StaticBody2D" parent="." unique_id=127871408]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight" unique_id=988815202]
+position = Vector2(288, -12)
+shape = SubResource("WallRightShape")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="WallRight" unique_id=226800864]
+position = Vector2(119, -179)
+shape = SubResource("WallRightShape")
+
+[node name="WallTop" type="StaticBody2D" parent="." unique_id=674401680]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallTop" unique_id=983328782]
+position = Vector2(124, -175)
+shape = SubResource("WallTopShape")
+
+[node name="WallBottomLeft" type="StaticBody2D" parent="." unique_id=848766664]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottomLeft" unique_id=1759143882]
+position = Vector2(-232, 232)
+shape = SubResource("WallBottomLeftShape")
+
+[node name="WallBottomRight" type="StaticBody2D" parent="." unique_id=1397348678]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottomRight" unique_id=224316168]
+position = Vector2(297, 225)
+shape = SubResource("WallBottomRightShape")
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=47967639]
+position = Vector2(-9, 148)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1413675104]
+zoom = Vector2(1.2, 1.2)
+limit_smoothed = true
+
+[node name="Player" parent="." unique_id=723299021 instance=ExtResource("3_player")]
+position = Vector2(34, 120)
+
+[node name="ExitTrigger" type="Area2D" parent="." unique_id=1679838734]
+collision_mask = 2
+script = ExtResource("4_region")
+target_scene = "res://scenes/street_bc.tscn"
+label_text = "离开 (E)"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitTrigger" unique_id=1129090328]
+position = Vector2(-8, 202)
+shape = SubResource("ExitShape")
+
+[node name="Label" type="Label" parent="ExitTrigger" unique_id=503258346]
+offset_left = -26.0
+offset_top = 188.0
+offset_right = 51.0
+offset_bottom = 209.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "离开 (E)"
+horizontal_alignment = 1
+
+[node name="BankWoman" parent="." unique_id=529541185 instance=ExtResource("5_gibxw")]
+position = Vector2(-41, 20)
+
+[node name="SWAT" parent="." unique_id=773785986 instance=ExtResource("6_l2gec")]
+position = Vector2(-122, 55)
+
+[node name="SWAT2" parent="." unique_id=2010161179 instance=ExtResource("6_l2gec")]
+position = Vector2(58, -24)
+
+[node name="BankBox" parent="." unique_id=1816307909 instance=ExtResource("7_gibxw")]
+position = Vector2(-60, 91)
+
+[node name="HUD" parent="." instance=ExtResource("99_hud")]

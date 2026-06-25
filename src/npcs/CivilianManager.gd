@@ -1,10 +1,25 @@
-# CivilianManager.gd — 人行道路人生成/回收（模仿 TrafficManager）
+# ============================================================
+# CivilianManager.gd — 人行道路人生成/回收管理器
+#
+# 职责：
+#   - 按时间间隔在屏幕两侧人行道生成路人，超出视野自动回收
+#   - 支持多种路人贴图随机切换
+#   - 听到枪声暂停生成 60 秒
+#
+# Inspector 可调参数：
+#   sidewalk_y_min/max  — 人行道 Y 坐标范围（路人生成高度）
+#   min_interval         — 最短生成间隔（秒），改小=人多
+#   max_interval         — 最长生成间隔（秒），改大=人少
+#   walk_speed           — 路人走路速度（像素/秒）
+#   flee_speed           — 听到枪声逃跑速度（像素/秒）
+#   enabled              — 是否启用人行道行人生成
+# ============================================================
 extends Node2D
 
 @export var sidewalk_y_min: float = 720.0
 @export var sidewalk_y_max: float = 820.0
-@export var min_interval: float = 5.0
-@export var max_interval: float = 12.0
+@export var min_interval: float = 10.0
+@export var max_interval: float = 20.0
 @export var walk_speed: float = 100.0
 @export var flee_speed: float = 130.0
 @export var enabled: bool = true

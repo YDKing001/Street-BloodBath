@@ -111,6 +111,7 @@ var _death_player: AudioStreamPlayer2D
 var _stun_timer: Timer
 var _last_attacker_pos: Vector2 = Vector2.ZERO
 var _next_hit_is_head: bool = false
+var _hit_by_player: bool = false
 var _is_dashing: bool = false
 var _dash_dir: Vector2 = Vector2.ZERO
 var _dash_timer: float = 0.0
@@ -719,6 +720,19 @@ func die() -> void:
 	$HeadBox.set_deferred("monitoring", false)
 	$CollisionShape2D.set_deferred("disabled", true)
 	enemy_died.emit()
+	# 击杀计数 + 通知（仅玩家击杀的）
+	if _hit_by_player:
+		var p := get_tree().get_first_node_in_group("player")
+		if p:
+			var name_str: String = ""
+			match faction:
+				"faction_police":
+					p.kills_police += 1; name_str = "警察"
+				"faction_gang":
+					p.kills_gang += 1; name_str = "帮派成员"
+				"faction_mercenary":
+					p.kills_mercenary += 1; name_str = "雇佣兵"
+			p.show_kill_notification(name_str)
 	anim.play_dead()
 	call_deferred("_cleanup")
 

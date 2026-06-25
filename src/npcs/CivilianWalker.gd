@@ -18,6 +18,7 @@ extends CharacterBody2D
 
 var _state: int = 0
 var _timer: float = 0.0
+var _flee_timer: float = 0.0
 var _push_cooldown: float = 0.0
 var _pushed_lines: Array[String] = ["撞我干嘛？", "有病吗？", "离我远点。"]
 var _blocking_lines: Array[String] = ["别挡路啊。", "请让一让。"]
@@ -214,6 +215,7 @@ func _on_gunshot(origin: Vector2, _range: float) -> void:
 	_state = 2
 	move_dir = -1 if global_position.x < origin.x else 1
 	_walk_sprite.speed_scale = 2.0
+	_flee_timer = 5.0
 
 
 func interact() -> void:

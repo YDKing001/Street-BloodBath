@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/letter.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1")
+item_name = "信"
+icon = ExtResource("2_icon")
+item_type = 3
+description = "一封神秘的信，据说看到的人会好运连连。"
+stackable = false
+rarity_color = Color(1, 0.85, 0.2, 1)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/inventory/ItemData.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/envelope.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1")
+item_name = "信封"
+icon = ExtResource("2_icon")
+item_type = 3
+description = "一个信封，里面似乎装着什么。"
+stackable = false
+rarity_color = Color(0.8, 0.7, 0.5, 1)

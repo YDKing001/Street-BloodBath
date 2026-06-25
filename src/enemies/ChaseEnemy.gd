@@ -132,6 +132,20 @@ func _draw() -> void:
 # ========== 巡逻 ==========
 
 func _patrol_update() -> void:
+	# 劫案时间：走向银行，路上扫描敌对阵营
+	if BankRaidController.raid_active and faction != "faction_player":
+		var t := _find_faction_target()
+		if t:
+			target = t
+			_switch_state(State.CHASE)
+			return
+		var dir := (BankRaidController.raid_target - global_position).normalized()
+		velocity = dir * move_speed
+		anim.update_facing(velocity, dir)
+		anim.play_walk(dir)
+		move_and_slide()
+		return
+
 	if not is_sentry:
 		var player = get_tree().get_first_node_in_group("player")
 		if player:
@@ -655,12 +669,16 @@ func _player_has_weapon(player: Node2D) -> bool:
 
 
 func _find_faction_target() -> Node2D:
-	# 不主动敌对玩家，被攻击后才敌对
 	var opposing_groups: Array[String] = []
 	if player_attacked_me:
 		opposing_groups.append("faction_player")
-	# 测试：阵营中立
-	pass
+	if BankRaidController.raid_active:
+		if faction == "faction_gang":
+			opposing_groups.append_array(["faction_police", "faction_mercenary"])
+		elif faction == "faction_police":
+			opposing_groups.append_array(["faction_gang", "faction_mercenary"])
+		elif faction == "faction_mercenary":
+			opposing_groups.append_array(["faction_gang", "faction_police"])
 
 	var nearest: Node2D = null
 	var nearest_dist: float = hearing_range

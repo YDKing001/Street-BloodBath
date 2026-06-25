@@ -1,9 +1,9 @@
 # src/level/GameState.gd
 extends Node
 
-var player_health: int = 10000
-var player_max_health: int = 10000
-var player_money: int = 10000
+var player_health: int = 100
+var player_max_health: int = 100
+var player_money: int = 1250
 var weapon_damage: int = 30
 var weapon_magazine: int = 7
 var weapon_fire_rate: float = 0.3
@@ -22,6 +22,7 @@ var body_armor_max: int = 60
 var body_armor_durability: int = 0
 var last_entry_position: Vector2 = Vector2.ZERO
 var use_entry_position: bool = false
+var death_screenshot: Texture2D = null
 
 func set_flag(flag: String, value: bool = true) -> void:
 	quest_flags[flag] = value

@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://c0idd5lyjvpst"]
+
+[ext_resource type="Script" uid="uid://caigo7vq165it" path="res://src/level/PostBox.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dwpb2tqmsqgj7" path="res://assets/sprites/objects/oj05_M.png" id="2_c03k6"]
+[ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="2_lamp"]
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="3_shadow"]
+
+[sub_resource type="RectangleShape2D" id="BaseShape"]
+size = Vector2(47, 23)
+
+[sub_resource type="RectangleShape2D" id="MidShape"]
+size = Vector2(45, 43)
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(45, 50)
+
+[sub_resource type="CircleShape2D" id="InteractShape"]
+radius = 70.0
+
+[node name="PostBox" type="StaticBody2D" unique_id=1086810141 groups=["cover"]]
+collision_layer = 17
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1716436941]
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_c03k6")
+
+[node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=1850389967]
+position = Vector2(0.5, 23.5)
+shape = SubResource("BaseShape")
+
+[node name="MidBody" type="StaticBody2D" parent="." unique_id=205190070 groups=["cover"]]
+collision_layer = 16
+collision_mask = 0
+
+[node name="MidCollision" type="CollisionShape2D" parent="MidBody" unique_id=830075407]
+position = Vector2(-0.5, 1.5)
+shape = SubResource("MidShape")
+
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=1713344142]
+script = ExtResource("2_lamp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=1993291325]
+position = Vector2(0.5, -12)
+shape = SubResource("OcclusionRect")
+
+[node name="InteractArea" type="Area2D" parent="." unique_id=922993268]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea" unique_id=1946362767]
+shape = SubResource("InteractShape")
+
+[node name="DropShadow" parent="." unique_id=1772704752 instance=ExtResource("3_shadow")]
+shadow_width = 50
+shadow_height = 30
+y_offset = 25.0

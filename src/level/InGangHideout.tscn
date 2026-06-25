@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://bmbwrtxapabp7"]
+
+[ext_resource type="Texture2D" uid="uid://bt4lbkd5o3yh8" path="res://assets/sprites/buildings/in_gang.png" id="1_bg"]
+[ext_resource type="Script" uid="uid://dmmn3g85qgo4n" path="res://src/level/InGangHideout.gd" id="2_script"]
+[ext_resource type="PackedScene" uid="uid://dwkq6n43iuyyc" path="res://src/player/Player.tscn" id="3_player"]
+[ext_resource type="Script" uid="uid://seuyyrgjw63p" path="res://src/level/RegionSwitch.gd" id="4_region"]
+[ext_resource type="PackedScene" uid="uid://b3f1n6cfr1tys" path="res://src/npcs/GangLeader.tscn" id="5_67ooi"]
+[ext_resource type="PackedScene" path="res://src/enemies/GangAK.tscn" id="6_mymp3"]
+[ext_resource type="PackedScene" uid="uid://cu3pb4v5o8p57" path="res://src/enemies/GangEnemy.tscn" id="7_hndml"]
+[ext_resource type="PackedScene" uid="uid://dbxv1qq3jt6ei" path="res://src/ui/HUD.tscn" id="99_hud"]
+
+[sub_resource type="RectangleShape2D" id="WallLeftShape"]
+size = Vector2(20, 896)
+
+[sub_resource type="RectangleShape2D" id="WallRightShape"]
+size = Vector2(20, 896)
+
+[sub_resource type="RectangleShape2D" id="WallTopShape"]
+size = Vector2(1200, 20)
+
+[sub_resource type="RectangleShape2D" id="WallBottomLeftShape"]
+size = Vector2(540, 20)
+
+[sub_resource type="RectangleShape2D" id="WallBottomRightShape"]
+size = Vector2(540, 20)
+
+[sub_resource type="RectangleShape2D" id="ExitShape"]
+size = Vector2(586, 38)
+
+[node name="InGangHideout" type="Node2D" unique_id=506459917]
+script = ExtResource("2_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1500980782]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_bg")
+
+[node name="WallLeft" type="StaticBody2D" parent="." unique_id=1040932537]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft" unique_id=1136189715]
+position = Vector2(-265, 21)
+shape = SubResource("WallLeftShape")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="WallLeft" unique_id=694437682]
+position = Vector2(-170, 20)
+shape = SubResource("WallLeftShape")
+
+[node name="WallRight" type="StaticBody2D" parent="." unique_id=1313054818]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight" unique_id=2140693083]
+position = Vector2(288, -12)
+shape = SubResource("WallRightShape")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="WallRight" unique_id=1790116806]
+position = Vector2(200, -39)
+shape = SubResource("WallRightShape")
+
+[node name="WallTop" type="StaticBody2D" parent="." unique_id=2048212179]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallTop" unique_id=2103698912]
+position = Vector2(124, -175)
+shape = SubResource("WallTopShape")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="WallTop" unique_id=2017781190]
+position = Vector2(134, -56)
+shape = SubResource("WallTopShape")
+
+[node name="WallBottomLeft" type="StaticBody2D" parent="." unique_id=566930182]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottomLeft" unique_id=1945983722]
+position = Vector2(-232, 232)
+shape = SubResource("WallBottomLeftShape")
+
+[node name="WallBottomRight" type="StaticBody2D" parent="." unique_id=29434094]
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallBottomRight" unique_id=329151959]
+position = Vector2(297, 225)
+shape = SubResource("WallBottomRightShape")
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=856926369]
+position = Vector2(-9, 148)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1809972148]
+zoom = Vector2(1.2, 1.2)
+limit_smoothed = true
+
+[node name="Player" parent="." unique_id=1069987946 instance=ExtResource("3_player")]
+position = Vector2(34, 120)
+
+[node name="ExitTrigger" type="Area2D" parent="." unique_id=1215317822]
+collision_mask = 2
+script = ExtResource("4_region")
+target_scene = "res://scenes/street_bc.tscn"
+label_text = "离开 (E)"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitTrigger" unique_id=1366551749]
+position = Vector2(-8, 202)
+shape = SubResource("ExitShape")
+
+[node name="Label" type="Label" parent="ExitTrigger" unique_id=1733263501]
+offset_left = -26.0
+offset_top = 188.0
+offset_right = 51.0
+offset_bottom = 209.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "离开 (E)"
+horizontal_alignment = 1
+
+[node name="GangLeader" parent="." unique_id=1388781332 instance=ExtResource("5_67ooi")]
+position = Vector2(7, 17)
+
+[node name="GangAK" parent="." unique_id=759852584 instance=ExtResource("6_mymp3")]
+position = Vector2(-120, -4)
+
+[node name="GangEnemy" parent="." unique_id=1035255562 instance=ExtResource("7_hndml")]
+position = Vector2(153, -7)
+
+[node name="HUD" parent="." unique_id=1001297078 instance=ExtResource("99_hud")]

@@ -284,7 +284,7 @@ func _show_main_menu() -> void:
 	_dstate = DState.MAIN_MENU
 	var dlg := _new_dialog()
 	dlg.option_selected.connect(_on_option_selected)
-	dlg.show_choices(boss_name, ["对话", "交易", "离开"])
+	dlg.show_choices(boss_name, ["对话", "交易", "没什么好说的了"])
 
 
 func _on_option_selected(index: int) -> void:
@@ -301,7 +301,7 @@ func _on_option_selected(index: int) -> void:
 						d2.dialogue_advanced.connect(func():
 							_show_main_menu()
 						)
-						d2.show_dialog("主角", "我不吃牛肉。", true)
+						d2.show_dialog("神秘奇男子", "我不吃牛肉。", true)
 					)
 					dlg.show_dialog(boss_name, "帅哥，来玩吗？")
 			1:

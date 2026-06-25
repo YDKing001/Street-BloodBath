@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://houaver1xo1h"]
+
+[ext_resource type="PackedScene" uid="uid://c8okdncsew44g" path="res://src/effects/DropShadow.tscn" id="1_shadow"]
+[ext_resource type="Texture2D" uid="uid://3s8e7dr325sa" path="res://assets/sprites/bank_box.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://l3ce1w5kqd3w" path="res://src/level/LampOcclusion.gd" id="3_lamp"]
+
+[sub_resource type="RectangleShape2D" id="BaseShape"]
+size = Vector2(47, 25)
+
+[sub_resource type="RectangleShape2D" id="MidShape"]
+size = Vector2(48, 27)
+
+[sub_resource type="RectangleShape2D" id="OcclusionRect"]
+size = Vector2(48, 25)
+
+[node name="BankBox" type="StaticBody2D" unique_id=832045920 groups=["cover"]]
+collision_layer = 17
+collision_mask = 0
+
+[node name="DropShadow" parent="." unique_id=351361391 instance=ExtResource("1_shadow")]
+shadow_width = 80
+shadow_height = 30
+y_offset = 20.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1303959768]
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("2_tex")
+
+[node name="BaseCollision" type="CollisionShape2D" parent="." unique_id=1523702847]
+position = Vector2(0.5, 13.5)
+shape = SubResource("BaseShape")
+
+[node name="MidBody" type="StaticBody2D" parent="." unique_id=1895276006 groups=["cover"]]
+collision_layer = 16
+collision_mask = 0
+
+[node name="MidCollision" type="CollisionShape2D" parent="MidBody" unique_id=1039664339]
+position = Vector2(0, -2.5)
+shape = SubResource("MidShape")
+
+[node name="OcclusionZone" type="Area2D" parent="." unique_id=1070225576]
+script = ExtResource("3_lamp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OcclusionZone" unique_id=737057473]
+position = Vector2(0, -12.5)
+shape = SubResource("OcclusionRect")

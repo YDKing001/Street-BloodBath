@@ -1,0 +1,15 @@
+# src/level/InBank.gd — 银行内部场景
+extends Node2D
+
+
+func _ready() -> void:
+	var bg: Sprite2D = $Sprite2D
+	var bg_size: Vector2 = bg.texture.get_size()
+	var cam: Camera2D = $Camera2D
+	cam.limit_left = int(bg.global_position.x - bg_size.x / 2)
+	cam.limit_right = int(bg.global_position.x + bg_size.x / 2)
+	cam.limit_top = int(bg.global_position.y - bg_size.y / 2)
+	cam.limit_bottom = int(bg.global_position.y + bg_size.y / 2)
+	cam.limit_smoothed = true
+	if $Player:
+		$Player.global_position = $PlayerSpawn.global_position

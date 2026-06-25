@@ -66,6 +66,8 @@ func _apply_frag_hit(target: Node2D, pos: Vector2, radius: float, scene_ref: Nod
 
 	var dmg = int(frag_base_damage * t)
 	if dmg > 0:
+		if target.is_in_group("enemies"):
+			target.set("_hit_by_player", true)
 		target.take_damage(dmg, pos)
 		print("[Frag] 伤害: ", target.name, " dmg=", dmg)
 
@@ -236,6 +238,8 @@ func _molotov(pos: Vector2, radius: float, scene_ref: Node2D):
 		await scene_ref.get_tree().create_timer(0.3).timeout
 		for target in burn_targets:
 			if is_instance_valid(target) and target.has_method("take_damage"):
+				if target.is_in_group("enemies"):
+					target.set("_hit_by_player", true)
 				target.take_damage(15, pos)
 		print("[Fire] 灼烧伤害, 目标数=", burn_targets.size())
 

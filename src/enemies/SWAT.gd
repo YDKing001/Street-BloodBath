@@ -38,6 +38,8 @@ func _ready() -> void:
 	body_armor_durability = 200
 	head_armor = 70
 	head_armor_durability = 200
+	hearing_range = 8000.0
+	max_chase_range = 5000.0
 	enable_combat_dash = true
 	dash_chance = 0.9
 	dash_cooldown = 1.2
