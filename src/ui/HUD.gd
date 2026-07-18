@@ -40,6 +40,7 @@ extends CanvasLayer
 var damage_flash: ColorRect
 var armor_label: Label
 var _font: Font
+var _quest_panel: Node
 
 var _prev_money: int = 0
 var _player: Node
@@ -87,6 +88,13 @@ func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	backpack_btn.pressed.connect(_open_backpack)
+
+	# 任务追踪 UI
+	_add_quest_tracker()
+	# 技能面板（L 键打开）
+	var sp_scn: GDScript = load("res://src/ui/SkillsPanel.gd") as GDScript
+	var sp: Node = sp_scn.new()
+	add_child(sp)
 
 	armor_label = Label.new()
 	armor_label.position = Vector2(6, 48)
@@ -168,6 +176,17 @@ func _ready() -> void:
 	_effect_tooltip.add_child(_effect_tooltip_label)
 
 
+func _add_quest_tracker() -> void:
+
+	var tracker_scn: GDScript = load("res://src/ui/QuestTrackerUI.gd") as GDScript
+	var tracker: Node = tracker_scn.new()
+	add_child(tracker)
+	# 任务面板（J 键打开）
+	var panel_scn: GDScript = load("res://src/ui/QuestPanel.gd") as GDScript
+	_quest_panel = panel_scn.new()
+	add_child(_quest_panel)
+
+
 func _setup_bar_fills() -> void:
 	# 红色血条（底层=轨道+红fill，红黄白的白灰底轨共用）
 	HealthBar_Red.color = Color(0, 0, 0, 0)
@@ -244,6 +263,8 @@ var _quick_slot_timer: float = 0.0
 func _process(_delta: float) -> void:
 	if not _player or not is_instance_valid(_player):
 		return
+
+	# 技能 UI 定时刷新
 
 	# 快捷槽定时刷新
 	_quick_slot_timer += _delta
@@ -509,6 +530,48 @@ func _input(event: InputEvent) -> void:
 			_use_quick_throwable()
 		elif event.keycode == KEY_2:
 			_use_quick_medicine()
+		elif event.is_action_pressed("quest_log"):
+			_toggle_quest_panel()
+		elif event.keycode == KEY_L:
+			_toggle_skills_panel()
+
+func _close_backpack_if_open() -> void:
+	var inv = get_tree().get_first_node_in_group("inventory_ui")
+	var con = get_tree().get_first_node_in_group("container_ui")
+	if inv and inv.has_method("close_inventory"):
+		inv.close_inventory()
+	if con and con.has_method("close_panel"):
+		con.close_panel()
+
+func _close_quest_panel_if_open() -> void:
+	if _quest_panel and is_instance_valid(_quest_panel) and _quest_panel.visible:
+		_quest_panel.hide()
+
+func _toggle_quest_panel() -> void:
+	print("[HUD] J pressed, toggling quest panel")
+	if not _quest_panel or not is_instance_valid(_quest_panel):
+		# fallback: search children
+		for c in get_children():
+			if c.has_method("open_panel"):
+				_quest_panel = c
+				break
+		if not _quest_panel:
+			print("[HUD] QuestPanel not found!")
+			return
+	if _quest_panel.visible:
+		print("[HUD] hiding quest panel")
+		_quest_panel.hide()
+	else:
+		print("[HUD] opening quest panel")
+		_close_backpack_if_open()
+		_quest_panel.open_panel()
+
+func _toggle_skills_panel() -> void:
+	for c in get_children():
+		if c.has_method("open_panel") and "SkillsPanel" in str(c.get_script()):
+			if c.visible: c.hide()
+			else: c.open_panel()
+			return
 
 func _toggle_backpack() -> void:
 	var inv = get_tree().get_first_node_in_group("inventory_ui")
@@ -520,6 +583,7 @@ func _toggle_backpack() -> void:
 		if con.has_method("close_panel"):
 			con.close_panel()
 	else:
+		_close_quest_panel_if_open()
 		_open_backpack()
 
 # ========== 快捷槽 ==========

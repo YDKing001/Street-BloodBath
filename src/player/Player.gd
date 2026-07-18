@@ -133,6 +133,7 @@ const SHIFT_HOLD_THRESHOLD: float = 0.2
 @onready var muzzle_marker: Marker2D = $MuzzleMarker
 @onready var hurt_timer: Timer = $HurtTimer
 @onready var crosshair: Node2D = $Crosshair
+var skill_system: Node
 @onready var gun_fx: Node2D = $GunFX
 
 signal health_changed(current: int, max_hp: int)
@@ -142,6 +143,12 @@ signal backpack_changed(slot_index: int)
 signal equipment_changed(slot_type: String)
 
 func _ready() -> void:
+	# 技能系统
+	var ss_scn: GDScript = load("res://src/player/SkillSystem.gd") as GDScript
+	skill_system = ss_scn.new()
+	skill_system.name = "SkillSystem"
+	add_child(skill_system)
+
 	add_to_group("player")
 	add_to_group(faction)
 	set_collision_mask_value(1, true)
@@ -438,12 +445,20 @@ func _is_in_combat() -> bool:
 
 
 func _ui_open() -> bool:
-	return get_tree().get_first_node_in_group("inventory_ui") != null or get_tree().get_first_node_in_group("container_ui") != null
+	var qp := get_tree().get_first_node_in_group("quest_panel")
+	return get_tree().get_first_node_in_group("inventory_ui") != null or get_tree().get_first_node_in_group("container_ui") != null or (qp and qp.visible)
 
 
 func _input(event: InputEvent) -> void:
 	if is_dead:
 		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_K:
+			if skill_system and skill_system.has_method("activate_blood_rush"):
+				skill_system.activate_blood_rush()
+			get_viewport().set_input_as_handled()
+			return
 
 	if event.is_action_pressed("sprint"):
 		_shift_held = true
@@ -632,6 +647,8 @@ func _on_hurtbox_area_entered(_area: Area2D) -> void:
 func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	if is_invincible or is_dead:
 		return
+	if skill_system and skill_system.has_method("notify_combat"):
+		skill_system.notify_combat()
 	AudioManager.play("enemy_hit1" if randf() < 0.5 else "enemy_hit2", global_position, 0.0, false)
 	var hud: Node = get_tree().get_first_node_in_group("hud")
 	if hud and hud.has_method("flash_damage"):
@@ -690,6 +707,12 @@ func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, knockback_f
 
 func die() -> void:
 	if is_dead:
+		return
+	# 技能：复活甲
+	if skill_system and skill_system.has_method("try_revive") and skill_system.try_revive():
+		is_invincible = true
+		await get_tree().create_timer(1.5).timeout
+		is_invincible = false
 		return
 	is_dead = true
 	AudioManager.play("player_death", global_position, 0.0, false)
@@ -751,6 +774,10 @@ func get_item(slot_index: int):
 		return null
 	return { "item": slot.item, "quantity": slot.quantity }
 
+func _notify_quest_collect(item: ItemData) -> void:
+	if QuestManager and item.resource_path != "":
+		QuestManager.on_item_collected(item.resource_path)
+
 func _try_add_item(item: ItemData, quantity: int = 1) -> bool:
 	if quantity <= 0 or not item:
 		return false
@@ -765,6 +792,7 @@ func _try_add_item(item: ItemData, quantity: int = 1) -> bool:
 				backpack_changed.emit(i)
 				quantity -= add_qty
 				if quantity <= 0:
+					_notify_quest_collect(item)
 					return true
 
 	while quantity > 0:
@@ -786,6 +814,7 @@ func _try_add_item(item: ItemData, quantity: int = 1) -> bool:
 		if not added:
 			return false
 
+	_notify_quest_collect(item)
 	return true
 
 func _remove_item(slot_index: int, quantity: int = 1) -> bool:

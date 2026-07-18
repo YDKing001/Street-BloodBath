@@ -10,6 +10,7 @@ static var raid_target: Vector2 = Vector2(4100, 740)
 
 var _stage_9: bool = false
 var _stage_10: bool = false
+var _stage_raid_over: bool = false
 
 
 func _ready() -> void:
@@ -31,6 +32,14 @@ func _process(_delta: float) -> void:
 	if not _stage_10 and d >= 8 and m >= 600:
 		_stage_10 = true
 		_trigger_raid()
+
+	# 第9天 0:00 — 劫案结束，存活判定
+	if not _stage_raid_over and d >= 9:
+		_stage_raid_over = true
+		var p := get_tree().get_first_node_in_group("player")
+		if p and not p.is_dead:
+			if QuestManager:
+				QuestManager.on_survived_raid()
 
 
 func _enable_all_spawners() -> void:

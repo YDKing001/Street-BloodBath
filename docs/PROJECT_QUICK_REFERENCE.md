@@ -10,6 +10,35 @@
 | `Player.gd` | 主角移动/装备/捏瞬爆/预瞄抛物线 | `_throw_at()`, `_start_cooking()` | 投掷物入口（按住左键蓄力） |
 | `ExplosionFX.gd` | 手雷粒子/闪光/震屏/音效 | `_ready()` | 调用 `ThrowableMechanics.setup("frag")` |
 | `FlashFX.gd` | 闪光弹区域闪白/全屏闪白 | `_ready()` | 调用 `ThrowableMechanics.setup("flash")` |
+| `QuestManager.gd` | 任务数据库/状态管理/进度追踪（Autoload） | `accept_quest()`, `complete_quest()`, `on_enemy_killed()`, `on_item_collected()`, `on_npc_talked()` | 内置 8 个任务；信号驱动 UI 刷新 |
+| `QuestPopup.gd` | 任务接受/完成中央弹窗 | `show_accept()`, `show_complete()` | CanvasLayer layer=260；入场缩放淡入动画；`popup_closed` 信号 |
+| `QuestTrackerUI.gd` | 右上角当前任务追踪面板 | `_refresh()` | CanvasLayer layer=120；监听 QuestManager 信号自动刷新 |
+| `WeaponShopBoss.gd` | 武器店老板：对话/商店/任务 | `_show_main_menu()`, `_show_quest_dialog()` | 关联 quest: weapon_shop_trial, supply_shortage |
+| `GangBoss.gd` | 黑老大：对话/商店/任务 | `_show_main_menu()`, `_show_quest_dialog()` | 关联 quest: gang_boss_initiation, strong_arm_tactics |
+| `MercenaryInformant.gd` | 雇佣兵：对话/商店/任务/走开 | `_show_main_menu()`, `_show_quest_dialog()`, `_walk_away()` | 关联 quest: mercenary_intel, survival_instinct |
+| `HostessBoss.gd` | 舞女郎：巡逻/对话/商店/任务 | `_show_main_menu()`, `_show_quest_dialog()` | 关联 quest: hostess_rumors |
+
+## 任务系统速查
+
+### 任务目标类型
+| 类型 | 说明 | 触发方式 |
+|:---|:---|:---|
+| `kill` | 击杀指定 faction 的敌人 | `EnemyBase.die()` → `QuestManager.on_enemy_killed()` |
+| `collect` | 收集指定 item_path 的物品 | `Player._try_add_item()` → `QuestManager.on_item_collected()` |
+| `collect_ammo` | 收集任意弹药类物品 | 同上，通过 `_is_ammo_item()` 判断 |
+| `talk_to` | 与指定 NPC 交谈 | 各 Boss `_start_interact()` → `QuestManager.on_npc_talked()` |
+| `survive_raid` | 活过银行劫案 | BankRaidController 事件结束后调用 `on_survived_raid()` |
+
+### 任务状态流转
+```
+available → (accept) → active → (all objectives done) → returnable → (complete) → completed
+```
+
+### NPC 菜单与任务集成
+- NPC 主菜单动态生成：有可交任务显示"交任务"，有可接任务显示"任务"
+- 接受任务 → QuestPopup 弹窗显示任务信息 + 奖励预览
+- 完成任务 → NPC 完成对话 → QuestPopup 弹窗显示奖励 + 音效
+- 同时只追踪一个活跃任务
 
 ## ShootLock 位掩码仲裁表
 

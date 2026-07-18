@@ -709,6 +709,7 @@ func _can_see_player(player: Node2D) -> bool:
 
 func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	is_hostile = true
+	AudioManager.notify_combat()
 	if _state != State.CHASE:
 		if attacker_pos != Vector2.ZERO:
 			_investigate_pos = attacker_pos

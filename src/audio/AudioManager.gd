@@ -1,7 +1,7 @@
 # AudioManager.gd — 音效管理 Autoload
 extends Node
 
-const SOUNDS: Dictionary = {
+var SOUNDS: Dictionary = {
 	pistol = preload("res://assets/sound_effect/sound_pistol.mp3"),
 	footstep = preload("res://assets/sound_effect/footstep.mp3"),
 	reload = preload("res://assets/sound_effect/sound_reload.mp3"),
@@ -27,6 +27,10 @@ const SOUNDS: Dictionary = {
 
 var _ui_player: AudioStreamPlayer
 var _ambient_player: AudioStreamPlayer
+var _combat_player: AudioStreamPlayer
+var _combat_timer: float = 0.0
+var _in_combat: bool = false
+const COMBAT_TIMEOUT: float = 5.0  # 脱战多少秒后切回和平 BGM
 
 func _ready() -> void:
 	_ui_player = AudioStreamPlayer.new()
@@ -34,6 +38,65 @@ func _ready() -> void:
 	_ambient_player = AudioStreamPlayer.new()
 	_ambient_player.finished.connect(_ambient_player.play)
 	add_child(_ambient_player)
+	_combat_player = AudioStreamPlayer.new()
+	_combat_player.finished.connect(_combat_player.play)
+	_combat_player.volume_db = -80  # start silent
+	add_child(_combat_player)
+	# 运行时加载任务音效
+	var qa := load("res://assets/sound_effect/quest_accept.wav")
+	if qa:
+		SOUNDS["quest_accept"] = qa
+		print("[AudioManager] loaded quest_accept")
+	else:
+		print("[AudioManager] FAILED to load quest_accept")
+	var qc := load("res://assets/sound_effect/quest_complete.wav")
+	if qc:
+		SOUNDS["quest_complete"] = qc
+		print("[AudioManager] loaded quest_complete")
+	else:
+		print("[AudioManager] FAILED to load quest_complete")
+	# 加载背景音乐
+	if ResourceLoader.exists("res://assets/sound_effect/street_bgm_light.wav"):
+		var bgm := load("res://assets/sound_effect/street_bgm_light.wav")
+		if bgm:
+			SOUNDS["street_bgm"] = bgm
+			start_ambient("street_bgm")
+			print("[AudioManager] started BGM (light)")
+	if ResourceLoader.exists("res://assets/sound_effect/street_bgm_combat.wav"):
+		var cbm := load("res://assets/sound_effect/street_bgm_combat.wav")
+		if cbm:
+			SOUNDS["street_bgm_combat"] = cbm
+			_combat_player.stream = cbm
+			print("[AudioManager] loaded combat BGM")
+
+func _process(delta: float) -> void:
+	if _in_combat:
+		_combat_timer -= delta
+		if _combat_timer <= 0.0:
+			_exit_combat()
+
+func notify_combat() -> void:
+	"""外部调用：进入战斗状态"""
+	_combat_timer = COMBAT_TIMEOUT
+	if not _in_combat:
+		_enter_combat()
+
+func _enter_combat() -> void:
+	if not SOUNDS.has("street_bgm_combat"):
+		return
+	_in_combat = true
+	print("[AudioManager] entering combat BGM")
+	# 淡出和平 BGM，淡入战斗 BGM
+	_ambient_player.volume_db = -30
+	_combat_player.volume_db = -6
+	if not _combat_player.playing:
+		_combat_player.play()
+
+func _exit_combat() -> void:
+	_in_combat = false
+	print("[AudioManager] exiting combat, returning to peace BGM")
+	_ambient_player.volume_db = -6
+	_combat_player.volume_db = -80
 
 var _last: Dictionary = {}
 

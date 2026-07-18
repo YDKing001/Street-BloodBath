@@ -3,7 +3,9 @@ extends Node
 
 var player_health: int = 10000
 var player_max_health: int = 10000
-var player_money: int = 1250
+var player_money: int = 200000
+var player_level: int = 1
+var player_xp: int = 0
 var weapon_damage: int = 30
 var weapon_magazine: int = 7
 var weapon_fire_rate: float = 0.3

@@ -561,6 +561,7 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 		return
 	is_hostile = true
 	_hit_by_player = false
+	AudioManager.notify_combat()
 
 	# 被烟雾中的玩家攻击 → 允许还击
 	if not _in_smoke:
@@ -734,6 +735,15 @@ func die() -> void:
 				"faction_mercenary":
 					p.kills_mercenary += 1; name_str = "雇佣兵"
 			p.show_kill_notification(name_str)
+		# 任务系统：击杀进度
+		if QuestManager:
+			QuestManager.on_enemy_killed(faction)
+			# 升级系统：击杀经验（少量）
+			if p and p.has_node("SkillSystem"):
+				var ss := p.get_node("SkillSystem")
+				if ss and ss.has_method("add_xp"):
+					var xp_amount: int = randi_range(10, 30)
+					ss.add_xp(xp_amount)
 	anim.play_dead()
 	call_deferred("_cleanup")
 
