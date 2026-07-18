@@ -738,12 +738,16 @@ func die() -> void:
 		# 任务系统：击杀进度
 		if QuestManager:
 			QuestManager.on_enemy_killed(faction)
+			# 银行劫案：通知击杀
 			# 升级系统：击杀经验（少量）
 			if p and p.has_node("SkillSystem"):
 				var ss := p.get_node("SkillSystem")
 				if ss and ss.has_method("add_xp"):
 					var xp_amount: int = randi_range(10, 30)
 					ss.add_xp(xp_amount)
+	# 银行劫案：通知击杀（所有人死了都算，不限于玩家击杀）
+	if BankRaidController.raid_active:
+		BankRaidController.notify_raid_enemy_killed(faction)
 	anim.play_dead()
 	call_deferred("_cleanup")
 

@@ -38,6 +38,14 @@ var _talked_npcs: Array[String] = []
 #                    complete_dialogue: [{speaker, text, is_player}] } }
 var _quest_db: Dictionary = {}
 
+# ====== NPC 名字映射（改名只改这里） ======
+const NPC := {
+	"weapon": "武器店老板 迪克·比格",
+	"gang": "帮派头领 戴维·大",
+	"mercenary": "雇佣兵成员",
+	"hostess": "酒吧舞女郎",
+}
+
 var _player: Node2D
 
 
@@ -68,7 +76,7 @@ func _build_quest_db() -> void:
 		"weapon_shop_trial": {
 			"title": "武器店的考验",
 			"description": "武器店老板想看看你的实力，去干掉几个帮派分子再来。",
-			"giver": "武器店老板 迪克·大",
+			"giver": "武器店老板 迪克·比格",
 			"prerequisites": [],
 			"rewards_money": 500,
 			"xp_reward": 1500,
@@ -80,11 +88,11 @@ func _build_quest_db() -> void:
 				 "description": "击杀帮派成员 %d/%d"}
 			],
 			"accept_dialogue": [
-				{"speaker": "武器店老板 迪克·大", "text": "想证明自己？去街上干掉5个帮派分子，回来我送你点好东西。", "is_player": false},
-				{"speaker": "武器店老板 迪克·大", "text": "别死在外面了，我还指望你照顾生意呢。", "is_player": false}
+				{"speaker": "武器店老板 迪克·比格", "text": "想证明自己？去街上干掉5个帮派分子，回来我送你点好东西。", "is_player": false},
+				{"speaker": "武器店老板 迪克·比格", "text": "别死在外面了，我还指望你照顾生意呢。", "is_player": false}
 			],
 			"complete_dialogue": [
-				{"speaker": "武器店老板 迪克·大", "text": "不错嘛！这是给你的奖励。以后有什么好货我会留给你。", "is_player": false}
+				{"speaker": "武器店老板 迪克·比格", "text": "不错嘛！这是给你的奖励。以后有什么好货我会留给你。", "is_player": false}
 			]
 		},
 		# ========== 任务2：黑老大的投名状 ==========
@@ -142,7 +150,7 @@ func _build_quest_db() -> void:
 			"xp_reward": 200,
 			"rewards_items": [],
 			"objectives": [
-				{"type": "talk_to", "npc": "武器店老板 迪克·大", "current": 0, "count": 1,
+				{"type": "talk_to", "npc": "武器店老板 迪克·比格", "current": 0, "count": 1,
 				 "description": "与武器店老板交谈 %d/%d"},
 				{"type": "talk_to", "npc": "帮派头领 戴维·大", "current": 0, "count": 1,
 				 "description": "与黑老大交谈 %d/%d"}
@@ -159,7 +167,7 @@ func _build_quest_db() -> void:
 		"clean_the_streets": {
 			"title": "清理街头",
 			"description": "街上到处都是麻烦——干掉10个敌人，不分阵营。",
-			"giver": "神秘奇男子",
+			"giver": "武器店老板 迪克·比格",
 			"prerequisites": ["weapon_shop_trial_done"],
 			"rewards_money": 2000,
 			"xp_reward": 500,
@@ -177,7 +185,7 @@ func _build_quest_db() -> void:
 		"supply_shortage": {
 			"title": "补给不足",
 			"description": "武器店老板弹药短缺，帮他收集4份任意弹药。",
-			"giver": "武器店老板 迪克·大",
+			"giver": "武器店老板 迪克·比格",
 			"prerequisites": ["weapon_shop_trial_done"],
 			"rewards_money": 800,
 			"xp_reward": 350,
@@ -189,10 +197,10 @@ func _build_quest_db() -> void:
 				 "description": "收集任意弹药 %d/%d"}
 			],
 			"accept_dialogue": [
-				{"speaker": "武器店老板 迪克·大", "text": "最近货进不来，帮我收集4份弹药，什么口径都行。", "is_player": false}
+				{"speaker": "武器店老板 迪克·比格", "text": "最近货进不来，帮我收集4份弹药，什么口径都行。", "is_player": false}
 			],
 			"complete_dialogue": [
-				{"speaker": "武器店老板 迪克·大", "text": "帮大忙了！这些弹药够我撑一阵子。", "is_player": false}
+				{"speaker": "武器店老板 迪克·比格", "text": "帮大忙了！这些弹药够我撑一阵子。", "is_player": false}
 			]
 		},
 		# ========== 任务7：强硬手段 ==========
@@ -220,11 +228,11 @@ func _build_quest_db() -> void:
 		# ========== 任务8：生存法则 ==========
 		"survival_instinct": {
 			"title": "生存法则",
-			"description": "活过银行劫案——第8天上午10点，三大阵营将在银行交火。活下来，你就是赢家。",
-			"giver": "雇佣兵成员",
+			"description": "三大阵营第三天早上将在银行交火——消灭所有敌人，活下来就是赢家。任务自动完成。",
+			"giver": "神秘奇男子",
 			"prerequisites": ["mercenary_intel_done"],
-			"rewards_money": 5000,
-			"xp_reward": 800,
+			"rewards_money": 50000,
+			"xp_reward": 80000,
 			"rewards_items": [
 				{"path": "res://resources/items/medicines/medical_box.tres", "qty": 2}
 			],
@@ -262,7 +270,8 @@ func get_available_quests() -> Array[String]:
 		var prereqs: Array = defq.get("prerequisites", [])
 		var ok := true
 		for p in prereqs:
-			if not (p in completed_quests):
+			var base: String = p.replace("_done", "") if p.ends_with("_done") else p
+			if not (base in completed_quests):
 				ok = false
 				break
 		if ok:
@@ -279,6 +288,7 @@ func is_quest_available(quest_id: String) -> bool:
 	for p in defq.get("prerequisites", []):
 		# p 格式为 "quest_id_done"，需去掉 _done 后缀比对 completed_quests
 		var base_qid: String = p.replace("_done", "") if p.ends_with("_done") else p
+		print("[QuestManager] prereq fail: ", quest_id, " needs ", base_qid, " but completed=", completed_quests)
 		if not (base_qid in completed_quests):
 			return false
 	return true
@@ -489,7 +499,8 @@ func get_locked_quests() -> Array[Dictionary]:
 			continue  # 没前置的不是锁定，是可接
 		var locked := false
 		for p in prereqs:
-			if not (p in completed_quests):
+			var base: String = p.replace("_done", "") if p.ends_with("_done") else p
+			if not (base in completed_quests):
 				locked = true
 				break
 		if locked:

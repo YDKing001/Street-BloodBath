@@ -205,8 +205,10 @@ func _on_option_selected(index: int) -> void:
 			_complete_quest(returnable_qid)
 		elif available_qid != "":
 			_show_quest_dialog(available_qid)
-		else:
+		elif active_qid != "":
 			_show_one_liner("按 J 键打开任务日志查看进度。")
+		else:
+			_show_one_liner("哼。", true)
 	elif index == 3:
 		_show_one_liner("哼。", true)
 

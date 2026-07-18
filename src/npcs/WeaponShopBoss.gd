@@ -59,7 +59,7 @@ var _dialogs_done: bool = false
 var _dialog_box: Node = null
 var _name_label: Label
 var _shop_money: int = 114514
-var _quest_ids: Array[String] = ["weapon_shop_trial", "supply_shortage"]
+var _quest_ids: Array[String] = ["weapon_shop_trial", "supply_shortage", "clean_the_streets"]
 
 @export var boss_name: String = "武器店老板"
 @export var label_offset: Vector2 = Vector2(-50, -80)

@@ -644,18 +644,22 @@ text = "警察局 (按E)"
 [node name="PoliceSpawner" parent="PoliceStationEntrance" unique_id=1676213871 instance=ExtResource("45_t13nw")]
 position = Vector2(3999, 1037)
 enemy_scene = ExtResource("46_t13nw")
+spawn_limit = 10
 
 [node name="PoliceSpawner2" parent="PoliceStationEntrance" unique_id=1511686864 instance=ExtResource("45_t13nw")]
 position = Vector2(3500, 1031)
 enemy_scene = ExtResource("47_ibl2p")
+spawn_limit = 5
 
 [node name="Mercenary" parent="PoliceStationEntrance" unique_id=1222560716 instance=ExtResource("45_t13nw")]
 position = Vector2(2550, 1236)
 enemy_scene = ExtResource("48_xouxd")
+spawn_limit = 5
 
 [node name="Mercenary2" parent="PoliceStationEntrance" unique_id=2042483397 instance=ExtResource("45_t13nw")]
 position = Vector2(3065, 1249)
 enemy_scene = ExtResource("48_xouxd")
+spawn_limit = 5
 
 [node name="GangDenEntrance" type="Area2D" parent="." unique_id=92020186]
 collision_layer = 0
@@ -681,10 +685,12 @@ text = "帮派巢穴 (按E)"
 
 [node name="GangSpawner" parent="GangDenEntrance" unique_id=1615630586 instance=ExtResource("47_d0qmm")]
 position = Vector2(1698, 866)
+spawn_limit = 5
 
 [node name="GangSpawner2" parent="GangDenEntrance" unique_id=1592400772 instance=ExtResource("47_d0qmm")]
 position = Vector2(2313, 849)
 enemy_scene = ExtResource("46_t13nw")
+spawn_limit = 10
 
 [node name="BankEntrance" type="Area2D" parent="." unique_id=950202669]
 position = Vector2(5.435, 0)
