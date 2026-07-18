@@ -42,7 +42,7 @@ var faction: String = "faction_player"
 @export var move_speed: float = 200.0
 var base_move_speed: float = move_speed
 @export var sprint_multiplier: float = 1.5
-@export var max_health: int = 100
+@export var max_health: int = 10000
 @export var invincible_time: float = 0.5
 @export var muzzle_distance: float = 28.0
 

@@ -560,6 +560,7 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 	if is_dying or _invincible:
 		return
 	is_hostile = true
+	_hit_by_player = false
 
 	# 被烟雾中的玩家攻击 → 允许还击
 	if not _in_smoke:

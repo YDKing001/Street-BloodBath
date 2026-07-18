@@ -219,7 +219,7 @@ func _molotov(pos: Vector2, radius: float, scene_ref: Node2D):
 	shape.shape = circle
 	area.add_child(shape)
 	area.collision_layer = 0
-	area.collision_mask = 4
+	area.collision_mask = 2 | 4
 	area.global_position = pos
 	scene_ref.get_tree().current_scene.add_child(area)
 
