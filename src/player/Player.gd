@@ -134,6 +134,7 @@ const SHIFT_HOLD_THRESHOLD: float = 0.2
 @onready var hurt_timer: Timer = $HurtTimer
 @onready var crosshair: Node2D = $Crosshair
 var skill_system: Node
+var melee_controller: Node
 @onready var gun_fx: Node2D = $GunFX
 
 signal health_changed(current: int, max_hp: int)
@@ -154,6 +155,12 @@ func _ready() -> void:
 	var skill_vfx: Node2D = vfx_scn.new()
 	skill_vfx.name = "SkillVFX"
 	add_child(skill_vfx)
+
+	# 近战手刀
+	var mc_scn: GDScript = load("res://src/player/MeleeController.gd") as GDScript
+	melee_controller = mc_scn.new()
+	melee_controller.name = "MeleeController"
+	add_child(melee_controller)
 
 	add_to_group("player")
 	add_to_group(faction)
@@ -483,6 +490,10 @@ func _input(event: InputEvent) -> void:
 	# 左键按下：装备投掷物→开始捏瞬爆，否则射击
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if _ui_open():
+			return
+		# 近战优先：贴脸距离左键→手刀
+		if melee_controller and melee_controller.has_method("try_melee") and melee_controller.try_melee():
+			get_viewport().set_input_as_handled()
 			return
 		if equipment["throwable"] != null:
 			_start_cooking()

@@ -60,6 +60,9 @@ func save_player(player: Node) -> void:
 	equipment_data = {}
 	equipment_data["helmet"] = player.equipment.helmet.resource_path if player.equipment.helmet else null
 	equipment_data["weapon"] = player.equipment.weapon.resource_path if player.equipment.weapon else null
+	# 备用：runtime创建的ItemData resource_path为空，存WeaponBase路径
+	if player.weapon and player.weapon.weapon_data:
+		equipment_data["weapon_data_path"] = player.weapon.weapon_data.resource_path
 	equipment_data["head_armor"] = player.head_armor
 	equipment_data["head_armor_max"] = player.head_armor_max
 	equipment_data["head_armor_durability"] = player.head_armor_durability
@@ -102,9 +105,9 @@ func apply_to_player(player: Node) -> void:
 	for i in range(min(backpack_data.size(), player.backpack_size)):
 		var entry = backpack_data[i]
 		if entry != null and "path" in entry and entry.path:
-			var item = load(entry.path) as ItemData
-			if item:
-				player.backpack[i] = { "item": item, "quantity": entry.qty }
+			var bp_item = load(entry.path) as ItemData
+			if bp_item:
+				player.backpack[i] = { "item": bp_item, "quantity": entry.qty }
 
 	player.head_armor = equipment_data.get("head_armor", 0)
 	player.head_armor_max = equipment_data.get("head_armor_max", 30)
@@ -114,19 +117,32 @@ func apply_to_player(player: Node) -> void:
 	player.body_armor_durability = equipment_data.get("body_armor_durability", 0)
 
 	if equipment_data.has("helmet") and equipment_data.helmet:
-		var item = load(equipment_data.helmet) as ItemData
-		if item:
-			player.equipment.helmet = item
+		var helm = load(equipment_data.helmet) as ItemData
+		if helm:
+			player.equipment.helmet = helm
 
 	if equipment_data.has("vest") and equipment_data.vest:
-		var item = load(equipment_data.vest) as ItemData
-		if item:
-			player.equipment.vest = item
+		var vest = load(equipment_data.vest) as ItemData
+		if vest:
+			player.equipment.vest = vest
 
 	if equipment_data.has("weapon") and equipment_data.weapon:
-		var item = load(equipment_data.weapon) as ItemData
-		if item and player.has_method("_equip_weapon"):
-			player._equip_weapon(item)
+		# 标准恢复：从 ItemData .tres 加载
+		var wpn = load(equipment_data.weapon) as ItemData
+		if wpn and player.has_method("_equip_weapon"):
+			player._equip_weapon(wpn)
+			player.weapon.current_ammo = equipment_data.get("current_ammo", 0)
+			player.weapon.ammo_changed.emit(player.weapon.current_ammo, player.weapon.weapon_data.magazine_size)
+	elif equipment_data.has("weapon_data_path") and equipment_data.weapon_data_path:
+		# 备用恢复：从 WeaponBase .tres 重建 ItemData（runtime创建的武器）
+		var wdata = load(equipment_data.weapon_data_path)
+		if wdata and player.has_method("_equip_weapon"):
+			var rebuilt := ItemData.new()
+			rebuilt.item_name = wdata.weapon_name
+			rebuilt.item_type = ItemData.ItemType.WEAPON
+			rebuilt.weapon_data = wdata
+			rebuilt.icon = wdata.world_texture
+			player._equip_weapon(rebuilt)
 			player.weapon.current_ammo = equipment_data.get("current_ammo", 0)
 			player.weapon.ammo_changed.emit(player.weapon.current_ammo, player.weapon.weapon_data.magazine_size)
 
@@ -141,7 +157,6 @@ func apply_to_player(player: Node) -> void:
 	player.money_changed.emit(player.money)
 	player.equipment_changed.emit("helmet")
 	player.equipment_changed.emit("weapon")
-
 func apply_to_enemies() -> void:
 	var tree = Engine.get_main_loop() as SceneTree
 	if not tree:

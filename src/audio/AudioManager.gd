@@ -26,64 +26,66 @@ var SOUNDS: Dictionary = {
 }
 
 var _ui_player: AudioStreamPlayer
-var _ambient_player: AudioStreamPlayer
-var _combat_player: AudioStreamPlayer
+var _bgm_player: AudioStreamPlayer    # BGM专用
+var _ambient_player: AudioStreamPlayer # 环境音（街道噪音）
+var _combat_player: AudioStreamPlayer  # 战斗BGM
 var _combat_timer: float = 0.0
 var _in_combat: bool = false
-const COMBAT_TIMEOUT: float = 5.0  # 脱战多少秒后切回和平 BGM
+const COMBAT_TIMEOUT: float = 5.0
 
 func _ready() -> void:
 	_ui_player = AudioStreamPlayer.new()
 	_ui_player.volume_db = -3.0
 	_ui_player.bus = &"Master"
 	add_child(_ui_player)
+
+	_bgm_player = AudioStreamPlayer.new()
+	_bgm_player.volume_db = -6.0
+	_bgm_player.finished.connect(_bgm_player.play)  # 循环
+	add_child(_bgm_player)
+
 	_ambient_player = AudioStreamPlayer.new()
-	_ambient_player.finished.connect(_ambient_player.play)
+	_ambient_player.volume_db = -10.0
 	add_child(_ambient_player)
+
 	_combat_player = AudioStreamPlayer.new()
-	_combat_player.finished.connect(_combat_player.play)
-	_combat_player.volume_db = -80  # start silent
+	_combat_player.finished.connect(_combat_player.play)  # 循环
+	_combat_player.volume_db = -80
 	add_child(_combat_player)
-	# 运行时加载任务音效
+
+	# 任务音效
 	var qa := load("res://assets/sound_effect/quest_accept.wav")
 	if qa:
 		SOUNDS["quest_accept"] = qa
-		print("[AudioManager] loaded quest_accept")
-	else:
-		print("[AudioManager] FAILED to load quest_accept")
 	var qc := load("res://assets/sound_effect/quest_complete.wav")
 	if qc:
 		SOUNDS["quest_complete"] = qc
-		print("[AudioManager] loaded quest_complete")
-	else:
-		print("[AudioManager] FAILED to load quest_complete")
+
 	# 技能音效
 	var skill_sounds := {
-	"level_up": "res://assets/sound_effect/level_up.wav",
-	"regen_tick": "res://assets/sound_effect/regen_tick.wav",
-	"blood_rush": "res://assets/sound_effect/blood_rush.wav",
-	"revival": "res://assets/sound_effect/revival.wav",
+		"level_up": "res://assets/sound_effect/level_up.wav",
+		"regen_tick": "res://assets/sound_effect/regen_tick.wav",
+		"blood_rush": "res://assets/sound_effect/blood_rush.wav",
+		"revival": "res://assets/sound_effect/revival.wav",
 	}
 	for key in skill_sounds:
 		var snd = load(skill_sounds[key])
 		if snd:
 			SOUNDS[key] = snd
-			print("[AudioManager] loaded ", key)
-		else:
-			print("[AudioManager] FAILED ", key)
-	# 加载背景音乐
+
+	# 背景音乐（独立 _bgm_player，不受环境音 stop_ambient 影响）
 	if ResourceLoader.exists("res://assets/sound_effect/street_bgm_light.wav"):
 		var bgm := load("res://assets/sound_effect/street_bgm_light.wav")
 		if bgm:
 			SOUNDS["street_bgm"] = bgm
-			start_ambient("street_bgm")
-			print("[AudioManager] started BGM (light)")
+			_bgm_player.stream = bgm
+			_bgm_player.play()
 	if ResourceLoader.exists("res://assets/sound_effect/street_bgm_combat.wav"):
 		var cbm := load("res://assets/sound_effect/street_bgm_combat.wav")
 		if cbm:
 			SOUNDS["street_bgm_combat"] = cbm
 			_combat_player.stream = cbm
-			print("[AudioManager] loaded combat BGM")
+
 
 func _process(delta: float) -> void:
 	if _in_combat:
@@ -91,35 +93,41 @@ func _process(delta: float) -> void:
 		if _combat_timer <= 0.0:
 			_exit_combat()
 
+	# 场景切换后 BGM 自动恢复
+	if _bgm_player and not _bgm_player.playing:
+		var p := get_tree().get_first_node_in_group("player")
+		if p and not p.is_dead and SOUNDS.has("street_bgm"):
+			_bgm_player.stream = SOUNDS["street_bgm"]
+			_bgm_player.play()
+
+
 func notify_combat() -> void:
-	"""外部调用：进入战斗状态"""
 	_combat_timer = COMBAT_TIMEOUT
 	if not _in_combat:
 		_enter_combat()
+
 
 func _enter_combat() -> void:
 	if not SOUNDS.has("street_bgm_combat"):
 		return
 	_in_combat = true
-	print("[AudioManager] entering combat BGM")
-	# 淡出和平 BGM，淡入战斗 BGM
-	_ambient_player.volume_db = -30
+	_bgm_player.volume_db = -30
 	_combat_player.volume_db = -6
 	if not _combat_player.playing:
 		_combat_player.play()
 
+
 func _exit_combat() -> void:
 	_in_combat = false
-	print("[AudioManager] exiting combat, returning to peace BGM")
-	_ambient_player.volume_db = -6
+	_bgm_player.volume_db = -6
 	_combat_player.volume_db = -80
+
 
 var _last: Dictionary = {}
 
 func play(sfx: String, pos: Vector2 = Vector2.ZERO, vol: float = 0.0, cut: bool = true, pitch: float = 1.0) -> void:
 	var stream = SOUNDS.get(sfx)
 	if not stream:
-		push_warning("AudioManager: unknown sound '%s'" % sfx)
 		return
 	if cut and _last.has(sfx) and is_instance_valid(_last[sfx]):
 		_last[sfx].stop()
@@ -135,14 +143,15 @@ func play(sfx: String, pos: Vector2 = Vector2.ZERO, vol: float = 0.0, cut: bool 
 	if cut:
 		_last[sfx] = p
 
+
 func stop(sfx: String) -> void:
 	if _last.has(sfx) and is_instance_valid(_last[sfx]):
 		_last[sfx].stop()
 		_last[sfx].queue_free()
 		_last.erase(sfx)
 
+
 func play_ui(sfx: String) -> void:
-	"""播放 UI 音效（无位置，适合菜单/按钮）。"""
 	_ui_player.stop()
 	_ui_player.stream = SOUNDS.get(sfx, null)
 	if _ui_player.stream:
@@ -150,8 +159,9 @@ func play_ui(sfx: String) -> void:
 	else:
 		print("[AudioManager] play_ui MISSING: ", sfx)
 
+
 func start_ambient(sfx: String) -> void:
-	"""播放循环环境音。"""
+	"""播放循环环境音（街道噪音等，不影响BGM）。"""
 	var stream = SOUNDS.get(sfx)
 	if not stream:
 		return
@@ -160,5 +170,7 @@ func start_ambient(sfx: String) -> void:
 	_ambient_player.stream = stream
 	_ambient_player.play()
 
+
 func stop_ambient() -> void:
+	"""停止环境音（场景切换时 TrafficManager 调用，不影响BGM）。"""
 	_ambient_player.stop()

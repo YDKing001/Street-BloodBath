@@ -560,6 +560,7 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 	if is_dying or _invincible:
 		return
 	is_hostile = true
+	player_attacked_me = true
 	_hit_by_player = false
 	AudioManager.notify_combat()
 

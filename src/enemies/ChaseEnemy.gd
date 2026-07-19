@@ -154,6 +154,7 @@ func _patrol_update() -> void:
 				if not ignore_unarmed_player or _player_has_weapon(player):
 					_warning_active = true
 					_warning_timer = warning_duration
+					player_attacked_me = true  # 标记玩家为敌对
 					_switch_state(State.CHASE)
 					return
 
@@ -256,10 +257,13 @@ func _chase_update(delta: float) -> void:
 	if faction == "faction_gang" or faction == "faction_police" or faction == "faction_mercenary":
 		target = _find_faction_target()
 		if target == null:
-			velocity = Vector2.ZERO
-			move_and_slide()
-			anim.play_idle()
-			return
+			# 兜底：直接找玩家
+			target = get_tree().get_first_node_in_group("player")
+			if target == null:
+				velocity = Vector2.ZERO
+				move_and_slide()
+				anim.play_idle()
+				return
 	else:
 		target = get_tree().get_first_node_in_group("player")
 		if target == null:
@@ -709,6 +713,7 @@ func _can_see_player(player: Node2D) -> bool:
 
 func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	is_hostile = true
+	player_attacked_me = true  # 标记玩家为敌对
 	AudioManager.notify_combat()
 	if _state != State.CHASE:
 		if attacker_pos != Vector2.ZERO:
