@@ -17,9 +17,9 @@ var _skill_cards: Array = []
 var _built: bool = false
 
 const CARD_DATA := [
-	{id="regen",name="自动回血",desc="脱战1秒后每秒回复1点生命",cost=10000,lvl=10,icon="❤"},
+	{id="regen",name="呼吸回血法",desc="脱战1秒后每秒回复1点生命",cost=10000,lvl=10,icon="❤"},
 	{id="blood_rush",name="血怒",desc="按K激活：10秒内移速+35%，击杀+3秒+20血，冷却60秒",cost=50000,lvl=30,icon="⚡"},
-	{id="revival",name="复活甲",desc="受到致命伤害时以50%生命复活，冷却60秒",cost=100000,lvl=80,icon="🛡"},
+	{id="revival",name="老兵不死",desc="受到致命伤害时以50%生命复活，冷却60秒",cost=100000,lvl=80,icon="🛡"},
 ]
 
 
@@ -188,6 +188,9 @@ func _try_purchase(skill_id: String) -> void:
 	if ss.has_method("purchase"):
 		var ok: bool = ss.purchase(skill_id)
 		print("[SkillsPanel] purchase result: ", ok)
+		if ok:
+			_refresh()
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)  # 购买后确保光标不消失
 
 
 func open_panel() -> void:

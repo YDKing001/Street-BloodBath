@@ -3,35 +3,42 @@
 #
 # 职责：
 #   - 等级/经验管理（1-80级，升级回满血）
-#   - 三个技能：自动回血(Lv10/$10k)、血怒(Lv30/$50k/K键)、复活(Lv80/$100k)
+#   - 三个技能：呼吸回血法(Lv10/$10k)、血怒(Lv30/$50k/K键)、复活(Lv80/$100k)
 #   - 战斗脱战检测
+#   - 发射 VFX 信号给 SkillVFX.gd 处理
 #
 # 父类：Node（挂 Player 子节点）
-# 信号：level_up(level), skill_purchased(id)
+# 信号：level_up(level), skill_purchased(id), regen_tick, level_up_effect,
+#        blood_rush_started, blood_rush_ended, revival_triggered
 # ============================================================
 extends Node
 
 signal level_up(new_level: int)
 signal skill_purchased(skill_id: String)
+signal regen_tick(amount: int)           # VFX: 回血气泡
+signal level_up_effect()                  # VFX: 升级光圈+翅膀
+signal blood_rush_started()               # VFX: 血怒激活
+signal blood_rush_ended()                 # VFX: 血怒结束
+signal revival_triggered()                # VFX: 老兵不死触发
 
 var level: int = 1
 var xp: int = 0
 var max_level: int = 80
 
 # 技能购买状态
-var has_regen: bool = false      # 自动回血
+var has_regen: bool = false      # 呼吸回血法
 var has_blood_rush: bool = false # 血怒
-var has_revival: bool = false    # 复活甲
+var has_revival: bool = false    # 老兵不死
 
 # 技能参数
 const REGEN_COST: int = 10000
 const REGEN_LEVEL: int = 10
-const REGEN_RATE: float = 1.0       # HP/s
-const REGEN_DELAY: float = 1.0      # 脱战多少秒后开始回血
+const REGEN_PCT: float = 0.005     # 0.5% 最大生命值/秒
+const REGEN_DELAY: float = 5.0    # 脱战5秒后开始回血
 
 const BLOOD_RUSH_COST: int = 50000
 const BLOOD_RUSH_LEVEL: int = 30
-const BLOOD_RUSH_DURATION: float = 10.0
+const BLOOD_RUSH_DURATION: float = 20.0
 const BLOOD_RUSH_SPEED_MULT: float = 1.35
 const BLOOD_RUSH_HEAL: int = 20       # 杀一人回血量
 const BLOOD_RUSH_EXTEND: float = 3.0   # 杀一人延长时间
@@ -44,6 +51,8 @@ const REVIVAL_HP_PCT: float = 0.5   # 复活血量百分比
 
 # 运行时状态
 var _last_combat_time: float = -999.0
+var _regen_accum: float = 0.0
+var _regen_sound_cd: float = 0.0  # 回血音效冷却
 var _blood_rush_active: bool = false
 var _blood_rush_timer: float = 0.0
 var _blood_rush_cooldown: float = 0.0
@@ -74,16 +83,32 @@ func _process(delta: float) -> void:
 		if _blood_rush_timer <= 0.0:
 			_deactivate_blood_rush()
 
-	# 自动回血
+	# 呼吸回血法（百分比 + 浮点累加器，脱战5秒后生效，满血暂停清零）
 	if has_regen and _player and not _player.is_dead:
-		var time_since_combat: float = Time.get_ticks_msec() / 1000.0 - _last_combat_time
-		if time_since_combat >= REGEN_DELAY:
-			_player.health = min(_player.max_health, _player.health + int(REGEN_RATE * delta))
-			if _player.has_signal("health_changed"):
-				_player.health_changed.emit(_player.health, _player.max_health)
-
-
-# ====== 经验/升级 ======
+		if _player.health >= _player.max_health:
+			_regen_accum = 0.0  # 满血时清零累加器，防止残留触发
+		else:
+			var time_since_combat: float = Time.get_ticks_msec() / 1000.0 - _last_combat_time
+			if time_since_combat >= REGEN_DELAY:
+				var rate: float = float(_player.max_health) * REGEN_PCT
+				_regen_accum += rate * delta
+				var tick: int = int(_regen_accum)
+				if tick > 0:
+					_regen_accum -= float(tick)
+					var prev_health: int = _player.health
+					_player.health = min(_player.max_health, _player.health + tick)
+					var actual: int = _player.health - prev_health
+					if _player.has_signal("health_changed"):
+						_player.health_changed.emit(_player.health, _player.max_health)
+					if actual > 0:
+						regen_tick.emit(actual)
+						_regen_sound_cd -= actual / (float(_player.max_health) * REGEN_PCT)
+						if _regen_sound_cd <= 0.0:
+							AudioManager.play_ui("regen_tick")
+							_regen_sound_cd = 1.5
+					_regen_accum += float(tick - actual)  # 溢出的累加器退还
+			else:
+				_regen_accum = 0.0  # 战斗中重置累加器
 
 func add_xp(amount: int) -> void:
 	if level >= max_level:
@@ -108,8 +133,10 @@ func _on_level_up() -> void:
 		_player.health = _player.max_health
 		if _player.has_signal("health_changed"):
 			_player.health_changed.emit(_player.health, _player.max_health)
-	level_up.emit(level)
-	_save()
+		level_up.emit(level)
+		AudioManager.play_ui("level_up")
+		level_up_effect.emit()
+		_save()
 
 
 # ====== 技能购买 ======
@@ -149,11 +176,18 @@ func purchase(skill_id: String) -> bool:
 	return true
 
 
-# ====== 技能1：自动回血 ======
+# ====== 技能1：呼吸回血法 ======
 
 func notify_combat() -> void:
 	_last_combat_time = Time.get_ticks_msec() / 1000.0
 
+# 暴露脱战进度给 HUD 画倒计时弧
+func get_regen_combat_ready() -> float:
+	if not has_regen:
+		return 0.0
+	var time_since_combat: float = Time.get_ticks_msec() / 1000.0 - _last_combat_time
+	# 0.0=战斗中, 1.0=脱战完毕可回血
+	return clamp(time_since_combat / REGEN_DELAY, 0.0, 1.0)
 
 # ====== 技能2：血怒 (K键) ======
 
@@ -168,7 +202,13 @@ func activate_blood_rush() -> bool:
 	_blood_rush_timer = BLOOD_RUSH_DURATION
 	_blood_rush_cooldown = BLOOD_RUSH_COOLDOWN
 	if _player:
+		# 清除减速负面效果 + 免疫减速
+		_player.fracture_timer = 0.0
+		_player.bleeding_timer = 0.0
+		_player.pain_timer = 0.0
 		_player.move_speed = _player.base_move_speed * BLOOD_RUSH_SPEED_MULT
+		AudioManager.play_ui("blood_rush")
+		blood_rush_started.emit()
 	return true
 
 
@@ -187,6 +227,8 @@ func _deactivate_blood_rush() -> void:
 	_blood_rush_timer = 0.0
 	if _player:
 		_player.move_speed = _player.base_move_speed
+		_regen_accum = 0.0  # 技能结束重置回血累加器
+	blood_rush_ended.emit()
 
 
 func is_blood_rush_active() -> bool:
@@ -201,7 +243,7 @@ func get_blood_rush_timer() -> float:
 	return _blood_rush_timer
 
 
-# ====== 技能3：复活甲 ======
+# ====== 技能3：老兵不死 ======
 
 func try_revive() -> bool:
 	if not has_revival:
@@ -213,6 +255,8 @@ func try_revive() -> bool:
 		_player.health = int(_player.max_health * REVIVAL_HP_PCT)
 		if _player.has_signal("health_changed"):
 			_player.health_changed.emit(_player.health, _player.max_health)
+		AudioManager.play_ui("revival")
+		revival_triggered.emit()
 	return true
 
 

@@ -57,6 +57,16 @@ var _player: Node
 var _effect_tooltip: Panel
 var _effect_tooltip_label: Label
 var _effect_tooltip_timer: float = 0.0
+
+# 技能 HUD 元素
+var _blood_rush_icon: TextureRect
+var _blood_rush_cd_label: Label
+var _blood_rush_cd_arc: ColorRect
+# 技能状态指示器（对齐流血/疼痛/骨折 38x38）
+var _regen_bg: ColorRect
+var _regen_icon: TextureRect
+var _revival_bg: ColorRect
+var _revival_icon: TextureRect
 var _effect_tooltip_key: String = ""
 
 @onready var BleedIcon: TextureRect = $BleedIcon
@@ -174,6 +184,10 @@ func _ready() -> void:
 	_effect_tooltip_label.add_theme_color_override("font_color", Color.WHITE)
 	_effect_tooltip_label.position = Vector2(6, 4)
 	_effect_tooltip.add_child(_effect_tooltip_label)
+	# 血怒图标（左下角）
+	_create_skill_hud()
+	# 技能状态指示器（回血+复活，对齐流血/疼痛/骨折）
+	_create_skill_indicators()
 
 
 func _add_quest_tracker() -> void:
@@ -266,6 +280,8 @@ func _process(_delta: float) -> void:
 
 	# 技能 UI 定时刷新
 
+	# 技能 HUD 更新
+	_update_skill_hud()
 	# 快捷槽定时刷新
 	_quick_slot_timer += _delta
 	if _quick_slot_timer >= 1.0:
@@ -336,6 +352,12 @@ func _update_effect_tooltip(p_delta: float):
 		hovered_key = "pain"
 	elif FractureBG.visible and FractureBG.get_global_rect().has_point(mouse_pos):
 		hovered_key = "fracture"
+	elif _regen_bg and _regen_bg.visible and _regen_bg.get_global_rect().has_point(mouse_pos):
+		hovered_key = "skill_regen"
+	elif _revival_bg and _revival_bg.visible and _revival_bg.get_global_rect().has_point(mouse_pos):
+		hovered_key = "skill_revival"
+	elif get_node_or_null("BloodRushPanel") and get_node_or_null("BloodRushPanel").get_global_rect().has_point(mouse_pos):
+		hovered_key = "skill_blood_rush"
 	if hovered_key == "":
 		_effect_tooltip_key = ""
 		_effect_tooltip_timer = 0.0
@@ -352,6 +374,9 @@ func _update_effect_tooltip(p_delta: float):
 				"bleeding": info = "流血\n每5秒-1生命  |  持续%d秒" % int(_player.bleeding_timer)
 				"pain": info = "疼痛\n每5秒-1生命  |  持续%d秒" % int(_player.pain_timer)
 				"fracture": info = "骨折\n移速×%.1f  |  持续%d秒" % [_player.fracture_speed_mult, int(_player.fracture_timer)]
+				"skill_regen": info = _tooltip_regen()
+				"skill_revival": info = _tooltip_revival()
+				"skill_blood_rush": info = _tooltip_blood_rush()
 			_effect_tooltip_label.text = info
 			var label_min: Vector2 = _effect_tooltip_label.get_minimum_size()
 			_effect_tooltip.size = label_min + Vector2(14, 10)
@@ -702,3 +727,272 @@ func _use_quick_medicine():
 	var item: ItemData = _medicines[_current_medicine_index]
 	_player._use_item_by_data(item)
 	_refresh_quick_slots()
+
+# ========== 技能 HUD ==========
+
+func _create_skill_hud() -> void:
+	# 血怒图标 — 左下角（三角洲风格）
+	var vs := get_viewport().get_visible_rect().size
+	var icon_size := 48
+
+	# 背景面板
+	var br_panel := Panel.new()
+	br_panel.name = 'BloodRushPanel'
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color(0, 0, 0, 0.6)
+	ps.set_corner_radius_all(6)
+	ps.border_width_left = 1; ps.border_width_right = 1; ps.border_width_top = 1; ps.border_width_bottom = 1
+	ps.border_color = Color(1, 1, 1, 0.3)
+	br_panel.add_theme_stylebox_override('panel', ps)
+	br_panel.size = Vector2(icon_size + 12, icon_size + 12)
+	br_panel.position = Vector2(20, vs.y - icon_size - 50)
+	br_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(br_panel)
+
+	# 技能图标
+	_blood_rush_icon = TextureRect.new()
+	_blood_rush_icon.name = 'BloodRushIcon'
+	_blood_rush_icon.size = Vector2(icon_size, icon_size)
+	_blood_rush_icon.position = Vector2(6, 6)
+	_blood_rush_icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	br_panel.add_child(_blood_rush_icon)
+
+	# 血怒图标（代码生成红色闪电）
+	var br_img := Image.create(icon_size, icon_size, false, Image.FORMAT_RGBA8)
+	br_img.fill(Color(0.05, 0.02, 0.02, 0.9))
+	# 圆角红色背景 + 白色闪电
+	var br_cx: float = float(icon_size) / 2.0
+	var br_cy: float = float(icon_size) / 2.0
+	for y in range(icon_size):
+		for x in range(icon_size):
+			var bdx: float = float(x) - br_cx
+			var bdy: float = float(y) - br_cy
+			var bd: float = sqrt(bdx * bdx + bdy * bdy)
+			if bd < br_cx - 1:
+				br_img.set_pixel(x, y, Color(0.7, 0.08, 0.08, 0.95))
+	# 白色闪电
+	var bolt_pts := PackedVector2Array([
+		Vector2(28, 5), Vector2(14, 24), Vector2(23, 24),
+		Vector2(17, 43), Vector2(36, 18), Vector2(25, 18), Vector2(33, 5)
+	])
+	for y in range(icon_size):
+		for x in range(icon_size):
+			if Geometry2D.is_point_in_polygon(Vector2(x, y), bolt_pts):
+				br_img.set_pixel(x, y, Color(1, 1, 1, 1))
+	_blood_rush_icon.texture = ImageTexture.create_from_image(br_img)
+
+	# K 键提示
+	var key_hint := Label.new()
+	key_hint.name = 'KeyHint'
+	key_hint.text = 'K'
+	key_hint.position = Vector2(icon_size - 6, icon_size - 12)
+	key_hint.add_theme_font_size_override('font_size', 10)
+	key_hint.add_theme_color_override('font_color', Color.WHITE)
+	br_panel.add_child(key_hint)
+
+	# 冷却倒计时标签
+	_blood_rush_cd_label = Label.new()
+	_blood_rush_cd_label.name = 'CDLabel'
+	_blood_rush_cd_label.size = Vector2(icon_size, icon_size)
+	_blood_rush_cd_label.position = Vector2(6, 6)
+	_blood_rush_cd_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_blood_rush_cd_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_blood_rush_cd_label.add_theme_font_size_override('font_size', 16)
+	_blood_rush_cd_label.add_theme_color_override('font_color', Color.WHITE)
+	_blood_rush_cd_label.add_theme_color_override('font_outline_color', Color.BLACK)
+	_blood_rush_cd_label.add_theme_constant_override('outline_size', 2)
+	_blood_rush_cd_label.visible = false
+	br_panel.add_child(_blood_rush_cd_label)
+
+# 技能状态指示器 — 创建回血/复活图标，对齐流血/疼痛/骨折（38x38，间距8px）
+
+func _create_skill_indicators() -> void:
+	# 回血指示器（接在骨折 518 后面 → 564）
+	_regen_bg = _make_status_indicator("RegenBG", 564, 428, _on_regen_draw)
+	_regen_icon = _make_status_icon("RegenIcon", 567, 431, _make_regen_tex())
+	# 复活指示器（→ 610）
+	_revival_bg = _make_status_indicator("RevivalBG", 610, 428, _on_revival_draw)
+	_revival_icon = _make_status_icon("RevivalIcon", 613, 431, _make_revival_tex())
+
+
+func _make_status_indicator(p_name: String, p_x: float, p_y: float, p_draw: Callable) -> ColorRect:
+	var bg := ColorRect.new()
+	bg.name = p_name
+	bg.position = Vector2(p_x, p_y)
+	bg.size = Vector2(38, 38)
+	bg.color = Color(0.08, 0.08, 0.08, 0.6)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.visible = false
+	bg.draw.connect(p_draw)
+	add_child(bg)
+	return bg
+
+
+func _make_status_icon(p_name: String, p_x: float, p_y: float, p_tex: Texture2D) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.name = p_name
+	icon.position = Vector2(p_x, p_y)
+	icon.size = Vector2(32, 32)
+	icon.texture = p_tex
+	icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.visible = false
+	add_child(icon)
+	return icon
+
+
+func _make_regen_tex() -> ImageTexture:
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in range(32):
+		for x in range(32):
+			var hx: float = float(x) - 16.0
+			var hy: float = float(y) - 12.0
+			var in_left: bool = (hx + 6) * (hx + 6) + (hy - 2) * (hy - 2) < 30 and hy > -6
+			var in_right: bool = (hx - 6) * (hx - 6) + (hy - 2) * (hy - 2) < 30 and hy > -6
+			var in_bot: bool = abs(hx) * 1.2 + hy < 18 and hy > 2 and abs(hx) < 13
+			if in_left or in_right or in_bot:
+				img.set_pixel(x, y, Color(0.95, 0.15, 0.15, 1))
+	return ImageTexture.create_from_image(img)
+
+
+func _make_revival_tex() -> ImageTexture:
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in range(32):
+		for x in range(32):
+			var dx: float = float(x) - 16.0
+			var dy: float = float(y) - 16.0
+			var d: float = sqrt(dx * dx + dy * dy)
+			if d <= 14.0 and d >= 11.0:
+				img.set_pixel(x, y, Color(0.85, 0.85, 0.95, 0.9))
+			if d <= 4.5:
+				img.set_pixel(x, y, Color(0.9, 0.9, 1.0, 0.7))
+	return ImageTexture.create_from_image(img)
+
+
+func _on_regen_draw() -> void:
+	if not _player or not _player.has_node("SkillSystem"):
+		return
+	var ss: Node = _player.get_node("SkillSystem")
+	var ratio: float = 0.0
+	if ss.has_regen:
+		# 脱战5秒倒计时：0=刚受伤, 1=可回血
+		if ss.has_method("get_regen_combat_ready"):
+			ratio = ss.get_regen_combat_ready()
+		else:
+			ratio = 1.0 if _player.health < _player.max_health else 0.0
+	_draw_status_arc(_regen_bg, ratio, Color(0.9, 0.2, 0.2, 0.6))
+
+
+func _on_revival_draw() -> void:
+	if not _player or not _player.has_node("SkillSystem"):
+		return
+	var ss: Node = _player.get_node("SkillSystem")
+	var ratio: float = 1.0
+	if ss.has_revival:
+		var cd: float = ss.get_revival_cooldown() if ss.has_method("get_revival_cooldown") else 0.0
+		ratio = 1.0 - (cd / 60.0)
+	_draw_status_arc(_revival_bg, ratio, Color(0.85, 0.85, 0.95, 0.6))
+
+
+func _draw_status_arc(bg: ColorRect, ratio: float, color: Color) -> void:
+	var r: float = bg.size.x / 2.0 - 4.0
+	var center: Vector2 = bg.size / 2.0
+	var angle_from: float = -90.0
+	var _angle_to: float = angle_from + 360.0 * ratio
+	var points: Array[Vector2] = [center]
+	var steps: int = max(1, int(ratio * 32))
+	for i in range(steps + 1):
+		var a: float = deg_to_rad(angle_from - float(i) * (360.0 * ratio) / float(steps))
+		points.append(center + Vector2(cos(a), sin(a)) * r)
+	bg.draw_colored_polygon(PackedVector2Array(points), Color(color, 0.5))
+
+func _update_skill_hud() -> void:
+	if not _player or not _player.has_node('SkillSystem'):
+		return
+	var ss: Node = _player.get_node('SkillSystem')
+	if not ss: return
+
+	# 血怒图标更新
+	var has_br: bool = ss.has_blood_rush if ss.get('has_blood_rush') != null else false
+	var br_panel := get_node_or_null('BloodRushPanel')
+	if br_panel:
+		if has_br:
+			br_panel.modulate = Color.WHITE
+			var cd: float = ss.get_blood_rush_cooldown() if ss.has_method('get_blood_rush_cooldown') else 0.0
+			if cd > 0.0:
+				_blood_rush_cd_label.visible = true
+				_blood_rush_cd_label.text = str(int(ceil(cd)))
+				_blood_rush_icon.modulate = Color(0.3, 0.3, 0.3, 1)
+			elif ss.is_blood_rush_active():
+				var timer: float = ss.get_blood_rush_timer()
+				_blood_rush_cd_label.visible = true
+				_blood_rush_cd_label.text = str(int(ceil(timer)))
+				_blood_rush_cd_label.add_theme_color_override('font_color', Color(1, 0.85, 0.2, 1))
+				_blood_rush_icon.modulate = Color.WHITE
+			else:
+				_blood_rush_cd_label.visible = false
+				_blood_rush_icon.modulate = Color.WHITE
+		else:
+			br_panel.modulate = Color(0.3, 0.3, 0.3, 0.5)
+
+	# 回血指示器
+	var show_regen: bool = ss.has_regen if ss.get('has_regen') != null else false
+	if _regen_bg:
+		_regen_bg.visible = show_regen
+		_regen_icon.visible = show_regen
+		if show_regen:
+			_regen_bg.queue_redraw()
+
+	# 复活指示器
+	var show_revival: bool = ss.has_revival if ss.get('has_revival') != null else false
+	if _revival_bg:
+		_revival_bg.visible = show_revival
+		_revival_icon.visible = show_revival
+		if show_revival:
+			_revival_bg.queue_redraw()
+
+# ========== 技能 tooltip 辅助 ==========
+
+func _tooltip_regen() -> String:
+	var txt := "呼吸回血法
+脱战5秒后每秒回复0.5%生命"
+	var ss := _player.get_node_or_null("SkillSystem") if _player else null
+	if ss and ss.has_method("get_regen_combat_ready"):
+		var rdy: float = ss.get_regen_combat_ready()
+		if rdy < 1.0:
+			txt += "
+脱战倒计时: %.1f/5.0秒" % (rdy * 5.0)
+	return txt
+
+
+func _tooltip_revival() -> String:
+	var txt := "老兵不死
+死亡时以50%生命复活
+冷却60秒"
+	var ss := _player.get_node_or_null("SkillSystem") if _player else null
+	if ss and ss.has_method("get_revival_cooldown"):
+		var cd: float = ss.get_revival_cooldown()
+		if cd > 0.0:
+			txt += "
+冷却剩余: %d秒" % int(ceil(cd))
+		else:
+			txt += "
+状态: ● 就绪"
+	return txt
+
+
+func _tooltip_blood_rush() -> String:
+	var txt := "血怒 [K键]
+持续20秒: 移速×1.35 + 免减速
+击杀+3秒+20血 | 冷却60秒"
+	var ss := _player.get_node_or_null("SkillSystem") if _player else null
+	if ss and ss.has_method("get_blood_rush_cooldown"):
+		if ss.is_blood_rush_active():
+			txt += "
+剩余: %d秒" % int(ceil(ss.get_blood_rush_timer()))
+		elif ss.get_blood_rush_cooldown() > 0.0:
+			txt += "
+冷却剩余: %d秒" % int(ceil(ss.get_blood_rush_cooldown()))
+	return txt

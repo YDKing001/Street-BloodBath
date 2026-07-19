@@ -60,6 +60,10 @@ func interact() -> void:
 		return
 	if get_tree().get_first_node_in_group("container_ui") or get_tree().get_first_node_in_group("inventory_ui"):
 		return
+	# NPC 对话中不打开战利品
+	for npc in get_tree().get_nodes_in_group("npc"):
+		if npc.has_method("_is_dialog_active") and npc._is_dialog_active():
+			return
 
 	var panel = load("res://src/ui/LootPanel.tscn").instantiate()
 	get_tree().current_scene.add_child(panel)

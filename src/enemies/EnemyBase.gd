@@ -745,9 +745,11 @@ func die() -> void:
 				if ss and ss.has_method("add_xp"):
 					var xp_amount: int = randi_range(10, 30)
 					ss.add_xp(xp_amount)
+					# 血怒击杀：延长技能时间 + 回血
+					if ss.has_method("on_blood_rush_kill"):
+						ss.on_blood_rush_kill()
 	# 银行劫案：通知击杀（所有人死了都算，不限于玩家击杀）
-	if BankRaidController.raid_active:
-		BankRaidController.notify_raid_enemy_killed(faction)
+	BankRaidController.notify_raid_enemy_killed(faction)
 	anim.play_dead()
 	call_deferred("_cleanup")
 

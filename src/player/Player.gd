@@ -149,6 +149,12 @@ func _ready() -> void:
 	skill_system.name = "SkillSystem"
 	add_child(skill_system)
 
+	# 技能视觉特效
+	var vfx_scn: GDScript = load("res://src/player/SkillVFX.gd") as GDScript
+	var skill_vfx: Node2D = vfx_scn.new()
+	skill_vfx.name = "SkillVFX"
+	add_child(skill_vfx)
+
 	add_to_group("player")
 	add_to_group(faction)
 	set_collision_mask_value(1, true)
@@ -325,6 +331,9 @@ func _process(delta: float) -> void:
 	var _helm: ItemData = equipment["helmet"] as ItemData
 	if _helm and _helm.armor_value >= 90: _heavy_penalty += 0.05
 	move_speed *= (1.0 - _heavy_penalty)
+	# 血怒加速：最后应用，覆盖所有减速（免疫骨折/护甲惩罚）
+	if skill_system and skill_system.is_blood_rush_active():
+		move_speed = base_move_speed * 1.35
 
 
 func _physics_process(_delta: float) -> void:

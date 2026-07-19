@@ -772,9 +772,6 @@ boss_name = "武器店老板 迪克·比格"
 [node name="YoungWoman" parent="." unique_id=1513145271 instance=ExtResource("68_rko62")]
 position = Vector2(258, 1397)
 
-[node name="BlackKTVHostess" parent="." unique_id=1586037319 instance=ExtResource("69_qmc87")]
-position = Vector2(709, 711)
-
 [node name="WhiteKTVHostess" parent="." unique_id=1312223019 instance=ExtResource("70_lsov3")]
 position = Vector2(823, 743)
 
@@ -787,6 +784,9 @@ position = Vector2(1942, 784)
 position = Vector2(2900, 1600)
 collision_layer = 4
 script = ExtResource("72_mercshop")
+
+[node name="BlackKTVHostess" parent="Mercenary_sp" unique_id=1586037319 instance=ExtResource("69_qmc87")]
+position = Vector2(-2191, -889)
 
 [node name="IdleSprite" type="AnimatedSprite2D" parent="Mercenary_sp" unique_id=1354045696]
 scale = Vector2(0.35, 0.35)

@@ -34,6 +34,8 @@ const COMBAT_TIMEOUT: float = 5.0  # 脱战多少秒后切回和平 BGM
 
 func _ready() -> void:
 	_ui_player = AudioStreamPlayer.new()
+	_ui_player.volume_db = -3.0
+	_ui_player.bus = &"Master"
 	add_child(_ui_player)
 	_ambient_player = AudioStreamPlayer.new()
 	_ambient_player.finished.connect(_ambient_player.play)
@@ -55,6 +57,20 @@ func _ready() -> void:
 		print("[AudioManager] loaded quest_complete")
 	else:
 		print("[AudioManager] FAILED to load quest_complete")
+	# 技能音效
+	var skill_sounds := {
+	"level_up": "res://assets/sound_effect/level_up.wav",
+	"regen_tick": "res://assets/sound_effect/regen_tick.wav",
+	"blood_rush": "res://assets/sound_effect/blood_rush.wav",
+	"revival": "res://assets/sound_effect/revival.wav",
+	}
+	for key in skill_sounds:
+		var snd = load(skill_sounds[key])
+		if snd:
+			SOUNDS[key] = snd
+			print("[AudioManager] loaded ", key)
+		else:
+			print("[AudioManager] FAILED ", key)
 	# 加载背景音乐
 	if ResourceLoader.exists("res://assets/sound_effect/street_bgm_light.wav"):
 		var bgm := load("res://assets/sound_effect/street_bgm_light.wav")
@@ -128,9 +144,11 @@ func stop(sfx: String) -> void:
 func play_ui(sfx: String) -> void:
 	"""播放 UI 音效（无位置，适合菜单/按钮）。"""
 	_ui_player.stop()
-	_ui_player.stream = SOUNDS.get(sfx)
+	_ui_player.stream = SOUNDS.get(sfx, null)
 	if _ui_player.stream:
 		_ui_player.play()
+	else:
+		print("[AudioManager] play_ui MISSING: ", sfx)
 
 func start_ambient(sfx: String) -> void:
 	"""播放循环环境音。"""
