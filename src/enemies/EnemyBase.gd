@@ -302,7 +302,7 @@ func _process(delta: float) -> void:
 	_debug_timer += delta
 	if _debug_timer > 3.0:
 		_debug_timer = 0.0
-		print("[视野] ", name, " 当前 detect_range=", detect_range, " smoke_count=", _smoke_count, " original=", _original_detect_range)
+		# print("[视野] ", name, " 当前 detect_range=", detect_range, " smoke_count=", _smoke_count, " original=", _original_detect_range)
 
 	if is_dying or is_hostile:
 		if _name_label:
@@ -876,11 +876,11 @@ func set_detect_range(r: float):
 	detect_range = r
 	_in_smoke = true
 	_shot_from_smoke = false
-	print("[视野] ", name, " detect_range: ", _original_detect_range, " → ", r, " count=", _smoke_count)
+	# print("[视野] ", name, " detect_range: ", _original_detect_range, " → ", r, " count=", _smoke_count)
 
 func reset_detect_range():
 	_smoke_count -= 1
-	print("[视野] ", name, " detect_range: ", detect_range, " → ", _original_detect_range, " count=", _smoke_count)
+	# print("[视野] ", name, " detect_range: ", detect_range, " → ", _original_detect_range, " count=", _smoke_count)
 	if _smoke_count <= 0:
 		_smoke_count = 0
 		_in_smoke = false

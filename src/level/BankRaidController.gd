@@ -73,7 +73,7 @@ static func notify_raid_enemy_killed(faction: String) -> void:
 	if not ctrl: return
 	if not ctrl._stage_9: return  # 劫案未开始，不计数（避免普通击杀干扰）
 	ctrl._killed += 1
-	print("[BankRaid] kill ", ctrl._killed, "/", ctrl._spawned)
+	# print("[BankRaid] kill ", ctrl._killed, "/", ctrl._spawned)
 
 
 static func _find() -> Node:

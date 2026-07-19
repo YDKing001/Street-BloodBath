@@ -610,13 +610,7 @@ func _squeeze_force_push() -> void:
 
 func _switch_state(new_state: int) -> void:
 	if new_state == State.CHASE and _state != State.CHASE:
-		var label: String = npc_name
-		if label == "":
-			label = name
-		var tname: String = "null"
-		if target:
-			tname = target.name
-		print("[敌人生成] ", label, " 进入CHASE, target=", tname)
+		pass  # 日志已关闭
 	_state = new_state
 	if new_state != State.CHASE:
 		target = null
