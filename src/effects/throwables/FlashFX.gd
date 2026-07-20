@@ -7,7 +7,7 @@ func _ready() -> void:
 	var mech = load("res://src/effects/throwables/ThrowableMechanics.gd").new()
 	mech.setup("flash", global_position, 200.0, self)
 	add_child(mech)
-	print("[FlashFX] _ready STARTED at ", global_position)
+	#print("[FlashFX] _ready STARTED at ", global_position)
 	_play_sound()
 	_area_flash()
 	_check_player()

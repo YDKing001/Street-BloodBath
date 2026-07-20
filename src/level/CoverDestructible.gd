@@ -11,7 +11,7 @@ func take_damage(amount: int, _attacker_pos: Vector2 = Vector2.ZERO, _knockback_
 	if is_destroyed:
 		return
 	hp -= amount
-	print("[Cover] 受击, HP=", hp)
+	#print("[Cover] 受击, HP=", hp)
 
 	if hp <= max_hp * 0.5 and not _damage_smoke:
 		_damage_smoke = _make_smoke_particles()

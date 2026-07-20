@@ -5,7 +5,7 @@ const LOG_DIR := "user://logs"
 
 
 func _ready() -> void:
-	print("[LogManager] 日志初始化完成")
+	pass  # print 已关闭
 
 
 static func info(message: String) -> void:
@@ -23,7 +23,7 @@ static func error(message: String) -> void:
 static func _log(level: String, message: String) -> void:
 	var ts := Time.get_time_string_from_system()
 	var line := "[" + level + "] " + ts + " — " + message
-	print(line)
+	#print(line)
 	_write_file(line)
 
 

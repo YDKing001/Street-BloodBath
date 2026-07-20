@@ -257,12 +257,11 @@ func _chase_update(delta: float) -> void:
 	if faction == "faction_gang" or faction == "faction_police" or faction == "faction_mercenary":
 		target = _find_faction_target()
 		if target == null:
-			# 兜底：直接找玩家
-			target = get_tree().get_first_node_in_group("player")
+			# 只在被玩家攻击过/目击同伙被攻击时才追玩家
+			if player_attacked_me:
+				target = get_tree().get_first_node_in_group("player")
 			if target == null:
-				velocity = Vector2.ZERO
-				move_and_slide()
-				anim.play_idle()
+				_switch_state(State.RETURN)
 				return
 	else:
 		target = get_tree().get_first_node_in_group("player")
@@ -647,6 +646,9 @@ func _try_combat_bark() -> void:
 func _on_sound_heard(sound_pos: Vector2, _sound_range: float) -> void:
 	if is_dying:
 		return
+	# 没有被玩家攻击过且非劫案时间 → 不关心枪声
+	if not player_attacked_me and not BankRaidController.raid_active:
+		return
 	var dist: float = global_position.distance_to(sound_pos)
 	if dist > hearing_range:
 		return
@@ -670,6 +672,10 @@ func _find_faction_target() -> Node2D:
 	var opposing_groups: Array[String] = []
 	if player_attacked_me:
 		opposing_groups.append("faction_player")
+	# 被谁打了就还手打谁（非玩家攻击者）
+	var hit_faction: String = get_meta("last_hit_faction", "")
+	if hit_faction != "" and hit_faction != faction:
+		opposing_groups.append(hit_faction)
 	if BankRaidController.raid_active:
 		if faction == "faction_gang":
 			opposing_groups.append_array(["faction_police", "faction_mercenary"])
@@ -707,14 +713,9 @@ func _can_see_player(player: Node2D) -> bool:
 
 func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_force: float = 5.0) -> void:
 	is_hostile = true
-	player_attacked_me = true  # 标记玩家为敌对
 	AudioManager.notify_combat()
 	if _state != State.CHASE:
 		if attacker_pos != Vector2.ZERO:
 			_investigate_pos = attacker_pos
-		else:
-			var p = get_tree().get_first_node_in_group("player")
-			if p:
-				_investigate_pos = p.global_position
 		_switch_state(State.CHASE)
 	super.take_damage(amount, attacker_pos, knockback_force)

@@ -443,26 +443,25 @@ func _alert_witnesses(assassin_pos: Vector2) -> void:
 		var dist: float = enemy.global_position.distance_to(assassin_pos)
 		if dist > WITNESS_RANGE:
 			continue
-		# 视线检测
+		# 视线检测：射线需要能检测到敌人 (layer 3, bit 4)
+		# mask = 1|4|16 = world + enemy + cover（障碍物遮挡检测）
 		var space_state := _player.get_world_2d().direct_space_state
-		var query := PhysicsRayQueryParameters2D.create(assassin_pos, enemy.global_position, 1 | 2)
+		var query := PhysicsRayQueryParameters2D.create(assassin_pos, enemy.global_position, 1 | 4 | 16)
 		query.exclude = [_player]
 		var result := space_state.intersect_ray(query)
-		if not result.is_empty():
-			var collider: Node2D = result.collider
-			if collider != enemy:
-				continue  # 视线被遮挡，没看见
-			# 同伙惊动：设目标 → _switch_state(CHASE) 统一管理追击
-				# player_attacked_me=true → _find_faction_target() 会把玩家加入敌对
-				enemy.player_attacked_me = true
-				enemy._switch_state(2)  # State.CHASE 统一入口
-			# 头顶显示 "!" 警告
-			_spawn_alert_mark(enemy.global_position)
+		if result.is_empty():
+			continue  # 没击中任何碰撞体，跳过
+		var collider: Node2D = result.collider
+		if collider != enemy:
+			continue  # 视线被障碍物遮挡，没看见
+		# 同伙目击暗杀！设目标 → _switch_state(CHASE) 统一管理追击
+		enemy.player_attacked_me = true
+		enemy._switch_state(2)  # State.CHASE
+		_spawn_alert_mark(enemy.global_position)
+		alerted += 1
 
 	if alerted > 0:
 		AudioManager.notify_combat()
-		if AudioManager.has_method("play_ui"):
-			pass  # 音效已在 slash 中播放
 
 
 func _spawn_alert_mark(pos: Vector2) -> void:

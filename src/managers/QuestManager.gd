@@ -229,6 +229,7 @@ func _build_quest_db() -> void:
 		"survival_instinct": {
 			"title": "生存法则",
 			"description": "三大阵营第三天早上将在银行交火——消灭所有敌人，活下来就是赢家。任务自动完成。",
+			"auto_complete": true,
 			"giver": "神秘奇男子",
 			"prerequisites": ["mercenary_intel_done"],
 			"rewards_money": 50000,
@@ -329,6 +330,7 @@ func _build_quest_summary(qid: String) -> Dictionary:
 		"giver": defq.get("giver", ""),
 		"objectives": data.get("objectives", []),
 		"rewards_money": defq.get("rewards_money", 0),
+		"xp_reward": defq.get("xp_reward", 0),
 		"rewards_items": defq.get("rewards_items", []),
 	}
 
@@ -358,6 +360,9 @@ func accept_quest(quest_id: String) -> bool:
 	GameState.set_flag(quest_id + "_accepted", true)
 	quest_accepted.emit(quest_id)
 	print("[QuestManager] 接受任务: ", defq.get("title", quest_id))
+	# 自动完成：如果前置条件已满足（如银行劫案已活过才接任务）
+	if defq.get("auto_complete", false):
+		_auto_complete_if_done(quest_id)
 	return true
 
 
@@ -398,6 +403,8 @@ func complete_quest(quest_id: String) -> bool:
 	GameState.set_flag(flag, true)
 	quest_completed.emit(quest_id)
 	print("[QuestManager] 完成任务: ", defq.get("title", quest_id))
+	# 自动接后续任务（防止 NPC 离开场景后任务无法接取）
+	_auto_accept_followups(quest_id)
 	return true
 
 
@@ -548,6 +555,37 @@ func get_completed_quests_full() -> Array[Dictionary]:
 #  内部方法
 # ============================================================
 
+# 自动接后续任务：完成某任务后，自动接受以它为前置的后续任务
+func _auto_accept_followups(completed_qid: String) -> void:
+	var expected_flag: String = completed_qid + "_done"
+	for qid in _quest_db:
+		var defq: Dictionary = _quest_db[qid]
+		var prereqs: Array = defq.get("prerequisites", [])
+		if prereqs.is_empty():
+			continue
+		for p in prereqs:
+			var base: String = p.replace("_done", "") if p.ends_with("_done") else p
+			if base == completed_qid:
+				# 这个任务的前置刚刚完成，且是可接状态
+				if is_quest_available(qid):
+					accept_quest(qid)
+					print("[QuestManager] auto-accept: ", qid, " (NPC may be gone)")
+				break
+
+# 自动完成检测：接任务时如果完成条件已满足则直接完成
+func _auto_complete_if_done(quest_id: String) -> void:
+	match quest_id:
+		"survival_instinct":
+			if BankRaidController.raid_survived:
+				# 目标已完成
+				var data: Dictionary = active_quests.get(quest_id, {})
+				for obj in data.get("objectives", []):
+					obj["current"] = obj.get("count", 1)
+				complete_quest(quest_id)
+				return
+	# 其他情况：正常走目标检测
+	_check_objective_complete(quest_id)
+
 func _check_objective_complete(quest_id: String) -> void:
 	var data: Dictionary = active_quests.get(quest_id, {})
 	var all_done := true
@@ -557,9 +595,14 @@ func _check_objective_complete(quest_id: String) -> void:
 			break
 	if all_done:
 		print("[QuestManager] 所有目标完成: ", quest_id)
-		# 不自动 complete，需要玩家回 NPC 交任务
-		# 但发信号通知 UI
-		objective_updated.emit(quest_id)
+		var defq: Dictionary = _quest_db.get(quest_id, {})
+		if defq.get("auto_complete", false):
+			# 自动提交（NPC 已离开场景的情况）
+			complete_quest(quest_id)
+		else:
+			# 不自动 complete，需要玩家回 NPC 交任务
+			# 但发信号通知 UI
+			objective_updated.emit(quest_id)
 
 
 func _is_ammo_item(item_path: String) -> bool:

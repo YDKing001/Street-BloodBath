@@ -8,7 +8,7 @@ var _exploded: bool = false
 
 
 func _ready() -> void:
-	print("[ExplosionFX] _ready STARTED at ", global_position)
+	#print("[ExplosionFX] _ready STARTED at ", global_position)
 	_fire_particles()
 	_smoke_particles()
 	_center_flash()
@@ -43,7 +43,7 @@ func _fire_particles() -> void:
 	get_tree().current_scene.add_child(p)
 	p.z_index = 200
 	p.z_index = 200
-	print("[ExplosionFX] fire particles amount=", p.amount)
+	#print("[ExplosionFX] fire particles amount=", p.amount)
 	p.emitting = true
 	await get_tree().create_timer(0.7).timeout
 	if is_instance_valid(p):
@@ -70,7 +70,7 @@ func _smoke_particles() -> void:
 	mat.color_ramp = _smoke_gradient()
 	p.process_material = mat
 	get_tree().current_scene.add_child(p)
-	print("[ExplosionFX] smoke particles amount=", p.amount)
+	#print("[ExplosionFX] smoke particles amount=", p.amount)
 	p.z_index = 200
 	p.emitting = true
 	await get_tree().create_timer(1.0).timeout

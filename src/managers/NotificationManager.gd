@@ -10,7 +10,7 @@ const RARE_POPUP: String = "res://src/ui/RareItemPopup.tscn"
 
 
 func push(item_name: String, icon: Texture2D, amount: int, is_first_time: bool, rarity_color: Color = Color.GRAY) -> void:
-	print("[NotificationManager] push: ", item_name, " x", amount, " first=", is_first_time)
+	#print("[NotificationManager] push: ", item_name, " x", amount, " first=", is_first_time)
 	_queue.append({
 		"name": item_name,
 		"icon": icon,
@@ -25,12 +25,12 @@ func push(item_name: String, icon: Texture2D, amount: int, is_first_time: bool, 
 func _play_next() -> void:
 	if _queue.is_empty():
 		_playing = false
-		print("[NotificationManager] 队列已空")
+		#print("[NotificationManager] 队列已空")
 		return
 
 	_playing = true
 	var data: Dictionary = _queue.pop_front()
-	print("[NotificationManager] 播放: ", data["name"])
+	#print("[NotificationManager] 播放: ", data["name"])
 
 	if data["first"]:
 		_show_rare(data)
@@ -66,7 +66,7 @@ func _popup_add_child(popup: Control) -> void:
 
 
 func _on_popup_closed(layer: CanvasLayer = null) -> void:
-	print("[NotificationManager] popup closed")
+	#print("[NotificationManager] popup closed")
 	if layer:
 		layer.queue_free()
 	call_deferred("_play_next")

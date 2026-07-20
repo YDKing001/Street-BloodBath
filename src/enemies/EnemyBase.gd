@@ -121,6 +121,7 @@ var _in_smoke: bool = false
 var _smoke_count: int = 0
 var _shot_from_smoke: bool = false
 var player_attacked_me: bool = false
+var _killed_by_player: bool = false  # 玩家是否参与了击杀（用于 die() 奖励）
 var _debug_timer: float = 0.0
 
 @onready var anim: AnimationController = $AnimationController
@@ -279,7 +280,7 @@ func _on_stun_end() -> void:
 
 func _on_stun_ended() -> void:
 	_unlock_shoot(ShootLock.STUNNED)
-	print("[EnemyBase] 致盲结束: ", name)
+	#print("[EnemyBase] 致盲结束: ", name)
 
 func _process(delta: float) -> void:
 	# 负面效果倒计时
@@ -560,7 +561,11 @@ func take_damage(amount: int, attacker_pos: Vector2 = Vector2.ZERO, knockback_fo
 	if is_dying or _invincible:
 		return
 	is_hostile = true
-	player_attacked_me = true
+	if _hit_by_player:
+		player_attacked_me = true
+		# 同阵营目击：通知附近同伙玩家是敌人
+		_alert_faction_witnesses()
+	_killed_by_player = _hit_by_player  # 只记最后一击是否是玩家
 	_hit_by_player = false
 	AudioManager.notify_combat()
 
@@ -708,6 +713,25 @@ func _do_roll(dir: Vector2) -> void:
 	_rolling = false
 	_invincible = false
 
+# 同阵营目击传播：当本敌人被玩家攻击，通知附近同阵营敌人
+func _alert_faction_witnesses() -> void:
+	const WITNESS_RANGE: float = 500.0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy == self or not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+			continue
+		if enemy.get("is_dying"):
+			continue
+		if enemy.get("faction") != faction:
+			continue  # 不同阵营不管
+		if enemy.get("player_attacked_me"):
+			continue  # 已经知道玩家是敌人
+		var d := global_position.distance_to(enemy.global_position)
+		if d <= WITNESS_RANGE:
+			enemy.set("player_attacked_me", true)
+			enemy.set("is_hostile", true)
+			if enemy.has_method("_switch_state"):
+				enemy._switch_state(2)  # State.CHASE
+
 func die() -> void:
 	_lock_shoot(ShootLock.DYING)
 	is_dying = true
@@ -724,7 +748,7 @@ func die() -> void:
 	$CollisionShape2D.set_deferred("disabled", true)
 	enemy_died.emit()
 	# 击杀计数 + 通知（仅玩家击杀的）
-	if _hit_by_player:
+	if _killed_by_player:
 		var p := get_tree().get_first_node_in_group("player")
 		if p:
 			var name_str: String = ""
@@ -891,7 +915,7 @@ func stun(duration: float):
 	_lock_shoot(ShootLock.STUNNED)
 	shoot_timer.stop()
 	_reloading = false
-	print("[EnemyBase] 被致盲: ", name, " duration=", duration)
+	#print("[EnemyBase] 被致盲: ", name, " duration=", duration)
 
 func _throw_grenade() -> void:
 	var scene = throwable_scene

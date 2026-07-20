@@ -3,6 +3,7 @@ class_name BankRaidController
 extends Node
 
 static var raid_active: bool = false
+static var raid_survived: bool = false  # 玩家活过了劫案
 static var raid_target: Vector2 = Vector2(4100, 740)
 
 var _spawned: int = 0
@@ -33,10 +34,21 @@ func _process(_delta: float) -> void:
 		_stage_10 = true
 		_trigger_raid()
 
-	# 出生过的全死了 = 任务完成
-	if not _raid_complete and _stage_9 and _spawned > 0 and _killed >= _spawned:
-		_raid_complete = true
-		_on_raid_complete()
+	# 所有非警察敌人死光 = 任务完成
+	if not _raid_complete and _stage_9:
+		var has_enemy := false
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+				continue
+			if enemy.get("is_dying"):
+				continue
+			if enemy.get("faction") == "faction_police":
+				continue
+			has_enemy = true
+			break
+		if not has_enemy:
+			_raid_complete = true
+			_on_raid_complete()
 
 
 func _enable_all_spawners() -> void:
@@ -46,9 +58,17 @@ func _enable_all_spawners() -> void:
 
 func _trigger_raid() -> void:
 	raid_active = true
+	# 劫案开始：清除所有敌人对玩家的仇恨，让他们专注阵营互殴
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+			enemy.set("player_attacked_me", false)
+			enemy.set("target", null)
+			if enemy.has_method("_switch_state"):
+				enemy._switch_state(0)  # PATROL
 
 
 func _on_raid_complete() -> void:
+	raid_survived = true
 	for node in get_tree().get_nodes_in_group("enemy_spawners"):
 		node.queue_free()
 	var p := get_tree().get_first_node_in_group("player")

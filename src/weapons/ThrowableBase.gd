@@ -105,14 +105,11 @@ func _explode() -> void:
 	if _exploded:
 		return
 	_exploded = true
-	print("[ThrowableBase] _explode type=", throwable_type, " scene=", explosion_scene)
+	#print("[ThrowableBase] _explode type=", throwable_type, " scene=", explosion_scene)
 	if _timer_ui and is_instance_valid(_timer_ui):
 		_timer_ui.queue_free()
 	if explosion_scene:
 		var fx := explosion_scene.instantiate()
 		fx.global_position = global_position
 		get_tree().current_scene.add_child(fx)
-		print("[ThrowableBase] FX spawned: ", fx.name)
-	else:
-		print("[ThrowableBase] NULL explosion_scene!")
 	queue_free()

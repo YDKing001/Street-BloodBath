@@ -56,6 +56,8 @@ func _hit_character(body: Node2D, dmg: int) -> bool:
 		return false
 	if body.get("faction") != shooter_faction:
 		var atk_pos: Vector2 = shooter.global_position if shooter else global_position
+		# 记录谁打的，让受害者知道该还手打谁
+		body.set_meta("last_hit_faction", shooter_faction)
 		body.take_damage(dmg, atk_pos, knockback)
 		if shooter_faction == "faction_player" and body.is_in_group("enemies"):
 			body.set("player_attacked_me", true)

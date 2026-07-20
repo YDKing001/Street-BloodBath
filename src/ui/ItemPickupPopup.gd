@@ -8,11 +8,11 @@ extends Control
 
 func _ready() -> void:
 	z_index = 100
-	print("[ItemPickupPopup] _ready")
+	#print("[ItemPickupPopup] _ready")
 
 
 func setup(tex: Texture2D, item_name: String, amount: int) -> void:
-	print("[ItemPickupPopup] setup: ", item_name, " x", amount)
+	#print("[ItemPickupPopup] setup: ", item_name, " x", amount)
 
 	icon.self_modulate = Color.WHITE
 	icon.modulate = Color.WHITE
@@ -31,4 +31,4 @@ func setup(tex: Texture2D, item_name: String, amount: int) -> void:
 	tw.tween_property(panel, "self_modulate", Color(0, 0, 0, 0), 0.2)
 	tw.tween_callback(queue_free)
 
-	print("[ItemPickupPopup] icon.self_modulate=", icon.self_modulate, " label.self_modulate=", label.self_modulate)
+	#print("[ItemPickupPopup] icon.self_modulate=", icon.self_modulate, " label.self_modulate=", label.self_modulate)
