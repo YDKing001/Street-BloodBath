@@ -33,7 +33,7 @@ var has_revival: bool = false    # 老兵不死
 # 技能参数
 const REGEN_COST: int = 10000
 const REGEN_LEVEL: int = 10
-const REGEN_PCT: float = 0.005     # 0.5% 最大生命值/秒
+const REGEN_PCT: float = 0.01      # 1% 最大生命值/秒
 const REGEN_DELAY: float = 5.0    # 脱战5秒后开始回血
 
 const BLOOD_RUSH_COST: int = 50000
@@ -217,7 +217,7 @@ func on_blood_rush_kill() -> void:
 		return
 	_blood_rush_timer += BLOOD_RUSH_EXTEND
 	if _player and not _player.is_dead:
-		_player.health = min(_player.max_health, _player.health + BLOOD_RUSH_HEAL)
+		_player.health = _player.max_health  # 杀一人回满血
 		if _player.has_signal("health_changed"):
 			_player.health_changed.emit(_player.health, _player.max_health)
 

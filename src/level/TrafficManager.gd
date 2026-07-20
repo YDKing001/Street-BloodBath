@@ -7,6 +7,7 @@ extends Node2D
 # 车流
 @export var min_interval: float = 1.5
 @export var max_interval: float = 4.5
+@export var night_traffic_mult: float = 3.0  # 夜晚车流间隔倍数
 @export var min_speed: float = 120.0
 @export var max_speed: float = 200.0
 # 物理
@@ -93,11 +94,14 @@ func _process(delta: float) -> void:
 	_timer -= delta
 	if _timer <= 0.0:
 		_spawn_car()
-		_timer = randf_range(min_interval, max_interval)
+		_timer = randf_range(min_interval, max_interval * (night_traffic_mult if _is_night() else 1.0))
 
 	_update_car_following()
 	_check_pedestrians()
 
+
+func _is_night() -> bool:
+	return TimeManager and TimeManager.game_minute >= 0 and TimeManager.game_minute < 360
 
 func _spawn_car() -> void:
 	# 加权随机：20%概率出卡车

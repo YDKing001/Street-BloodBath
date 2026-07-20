@@ -153,6 +153,36 @@ var _death_sounds: Array = [
 
 signal enemy_died()
 
+func _on_time_changed(_day: int, _tod: int, _minute: int) -> void:
+	var is_night := (TimeManager.game_minute >= 0 and TimeManager.game_minute < 360)
+	if start_hostile:
+		# 生成器产出的帮派：白天清除
+		if not is_night and faction == "faction_gang":
+			queue_free()
+		return
+	match faction:
+		"faction_police", "faction_mercenary", "faction_gang":
+			if is_night:
+				_disable_node()
+			else:
+				_enable_node()
+
+func _disable_node() -> void:
+	visible = false
+	set_physics_process(false)
+	set_process(false)
+	collision_layer = 0
+	collision_mask = 0
+	remove_from_group("enemies")
+
+func _enable_node() -> void:
+	visible = true
+	set_physics_process(true)
+	set_process(true)
+	collision_layer = 3  # enemy layer
+	collision_mask = 1 | 2 | 4  # world + player + enemy
+	add_to_group("enemies")
+
 func _lock_shoot(lock: int):
 	_can_shoot_bits |= lock
 
@@ -162,6 +192,13 @@ func _unlock_shoot(lock: int):
 func _ready() -> void:
 	add_to_group(faction)
 	add_to_group("enemies")
+	# 昼夜切换：预置巡逻兵夜晚/白天开关
+	if not start_hostile:
+		if TimeManager.time_changed.is_connected(_on_time_changed):
+			TimeManager.time_changed.disconnect(_on_time_changed)
+		TimeManager.time_changed.connect(_on_time_changed)
+		# 加载时立即同步当前时间状态
+		_on_time_changed(TimeManager.day, TimeManager.time_of_day, TimeManager.game_minute)
 	collision_mask = 1 | 2 | 4
 	LockOnManager.register_enemy(self)
 	shoot_timer.wait_time = shoot_interval
@@ -730,7 +767,7 @@ func _alert_faction_witnesses() -> void:
 			enemy.set("player_attacked_me", true)
 			enemy.set("is_hostile", true)
 			if enemy.has_method("_switch_state"):
-				enemy._switch_state(2)  # State.CHASE
+				enemy._switch_state(2)  # ChaseEnemy.State.CHASE
 
 func die() -> void:
 	_lock_shoot(ShootLock.DYING)
@@ -754,7 +791,7 @@ func die() -> void:
 			var name_str: String = ""
 			match faction:
 				"faction_police":
-					p.kills_police += 1; name_str = "警察"
+					p.kills_police += 1; name_str = "特警" if npc_name == "特警" else "警察"
 				"faction_gang":
 					p.kills_gang += 1; name_str = "帮派成员"
 				"faction_mercenary":

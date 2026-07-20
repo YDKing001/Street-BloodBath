@@ -189,7 +189,7 @@ func _spawn_police() -> void:
 		cop.set("start_hostile", true)
 		get_tree().current_scene.add_child(cop)
 		if cop.has_method("_switch_state"):
-			cop._switch_state(2)  # State.CHASE
+			cop._switch_state(2)  # ChaseEnemy.State.CHASE
 		var barks: Array = cop.get("combat_barks") if "combat_barks" in cop else []
 		var cb: String = barks[randi() % barks.size()] if not barks.is_empty() else ""
 		if cb != "":

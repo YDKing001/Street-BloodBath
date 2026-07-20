@@ -52,7 +52,7 @@ func _on_new_game_pressed() -> void:
 	GameState.player_position = Vector2.ZERO
 	GameState.enemy_data = []
 	GameState.death_screenshot = null
-	TimeManager.day = 7
+	TimeManager.day = 1
 	TimeManager.game_minute = 480
 	get_tree().change_scene_to_file("res://scenes/street_bc.tscn")
 

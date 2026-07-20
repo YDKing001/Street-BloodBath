@@ -11,7 +11,7 @@ func _ready() -> void:
 	_play_sound()
 	_area_flash()
 	_check_player()
-	await get_tree().create_timer(3.0)
+	await get_tree().create_timer(3.0).timeout
 	queue_free()
 
 

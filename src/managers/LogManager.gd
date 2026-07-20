@@ -8,26 +8,26 @@ func _ready() -> void:
 	pass  # print 已关闭
 
 
-static func info(message: String) -> void:
+func info(message: String) -> void:
 	_log("INFO", message)
 
 
-static func warn(message: String) -> void:
+func warn(message: String) -> void:
 	_log("WARN", message)
 
 
-static func error(message: String) -> void:
+func error(message: String) -> void:
 	_log("ERROR", message)
 
 
-static func _log(level: String, message: String) -> void:
+func _log(level: String, message: String) -> void:
 	var ts := Time.get_time_string_from_system()
 	var line := "[" + level + "] " + ts + " — " + message
 	#print(line)
 	_write_file(line)
 
 
-static func _write_file(line: String) -> void:
+func _write_file(line: String) -> void:
 	var dt := Time.get_date_string_from_system()
 	var dir := DirAccess.open(LOG_DIR)
 	if not dir:
@@ -41,7 +41,7 @@ static func _write_file(line: String) -> void:
 	_cleanup_logs()
 
 
-static func _cleanup_logs() -> void:
+func _cleanup_logs() -> void:
 	var dir := DirAccess.open(LOG_DIR)
 	if not dir:
 		return

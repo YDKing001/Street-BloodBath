@@ -42,7 +42,7 @@ var faction: String = "faction_player"
 @export var move_speed: float = 200.0
 var base_move_speed: float = move_speed
 @export var sprint_multiplier: float = 1.5
-@export var max_health: int = 10000
+@export var max_health: int = 100
 @export var invincible_time: float = 0.5
 @export var muzzle_distance: float = 28.0
 
@@ -113,7 +113,7 @@ var _current_fuse: float = 3.0
 var stamina: float = max_stamina
 
 # 闪避
-@export var dash_distance: float = 200.0
+@export var dash_distance: float = 80.0
 @export var dash_duration: float = 0.2
 @export var dash_afterimage_count: int = 5
 @export var dash_afterimage_interval: float = 0.04
@@ -168,42 +168,8 @@ func _ready() -> void:
 	set_collision_mask_value(4, true)
 	backpack.resize(backpack_size)
 
-	var pistol_item: ItemData = load("res://resources/items/pistol.tres")
-	var ammo_item: ItemData = load("res://resources/items/pistol_ammo.tres")
-	var helmet_item: ItemData = load("res://resources/items/armor/helmets/helmet_3_highcut_black.tres")
-	var vest_item: ItemData = load("res://resources/items/armor/vests/vest_3_heavy.tres")
-	var frag_item: ItemData = load("res://resources/items/throwables/frag_grenade.tres")
-	var smoke_item: ItemData = load("res://resources/items/throwables/smoke_grenade.tres")
-	var flash_item: ItemData = load("res://resources/items/throwables/flashbang.tres")
-	var molotov_item: ItemData = load("res://resources/items/throwables/molotov.tres")
-	_try_add_item(pistol_item, 1)
-	_try_add_item(ammo_item, 30)
-	_try_add_item(helmet_item, 1)
-	_try_add_item(vest_item, 1)
-	_try_add_item(frag_item, 10)
-	_try_add_item(smoke_item, 10)
-	_try_add_item(flash_item, 10)
-	_try_add_item(molotov_item, 10)
-
-	var m4_item: ItemData = load("res://resources/items/m4a1_weapon.tres")
-	var m4_ammo: ItemData = load("res://resources/items/m4a1_ammo.tres")
-	_try_add_item(m4_item, 1)
-	_try_add_item(m4_ammo, 200)
-
-	# 测试药品
-	_try_add_item(load("res://resources/items/medicines/bandage.tres"), 1)
-	_try_add_item(load("res://resources/items/medicines/painkiller.tres"), 1)
-	_try_add_item(load("res://resources/items/medicines/syringe.tres"), 1)
-	_try_add_item(load("res://resources/items/medicines/medkit.tres"), 1)
-	_try_add_item(load("res://resources/items/medicines/medical_box.tres"), 1)
-	# 全套护甲测试
-	_try_add_item(load("res://resources/items/armor/vests/vest_1_soft.tres"), 1)
-	_try_add_item(load("res://resources/items/armor/vests/vest_2_standard.tres"), 1)
-	_try_add_item(load("res://resources/items/armor/vests/vest_4_fullarmor.tres"), 1)
-	_try_add_item(load("res://resources/items/armor/helmets/helmet_1_basic.tres"), 1)
-	_try_add_item(load("res://resources/items/armor/helmets/helmet_2_standard.tres"), 1)
-	_try_add_item(load("res://resources/items/armor/helmets/helmet_3_highcut_green.tres"), 1)
-	_try_add_item(load("res://resources/items/armor/helmets/helmet_4_fullface.tres"), 1)
+	_try_add_item(load("res://resources/items/pistol.tres"), 1)
+	_try_add_item(load("res://resources/items/pistol_ammo.tres"), 30)
 
 	if GameState:
 		GameState.apply_to_player(self)
@@ -366,7 +332,7 @@ func _physics_process(_delta: float) -> void:
 	# 闪避中
 	if _is_dashing:
 		_dash_timer -= _delta
-		is_invincible = _dash_timer > dash_duration * 0.6
+		is_invincible = true  # 闪避全程无敌
 		if _dash_timer <= 0:
 			_is_dashing = false
 			is_invincible = false

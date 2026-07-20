@@ -102,7 +102,7 @@ func _update_assassin_check() -> void:
 	for enemy in _player.get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
 			continue
-		if enemy.get("is_dying"):
+		if enemy.get("is_dying") or enemy.get("collision_layer") == 0:
 			continue
 		var dist: float = _player.global_position.distance_to(enemy.global_position)
 		if dist > ASSASSIN_RANGE:
@@ -456,7 +456,7 @@ func _alert_witnesses(assassin_pos: Vector2) -> void:
 			continue  # 视线被障碍物遮挡，没看见
 		# 同伙目击暗杀！设目标 → _switch_state(CHASE) 统一管理追击
 		enemy.player_attacked_me = true
-		enemy._switch_state(2)  # State.CHASE
+		enemy._switch_state(2)  # ChaseEnemy.State.CHASE
 		_spawn_alert_mark(enemy.global_position)
 		alerted += 1
 

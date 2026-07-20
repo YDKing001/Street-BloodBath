@@ -12,7 +12,6 @@ var _raid_complete: bool = false
 
 var _stage_9: bool = false
 var _stage_10: bool = false
-var _stage_raid_over: bool = false
 
 
 func _ready() -> void:
@@ -26,11 +25,11 @@ func _process(_delta: float) -> void:
 	var d: int = TimeManager.day
 	var m: int = TimeManager.game_minute
 
-	if not _stage_9 and d >= 8 and m >= 540:
+	if not _stage_9 and d >= 5 and m >= 540:
 		_stage_9 = true
 		_enable_all_spawners()
 
-	if not _stage_10 and d >= 8 and m >= 600:
+	if not _stage_10 and d >= 5 and m >= 600:
 		_stage_10 = true
 		_trigger_raid()
 
@@ -64,7 +63,7 @@ func _trigger_raid() -> void:
 			enemy.set("player_attacked_me", false)
 			enemy.set("target", null)
 			if enemy.has_method("_switch_state"):
-				enemy._switch_state(0)  # PATROL
+				enemy._switch_state(0)  # ChaseEnemy.State.PATROL
 
 
 func _on_raid_complete() -> void:

@@ -61,7 +61,6 @@ var _effect_tooltip_timer: float = 0.0
 # 技能 HUD 元素
 var _blood_rush_icon: TextureRect
 var _blood_rush_cd_label: Label
-var _blood_rush_cd_arc: ColorRect
 # 技能状态指示器（对齐流血/疼痛/骨折 38x38）
 var _regen_bg: ColorRect
 var _regen_icon: TextureRect
@@ -524,7 +523,7 @@ func _float_money_delta(delta: int) -> void:
 func show_kill_notification(enemy_name: String) -> void:
 	var label := Label.new()
 	label.text = "杀死了一个" + enemy_name
-	label.horizontal_alignment = 2  # RIGHT
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.add_theme_color_override("font_color", Color(1, 0.85, 0.2, 1))
 	label.add_theme_font_size_override("font_size", 18)
 	var vs := get_viewport().get_visible_rect().size

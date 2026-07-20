@@ -79,7 +79,7 @@ func _build_quest_db() -> void:
 			"giver": "武器店老板 迪克·比格",
 			"prerequisites": [],
 			"rewards_money": 500,
-			"xp_reward": 1500,
+			"xp_reward": 380,
 			"rewards_items": [
 				{"path": "res://resources/items/ak_ammo.tres", "qty": 2}
 			],
@@ -102,7 +102,7 @@ func _build_quest_db() -> void:
 			"giver": "帮派头领 戴维·大",
 			"prerequisites": [],
 			"rewards_money": 10000,
-			"xp_reward": 20000,
+			"xp_reward": 540,
 			"rewards_items": [],
 			"objectives": [
 				{"type": "kill", "target": "faction_police", "count": 3, "current": 0,
@@ -123,7 +123,7 @@ func _build_quest_db() -> void:
 			"giver": "雇佣兵成员",
 			"prerequisites": [],
 			"rewards_money": 3000,
-			"xp_reward": 300000,
+			"xp_reward": 680,
 			"rewards_items": [
 				{"path": "res://resources/items/throwables/frag_grenade.tres", "qty": 2}
 			],
@@ -147,7 +147,7 @@ func _build_quest_db() -> void:
 			"giver": "酒吧舞女郎",
 			"prerequisites": [],
 			"rewards_money": 500,
-			"xp_reward": 200,
+			"xp_reward": 540,
 			"rewards_items": [],
 			"objectives": [
 				{"type": "talk_to", "npc": "武器店老板 迪克·比格", "current": 0, "count": 1,
@@ -169,8 +169,8 @@ func _build_quest_db() -> void:
 			"description": "街上到处都是麻烦——干掉10个敌人，不分阵营。",
 			"giver": "武器店老板 迪克·比格",
 			"prerequisites": ["weapon_shop_trial_done"],
-			"rewards_money": 2000,
-			"xp_reward": 500,
+			"rewards_money": 50000,
+			"xp_reward": 20000,
 			"rewards_items": [
 				{"path": "res://resources/items/medicines/medical_box.tres", "qty": 1}
 			],
@@ -228,7 +228,7 @@ func _build_quest_db() -> void:
 		# ========== 任务8：生存法则 ==========
 		"survival_instinct": {
 			"title": "生存法则",
-			"description": "三大阵营第三天早上将在银行交火——消灭所有敌人，活下来就是赢家。任务自动完成。",
+			"description": "三大阵营第五天早上将在银行交火——消灭所有敌人，活下来就是赢家。任务自动完成。",
 			"auto_complete": true,
 			"giver": "神秘奇男子",
 			"prerequisites": ["mercenary_intel_done"],
@@ -242,7 +242,7 @@ func _build_quest_db() -> void:
 				 "description": "活过银行劫案 %d/%d"}
 			],
 			"accept_dialogue": [
-				{"speaker": "雇佣兵成员", "text": "第8天上午10点，银行。不管发生什么，活着出来。", "is_player": false}
+				{"speaker": "雇佣兵成员", "text": "第5天上午10点，银行。不管发生什么，活着出来。", "is_player": false}
 			],
 			"complete_dialogue": [
 				{"speaker": "雇佣兵成员", "text": "你居然活下来了……看来我没看错人。这是你的报酬。", "is_player": false}
@@ -388,18 +388,18 @@ func complete_quest(quest_id: String) -> bool:
 						ss.add_xp(xp_r)
 		for item_data in defq.get("rewards_items", []):
 			var path: String = item_data.get("path", "")
-			var qty: int = item_data.get("qty", 1)
+			var _qty: int = item_data.get("qty", 1)
 			if path != "" and ResourceLoader.exists(path):
 				var item := ResourceLoader.load(path) as ItemData
 				if item and player.has_method("_try_add_item"):
-					for _i in range(qty):
+					for _i in range(_qty):
 						player._try_add_item(item, 1)
 					# 首次获得弹窗（法环式大图标）
 					var is_first := false
 					if GameState and not GameState.is_item_seen(path):
 						GameState.mark_item_seen(path)
 						is_first = true
-					NotificationManager.push(item.item_name, item.icon, qty, is_first, item.rarity_color)
+					NotificationManager.push(item.item_name, item.icon, _qty, is_first, item.rarity_color)
 
 	# 完成 → 从活跃移除，加入完成列表
 	var _data = active_quests[quest_id]
@@ -563,7 +563,7 @@ func get_completed_quests_full() -> Array[Dictionary]:
 
 # 自动接后续任务：完成某任务后，自动接受以它为前置的后续任务
 func _auto_accept_followups(completed_qid: String) -> void:
-	var expected_flag: String = completed_qid + "_done"
+	var _expected_flag: String = completed_qid + "_done"
 	for qid in _quest_db:
 		var defq: Dictionary = _quest_db[qid]
 		var prereqs: Array = defq.get("prerequisites", [])

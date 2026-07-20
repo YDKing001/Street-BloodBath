@@ -7,14 +7,31 @@ extends Node2D
 @export var spawn_rect: Rect2 = Rect2(-250, -200, 500, 400)
 @export var spawn_limit: int = 0  # 总生成上限，0=不限
 @export var enabled: bool = false
+@export var night_spawn: bool = false  # 夜晚0-6点自动生成
 
 var _timer: float = 0.0
 var _spawned: int = 0
 
 func _ready() -> void:
 	add_to_group("enemy_spawners")
+	# 从脚本路径判断阵营（不能靠 _ready，因为没进树不执行）
+	if not night_spawn and enemy_scene:
+		var spath: String = enemy_scene.resource_path.to_lower()
+		if "gang" in spath:
+			night_spawn = true
 
 func _process(delta: float) -> void:
+	if TimeManager and not BankRaidController.raid_active:
+		var mn := TimeManager.game_minute
+		if mn >= 0 and mn < 360:
+			# 夜晚：只开帮派生成器，其余强制关
+			enabled = night_spawn
+			if enabled and _timer <= 0.0:
+				_timer = 2.0
+		else:
+			# 白天：关掉夜晚帮派生成器
+			if night_spawn:
+				enabled = false
 	if not enabled: return
 	if spawn_limit > 0 and _spawned >= spawn_limit:
 		queue_free()

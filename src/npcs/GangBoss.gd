@@ -59,6 +59,10 @@ func _setup_shop_items() -> void:
 # ========== 靠近检测 ==========
 
 func _process(delta: float) -> void:
+	# 夜晚或劫案期间隐藏
+	if TimeManager.is_night() or BankRaidController.raid_active:
+		hide()
+		return
 	_interact_cooldown = max(0.0, _interact_cooldown - delta)
 	if _state != DState.NONE:
 		return

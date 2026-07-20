@@ -46,7 +46,6 @@ var _slot_panels: Array = []
 var _slot_styles: Array[StyleBoxFlat] = []
 var _db_slot: int = -1
 var _db_timer: float = 0.0
-var _db_pos: Vector2 = Vector2.ZERO
 var _drag_slot: int = -1
 # 拖拽系统
 var _dragging: bool = false
@@ -68,7 +67,6 @@ var _tooltip: Panel
 var _tooltip_label: Label
 var _tooltip_timer: float = 0.0
 var _tooltip_slot_index: int = -1
-var _equip_hit_areas: Dictionary = {}
 
 @onready var background: Panel = $Background
 @onready var health_label: Label = $MainPanel/LeftPanel/HealthLabel

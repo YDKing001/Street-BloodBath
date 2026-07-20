@@ -17,7 +17,7 @@ func _ready() -> void:
 	var mech = load("res://src/effects/throwables/ThrowableMechanics.gd").new()
 	mech.setup("frag", global_position, 300.0, self)
 	add_child(mech)
-	await get_tree().create_timer(1.2)
+	await get_tree().create_timer(1.2).timeout
 	queue_free()
 
 

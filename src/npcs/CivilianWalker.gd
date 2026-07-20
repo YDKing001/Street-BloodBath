@@ -60,6 +60,11 @@ func _physics_process(delta: float) -> void:
 			move_and_slide()
 			return
 
+	# 夜晚 0:00-6:00 或银行劫案期间，隐藏
+	if (TimeManager and TimeManager.game_minute >= 0 and TimeManager.game_minute < 360) or BankRaidController.raid_active:
+		hide()
+		return
+
 	var cam = get_viewport().get_camera_2d()
 	if not cam:
 		return
@@ -83,6 +88,10 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0:
 				_switch_to_idle()
 		2:
+			_flee_timer -= delta
+			if _flee_timer <= 0.0:
+				queue_free()
+				return
 			if flee_up_escape:
 				velocity = Vector2(0, -flee_speed)
 				if global_position.y <= flee_boundary_top:

@@ -92,6 +92,18 @@ func _physics_process(delta: float) -> void:
 			move_and_slide()
 			return
 
+	# 夜晚 0:00-6:00 或银行劫案期间，隐藏
+	if (TimeManager and TimeManager.game_minute >= 0 and TimeManager.game_minute < 360) or BankRaidController.raid_active:
+		hide()
+		return
+
+	# 逃离倒计时 → 5秒后消失
+	if _flee_timer > 0.0:
+		_flee_timer -= delta
+		if _flee_timer <= 0.0:
+			queue_free()
+			return
+
 	# 视野裁剪：只在摄像机视野内激活
 	var cam = get_viewport().get_camera_2d()
 	_is_in_view = true
@@ -247,7 +259,7 @@ func _update_animation() -> void:
 
 func _get_facing_dir() -> String:
 	if velocity.length() < 5:
-		var cur: String = _idle_sprite.animation if _idle_sprite.animation else "down"
+		var cur: String = str(_idle_sprite.animation) if _idle_sprite.animation else "down"
 		return cur
 	var angle: float = velocity.angle()
 	if angle > -PI/4.0 and angle <= PI/4.0: return "right"

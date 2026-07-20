@@ -23,6 +23,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if player_near and Input.is_action_just_pressed("interact"):
+		# 银行劫案进行中禁止进入建筑
+		if BankRaidController.raid_active:
+			return
 		if interior_scene != "":
 			if GameState:
 				var player: Node = get_tree().get_first_node_in_group("player")

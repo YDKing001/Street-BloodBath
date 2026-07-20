@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="StreetBloodbath"
-run/main_scene="uid://v1wg3n1radkm"
+run/main_scene="uid://cmwtdmy1ehuat"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 file_logging/enable_file_logging=true
@@ -31,7 +31,6 @@ NotificationManager="*res://src/managers/NotificationManager.gd"
 QuestManager="*res://src/managers/QuestManager.gd"
 LogManager="*res://src/managers/LogManager.gd"
 ErrorCapture="*res://src/managers/ErrorCapture.gd"
-
 [display]
 
 window/size/viewport_width=960

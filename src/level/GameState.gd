@@ -1,9 +1,9 @@
 # src/level/GameState.gd
 extends Node
 
-var player_health: int = 10000
-var player_max_health: int = 10000
-var player_money: int = 200000
+var player_health: int = 100
+var player_max_health: int = 100
+var player_money: int = 1250
 var player_level: int = 1
 var player_xp: int = 0
 var weapon_damage: int = 30

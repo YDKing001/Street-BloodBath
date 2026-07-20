@@ -3,7 +3,7 @@ extends Node
 
 enum TimeOfDay { MORNING, NOON, EVENING }
 
-var day: int = 7
+var day: int = 1
 var time_of_day: TimeOfDay = TimeOfDay.NOON
 var game_minute: int = 480
 var real_seconds_per_game_minute: float = 1.0
@@ -16,6 +16,7 @@ signal day_changed(day: int)
 signal time_period_changed(new_period: TimeOfDay)
 
 func _ready() -> void:
+	add_to_group("time_manager")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _process(delta: float) -> void:
@@ -44,6 +45,15 @@ func _advance_minute() -> void:
 	if time_of_day != old_tod:
 		time_period_changed.emit(time_of_day)
 	time_changed.emit(day, time_of_day, game_minute)
+
+func is_night() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	if not tree:
+		return false
+	var tm: Node = tree.get_first_node_in_group("time_manager")
+	if not tm:
+		return false
+	return tm.game_minute >= 0 and tm.game_minute < 360
 
 func skip_minutes(minutes: int) -> void:
 	for i in range(minutes):

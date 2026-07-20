@@ -22,7 +22,6 @@
 [ext_resource type="PackedScene" uid="uid://bb0gyl52micd2" path="res://src/level/MParkObj01.tscn" id="19_s0p4o"]
 [ext_resource type="PackedScene" uid="uid://bwgirqvrusc2" path="res://src/level/StreetLight.tscn" id="19_u6v82"]
 [ext_resource type="PackedScene" uid="uid://dgct2rh6pk7x5" path="res://src/level/MParkObj02.tscn" id="20_4ratm"]
-[ext_resource type="PackedScene" uid="uid://cm8k38gc7l0ao" path="res://src/weapons/WorldWeapon.tscn" id="21_5h8n5"]
 [ext_resource type="PackedScene" uid="uid://pgk75q0umqgw" path="res://src/level/MParkObj03.tscn" id="21_j66mo"]
 [ext_resource type="PackedScene" uid="uid://ct7i36dljwbgi" path="res://src/level/MParkObj04.tscn" id="22_rko62"]
 [ext_resource type="PackedScene" uid="uid://brte1h17101bi" path="res://src/level/ParkObj01.tscn" id="23_u0mew"]
@@ -510,7 +509,6 @@ position = Vector2(1433, 716)
 position = Vector2(221, 719)
 
 [node name="WindowLightTest4" type="PointLight2D" parent="StreetLight1" unique_id=1239738108]
-visible = false
 position = Vector2(116, 107)
 rotation = -1.8767227
 scale = Vector2(2.5804791, 6.6028795)
@@ -523,7 +521,6 @@ pulse = true
 position = Vector2(1237, 712)
 
 [node name="WindowLightTest5" type="PointLight2D" parent="StreetLight2" unique_id=1391051588]
-visible = false
 position = Vector2(109, 105)
 rotation = -1.8767227
 scale = Vector2(2.5804791, 6.6028795)
@@ -536,7 +533,6 @@ pulse = true
 position = Vector2(2550, 716)
 
 [node name="WindowLightTest5" type="PointLight2D" parent="StreetLight3" unique_id=1548627327]
-visible = false
 position = Vector2(109, 105)
 rotation = -1.8767227
 scale = Vector2(2.5804791, 6.6028795)
@@ -547,10 +543,6 @@ pulse = true
 
 [node name="Police04" parent="." unique_id=49744051 instance=ExtResource("3_police")]
 position = Vector2(288, 1035)
-
-[node name="WorldWeapon" parent="." unique_id=1459379158 instance=ExtResource("21_5h8n5")]
-visible = false
-position = Vector2(58, 758)
 
 [node name="Obj01" parent="." unique_id=112431258 instance=ExtResource("28_obj1")]
 position = Vector2(1579, 789)
@@ -618,6 +610,16 @@ position = Vector2(3762, 1448)
 [node name="ParkObj02" parent="." unique_id=599512829 instance=ExtResource("42_60lol")]
 position = Vector2(2858, 1514)
 
+[node name="MercenarySpawner" parent="." unique_id=1222560716 instance=ExtResource("45_t13nw")]
+position = Vector2(2550, 1236)
+enemy_scene = ExtResource("48_xouxd")
+spawn_limit = 50
+
+[node name="MercenarySpawner2" parent="." unique_id=2042483397 instance=ExtResource("45_t13nw")]
+position = Vector2(3065, 1249)
+enemy_scene = ExtResource("48_xouxd")
+spawn_limit = 50
+
 [node name="PoliceStationEntrance" type="Area2D" parent="." unique_id=558158992]
 collision_layer = 0
 collision_mask = 2
@@ -642,24 +644,14 @@ offset_bottom = 783.0
 text = "警察局 (按E)"
 
 [node name="PoliceSpawner" parent="PoliceStationEntrance" unique_id=1676213871 instance=ExtResource("45_t13nw")]
-position = Vector2(3999, 1037)
-enemy_scene = ExtResource("46_t13nw")
-spawn_limit = 10
+position = Vector2(3127, 966)
+enemy_scene = ExtResource("47_ibl2p")
+spawn_limit = 50
 
 [node name="PoliceSpawner2" parent="PoliceStationEntrance" unique_id=1511686864 instance=ExtResource("45_t13nw")]
-position = Vector2(3500, 1031)
+position = Vector2(3722, 952)
 enemy_scene = ExtResource("47_ibl2p")
-spawn_limit = 5
-
-[node name="Mercenary" parent="PoliceStationEntrance" unique_id=1222560716 instance=ExtResource("45_t13nw")]
-position = Vector2(2550, 1236)
-enemy_scene = ExtResource("48_xouxd")
-spawn_limit = 5
-
-[node name="Mercenary2" parent="PoliceStationEntrance" unique_id=2042483397 instance=ExtResource("45_t13nw")]
-position = Vector2(3065, 1249)
-enemy_scene = ExtResource("48_xouxd")
-spawn_limit = 5
+spawn_limit = 50
 
 [node name="GangDenEntrance" type="Area2D" parent="." unique_id=92020186]
 collision_layer = 0
@@ -684,13 +676,13 @@ offset_bottom = 605.0
 text = "帮派巢穴 (按E)"
 
 [node name="GangSpawner" parent="GangDenEntrance" unique_id=1615630586 instance=ExtResource("47_d0qmm")]
-position = Vector2(1698, 866)
-spawn_limit = 5
+position = Vector2(2259, 904)
+spawn_limit = 50
 
 [node name="GangSpawner2" parent="GangDenEntrance" unique_id=1592400772 instance=ExtResource("47_d0qmm")]
-position = Vector2(2313, 849)
+position = Vector2(4275, 1045)
 enemy_scene = ExtResource("46_t13nw")
-spawn_limit = 10
+spawn_limit = 100
 
 [node name="BankEntrance" type="Area2D" parent="." unique_id=950202669]
 position = Vector2(5.435, 0)
