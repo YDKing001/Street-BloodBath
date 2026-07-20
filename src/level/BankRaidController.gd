@@ -75,7 +75,43 @@ func _on_raid_complete() -> void:
 	if p and not p.is_dead:
 		if QuestManager:
 			QuestManager.on_survived_raid()
+	_show_raid_complete_banner()
 	print("[BankRaid] 劫案结束！ spawned=", _spawned, " killed=", _killed)
+
+
+func _show_raid_complete_banner() -> void:
+	var banner := CanvasLayer.new()
+	banner.layer = 300
+	get_tree().root.add_child(banner)
+
+	var vs := DisplayServer.window_get_size()
+	var bg := ColorRect.new()
+	bg.size = vs
+	bg.color = Color(0, 0, 0, 0.5)
+	banner.add_child(bg)
+
+	var label := Label.new()
+	label.text = "银行劫案结束"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.anchor_right = 1.0
+	label.anchor_bottom = 1.0
+	label.add_theme_font_size_override("font_size", 64)
+	label.add_theme_color_override("font_color", Color(1, 0.9, 0.1, 1))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 8)
+	banner.add_child(label)
+
+	# 淡入
+	label.modulate.a = 0.0
+	var tw := banner.create_tween()
+	tw.tween_property(label, "modulate:a", 1.0, 0.3)
+	# 停留
+	tw.tween_interval(2.0)
+	# 淡出
+	tw.tween_property(label, "modulate:a", 0.0, 0.5)
+	# 清理
+	tw.tween_callback(banner.queue_free)
 
 
 # 出生点每生成一个敌人就调用
@@ -91,9 +127,8 @@ static func notify_raid_enemy_killed(faction: String) -> void:
 	if faction == "faction_police": return  # 特警不参与统计
 	var ctrl := _find()
 	if not ctrl: return
-	if not ctrl._stage_9: return  # 劫案未开始，不计数（避免普通击杀干扰）
+	if not ctrl._stage_9: return  # 劫案未开始，不计数
 	ctrl._killed += 1
-	# print("[BankRaid] kill ", ctrl._killed, "/", ctrl._spawned)
 
 
 static func _find() -> Node:

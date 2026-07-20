@@ -28,5 +28,9 @@ func _on_body_exited(body: Node2D) -> void:
 
 func _process(_delta: float) -> void:
 	if nearest_interactable and Input.is_action_just_pressed("interact"):
+		# 优先级：暗杀 > 对话/捡东西
+		var mc := get_parent().get_node_or_null("MeleeController")
+		if mc and mc.get("_assassin_target") != null:
+			return  # 暗杀优先
 		if nearest_interactable.has_method("interact"):
 			nearest_interactable.interact()

@@ -186,9 +186,10 @@ func _spawn_police() -> void:
 	for i in count:
 		var cop: CharacterBody2D = police_tscn.instantiate() as CharacterBody2D
 		cop.global_position = global_position + Vector2(-30 + i * 25, -60)
-		cop.set("is_hostile", true)
+		cop.set("start_hostile", true)
 		get_tree().current_scene.add_child(cop)
-		cop.hear_gunshot(global_position)
+		if cop.has_method("_switch_state"):
+			cop._switch_state(2)  # State.CHASE
 		var barks: Array = cop.get("combat_barks") if "combat_barks" in cop else []
 		var cb: String = barks[randi() % barks.size()] if not barks.is_empty() else ""
 		if cb != "":

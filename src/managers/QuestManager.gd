@@ -394,6 +394,12 @@ func complete_quest(quest_id: String) -> bool:
 				if item and player.has_method("_try_add_item"):
 					for _i in range(qty):
 						player._try_add_item(item, 1)
+					# 首次获得弹窗（法环式大图标）
+					var is_first := false
+					if GameState and not GameState.is_item_seen(path):
+						GameState.mark_item_seen(path)
+						is_first = true
+					NotificationManager.push(item.item_name, item.icon, qty, is_first, item.rarity_color)
 
 	# 完成 → 从活跃移除，加入完成列表
 	var _data = active_quests[quest_id]
