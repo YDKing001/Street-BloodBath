@@ -2,7 +2,7 @@
 
 基础操作：
 - WASD 八向移动
-- 鼠标瞄准（`look_at` 追踪鼠标位置）
+- 鼠标瞄准（追踪鼠标位置）
 - 左键射击
 - R 键手动换弹
 - E 键与建筑/NPC 交互
@@ -13,7 +13,7 @@
 <img width="1279" height="719" alt="c4daba07-47ed-402e-9e20-8b3d65c0072f" src="https://github.com/user-attachments/assets/10f9c1f6-1937-44e4-b4e7-3bd5f9f3f4fc" />
 <img width="1282" height="716" alt="d5cb3a3c-efe5-4fb2-8b6b-6db56bf32c0b" src="https://github.com/user-attachments/assets/e7ef5644-a661-4809-b684-70b61949d76f" />
 <img width="1282" height="714" alt="7e1eb3af-cfa7-487c-ae7e-f7ebe3aa2f09" src="https://github.com/user-attachments/assets/4304910d-6916-404d-8452-72aa975e6c6c" />
-
+b站视频链接：https://www.bilibili.com/video/BV116g86XEk4/?share_source=copy_web&vd_source=36b571ad9279626116d18e6330e18d99
 
 
 
